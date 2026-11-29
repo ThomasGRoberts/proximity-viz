@@ -1097,6 +1097,15 @@ html.mobile-review-frame .table-comment-drawer{top:54px}
 /* Keep the model confirmation visible within short mobile viewports, including iPhone mini. */
 .mobile-model-notice[open]{position:fixed!important;inset:0!important;display:grid!important;place-items:center!important;box-sizing:border-box;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)!important;border:0!important;border-radius:0!important;background:transparent!important;transform:none!important;overflow:hidden!important}
 .mobile-model-notice .mobile-model-card{box-sizing:border-box;width:min(420px,100%);max-height:calc(100dvh - 28px);overflow:auto;padding:20px;border:1px solid #d9d0b7;border-radius:12px;background:#fff;box-shadow:0 18px 45px #0003}
+
+/* Compact actions directly beneath the expanded episode's model link. */
+.episode-utilities{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;margin:1px 0 8px 58px}
+.episode-utility{appearance:none;padding:3px 0;border:0;background:none;color:#65593c;font:500 11px/1.35 Roboto,Arial,sans-serif;text-decoration:underline;text-decoration-color:#a4946b;text-underline-offset:3px;cursor:pointer}
+.episode-utility:hover,.episode-utility:focus-visible{color:#3e351f;text-decoration-color:currentColor}
+.episode-utility:focus-visible{outline:2px solid #a27c1e;outline-offset:3px;border-radius:2px}
+.episode-utility--pending:disabled{color:#aaa59a;text-decoration-color:#d1cec6;cursor:default}
+.episode-utility-status{min-height:1em;color:#706a5d;font-size:11px}
+@media(max-width:650px){.episode-utilities{margin-left:0;gap:7px 13px}}
 @media(max-width:760px){
   .table-wrap tr.expanded-row,
   html body .table-wrap tr.expanded-row:has(.expanded-inner.has-visual)>td,

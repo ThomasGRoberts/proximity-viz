@@ -4,6 +4,9 @@ The website review pane's Copy HTML button reads the complete `*-complete-block.
 
 | Date | Pages | Change |
 | --- | --- | --- |
+| 2026-11-29 | Home | Reduced desktop hero publication portraits to the shared compact 64 px size; rebuilt the complete Home block. |
+| 2026-11-29 | Proximity table | Added Copy episode link, Copy Chicago note, and a disabled Suggest an update action beneath expanded episode model links. The note uses the live episode title and credits the Engineering Space Policy Laboratory at the Georgia Institute of Technology. Refreshed the complete table block iframe URL. |
+| 2026-11-29 | Space Security, Space Sustainability, Space Coordination | Added breathing room around desktop mini-project portraits and expanded associated-member cards into available dashboard height. The shared `+N` mini-card author indicator remains active. |
 | 2026-11-27 | Home | Added a five-portrait featured card, consistent `+N` styling, and whole-card navigation for internal models and repositories. Complete block: `home-complete-block.html` (homepage v59). |
 | 2026-11-27 | Research, People, projects, areas | Shared project mini-card portrait sizing and overflow, matched research-card `+N` circles, and balanced mobile media padding. Complete blocks in this directory contain the versioned changes. |
 | 2026-11-27 | Proximity table | Closed the off-white seam at the top of expanded rows, including rows with miniature visualizations. |

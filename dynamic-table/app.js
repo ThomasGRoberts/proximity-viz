@@ -667,6 +667,34 @@ function expandedContent(row, data) {
     sceneLink.addEventListener("focus", () => hoverScene(true));
     sceneLink.addEventListener("blur", () => hoverScene(false));
     context.append(actionLink);
+    const utilities = el("div", "episode-utilities");
+    utilities.setAttribute("aria-label", "Share or cite this episode");
+    const notice = el("span", "episode-utility-status");
+    notice.setAttribute("role", "status");
+    const canonicalUrl = `https://espl.ae.gatech.edu/research/tables/proximity/?episode=${encodeURIComponent(publicId)}`;
+    const copy = async (value, success) => {
+      try {
+        await navigator.clipboard.writeText(value);
+        notice.textContent = success;
+      } catch {
+        notice.textContent = "Copy unavailable here. Select the link instead.";
+      }
+    };
+    const share = el("button", "episode-utility", "Copy episode link");
+    share.type = "button";
+    share.addEventListener("click", () => copy(canonicalUrl, "Episode link copied"));
+    const cite = el("button", "episode-utility", "Copy Chicago note");
+    cite.type = "button";
+    cite.addEventListener("click", () => {
+      const accessed = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric" }).format(new Date());
+      copy(`Engineering Space Policy Laboratory, Georgia Institute of Technology, “${title(row)},” Episodes of Concerning Satellite Proximity, accessed ${accessed}, ${canonicalUrl}.`, "Chicago note copied");
+    });
+    const suggest = el("button", "episode-utility episode-utility--pending", "Suggest an update");
+    suggest.type = "button";
+    suggest.disabled = true;
+    suggest.title = "Suggestion form coming soon";
+    utilities.append(share, cite, suggest, notice);
+    context.append(utilities);
     viz.append(sceneLink);
     overview.append(viz);
   } else overview.classList.add("no-visual");
