@@ -90,9 +90,11 @@
     @media(max-width:767px){#espl-project-page .espl-special-card .model-output-media{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:6px!important;min-height:0;padding:0 1.2rem 1.2rem!important}#espl-project-page .espl-special-card .model-text-link{display:inline-flex!important;flex:1 1 auto;gap:4px!important;min-width:0;width:auto!important;font-size:13px!important;white-space:nowrap!important}#espl-project-page .espl-special-card :is(.model-polyhedron-link,.espl-table-icon-link,.model-polyhedron-canvas,.espl-table-icon){flex:0 0 70px!important;width:70px!important;height:70px!important;max-width:70px!important}}
     @media(max-width:767px){#espl-project-page .project-outputs .publication-card .knowledge-output-media,#espl-project-page .espl-special-card .model-output-media{padding:1rem 1.2rem!important}}
     @media(min-width:768px) and (max-width:1023px) and (orientation:portrait){
-      #espl-project-page .project-outputs .publication-card,#espl-project-page .project-outputs .espl-special-card{grid-template-columns:minmax(0,1fr) 176px!important}
-      #espl-project-page .project-outputs :is(.publication-card,.espl-special-card) .knowledge-output-media{justify-content:flex-start!important;padding:16px 12px!important}
-      #espl-project-page .project-outputs .publication-card .knowledge-person-row{flex-wrap:wrap!important;justify-content:flex-start!important;gap:8px!important;max-width:148px!important}
+      #espl-project-page .project-outputs .publication-card,#espl-project-page .project-outputs .espl-special-card{grid-template-columns:minmax(0,1fr) 357px!important}
+      #espl-project-page .project-outputs :is(.publication-card,.espl-special-card) .knowledge-output-media{justify-content:flex-start!important;padding:16px 26px!important}
+      #espl-project-page .project-outputs .publication-card .knowledge-person-row{flex-wrap:nowrap!important;justify-content:space-between!important;gap:0!important;max-width:305px!important}
+      #espl-project-page .project-outputs .publication-card .knowledge-slide__people[data-full-slate="true"] .knowledge-person-row{justify-content:space-between!important;gap:0!important}
+      #espl-project-page .project-outputs .publication-card .knowledge-slide__people[data-full-slate="false"] .knowledge-person-row{justify-content:flex-start!important;gap:8px!important}
       #espl-project-page .espl-special-card :is(.model-polyhedron-link,.espl-table-icon-link,.model-polyhedron-canvas,.espl-table-icon){flex-basis:70px!important;width:70px!important;height:70px!important}
     }
     @media(max-width:767px){

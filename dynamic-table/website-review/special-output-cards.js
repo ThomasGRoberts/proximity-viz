@@ -104,9 +104,11 @@
     #studentOverlay .espl-author-overflow,#espl-area-page .espl-author-overflow{border:0!important;background:radial-gradient(circle closest-side,#d9d9d9 85.6%,transparent 86%)!important;color:#4e4e4e!important;font:700 11px/1 Roboto,Arial,sans-serif!important;transform:translateY(3px)}
     @media(max-width:767px){#espl-area-page .project-publications .publication-card .knowledge-output-media,#espl-area-page .espl-special-card .model-output-media{padding:1rem 1.2rem!important}}
     @media(min-width:768px) and (max-width:1023px) and (orientation:portrait){
-      #espl-area-page .project-publications .publication-card,#espl-area-page .espl-special-card{grid-template-columns:minmax(0,1fr) 176px!important}
-      #espl-area-page .project-publications .publication-card .knowledge-output-media,#espl-area-page .espl-special-card .model-output-media{justify-content:flex-start!important;padding:16px 12px!important}
-      #espl-area-page .project-publications .publication-card .knowledge-person-row{flex-wrap:wrap!important;justify-content:flex-start!important;gap:8px!important;max-width:148px!important}
+      #espl-area-page .project-publications .publication-card,#espl-area-page .espl-special-card{grid-template-columns:minmax(0,1fr) 357px!important}
+      #espl-area-page .project-publications .publication-card .knowledge-output-media,#espl-area-page .espl-special-card .model-output-media{justify-content:flex-start!important;padding:16px 26px!important}
+      #espl-area-page .project-publications .publication-card .knowledge-person-row{flex-wrap:nowrap!important;justify-content:space-between!important;gap:0!important;max-width:305px!important}
+      #espl-area-page .project-publications .publication-card .knowledge-slide__people[data-full-slate="true"] .knowledge-person-row{justify-content:space-between!important;gap:0!important}
+      #espl-area-page .project-publications .publication-card .knowledge-slide__people[data-full-slate="false"] .knowledge-person-row{justify-content:flex-start!important;gap:8px!important}
       #espl-area-page .espl-special-card :is(.model-polyhedron-link,.espl-table-icon-link,.model-polyhedron-canvas,.espl-table-icon){flex-basis:70px!important;width:70px!important;height:70px!important}
     }
     @media(max-width:767px){
