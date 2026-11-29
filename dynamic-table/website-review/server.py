@@ -113,7 +113,22 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_error(404, "Unknown project preview")
             if slug == "home":
                 block = (HERE / "home-complete-block.html").read_text(encoding="utf-8")
-                html = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><base href="https://espl.ae.gatech.edu/"></head><body>' + block + '</body></html>'
+                # The Home block depends on the WordPress theme's typography,
+                # page width, and section spacing. Review it inside the live
+                # page shell, replacing only that page's Custom HTML block.
+                request = Request(PROJECT_URLS["home"], headers={"User-Agent": "Mozilla/5.0 (ESPL local design review)"})
+                try:
+                    with urlopen(request, timeout=10) as source:
+                        html = source.read().decode("utf-8", "replace")
+                except Exception as error:
+                    return self.send_error(502, f"Live Home page unavailable: {error}")
+                marker = html.find("<!-- ESPL homepage · complete Custom HTML block")
+                start = html.rfind("<p>", 0, marker)
+                end = html.find("</div><!-- .entry-content -->", marker)
+                if min(marker, start, end) < 0:
+                    return self.send_error(502, "Could not locate the Home Custom HTML block in the live page")
+                html = html[:start] + block + "\n" + html[end:]
+                html = html.replace("<head>", '<head><base href="https://espl.ae.gatech.edu/">', 1)
                 encoded = html.encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
