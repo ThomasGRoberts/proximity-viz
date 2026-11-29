@@ -103,6 +103,19 @@
     #studentOverlay .publication-card .knowledge-slide__people[data-full-slate="false"] .knowledge-person-row,#espl-area-page .publication-card .knowledge-slide__people[data-full-slate="false"] .knowledge-person-row{justify-content:flex-start!important;gap:8px!important;width:100%!important;max-width:100%!important}
     #studentOverlay .espl-author-overflow,#espl-area-page .espl-author-overflow{border:0!important;background:radial-gradient(circle closest-side,#d9d9d9 85.6%,transparent 86%)!important;color:#4e4e4e!important;font:700 11px/1 Roboto,Arial,sans-serif!important;transform:translateY(3px)}
     @media(max-width:767px){#espl-area-page .project-publications .publication-card .knowledge-output-media,#espl-area-page .espl-special-card .model-output-media{padding:1rem 1.2rem!important}}
+    @media(min-width:768px) and (max-width:1023px) and (orientation:portrait){
+      #espl-area-page .project-publications .publication-card,#espl-area-page .espl-special-card{grid-template-columns:minmax(0,1fr) 176px!important}
+      #espl-area-page .project-publications .publication-card .knowledge-output-media,#espl-area-page .espl-special-card .model-output-media{justify-content:flex-start!important;padding:16px 12px!important}
+      #espl-area-page .project-publications .publication-card .knowledge-person-row{flex-wrap:wrap!important;justify-content:flex-start!important;gap:8px!important;max-width:148px!important}
+      #espl-area-page .espl-special-card :is(.model-polyhedron-link,.espl-table-icon-link,.model-polyhedron-canvas,.espl-table-icon){flex-basis:70px!important;width:70px!important;height:70px!important}
+    }
+    @media(max-width:767px){
+      #studentOverlay .espl-special-card .espl-type-media,#studentOverlay .espl-special-card .knowledge-output-media:not(.espl-type-media),
+      #espl-area-page .espl-special-card .model-output-media,#espl-area-page .project-publications .publication-card .knowledge-output-media{padding-top:0!important;padding-bottom:1.2rem!important}
+      #studentOverlay .espl-special-card :is(.espl-type-media,.model-output-media),#espl-area-page .espl-special-card .model-output-media{container-type:inline-size;--espl-mobile-icon-size:min(70px,calc((100cqw - 18px)/4))}
+      #studentOverlay .espl-special-card :is(.model-polyhedron-link,.espl-table-icon-link,.model-polyhedron-canvas,.espl-table-icon),
+      #espl-area-page .espl-special-card :is(.model-polyhedron-link,.espl-table-icon-link,.model-polyhedron-canvas,.espl-table-icon){flex-basis:var(--espl-mobile-icon-size)!important;width:var(--espl-mobile-icon-size)!important;height:var(--espl-mobile-icon-size)!important;max-width:var(--espl-mobile-icon-size)!important}
+    }
     @media(prefers-reduced-motion:reduce){#studentOverlay .espl-special-card :is(.model-polyhedron-canvas,.espl-table-icon,.model-link-arrow,.table-scan),#espl-area-page .espl-special-card :is(.model-polyhedron-canvas,.espl-table-icon,.model-link-arrow,.table-scan){animation:none!important;transition:none!important}}
   `;
   root.prepend(style);
@@ -274,7 +287,8 @@
     const rowNode=people.querySelector('.knowledge-person-row');if(!rowNode)return;
     const gap=parseFloat(getComputedStyle(rowNode).columnGap)||0;
     const css=getComputedStyle(media),available=width-parseFloat(css.paddingLeft||0)-parseFloat(css.paddingRight||0);
-    const slots=Math.max(2,Math.floor((available+gap+1)/(size+gap)));
+    const tabletPortrait=matchMedia('(min-width:768px) and (max-width:1023px) and (orientation:portrait)').matches;
+    const slots=tabletPortrait?4:Math.max(2,Math.floor((available+gap+1)/(size+gap)));
     const key=`${mobile?'mobile':'desktop'}:${slots}`;if(media.dataset.esplAuthorSlots===key)return;
     media.dataset.esplAuthorSlots=key;
     people.replaceWith(authorPortraits(names,slots,preferredIndex,mobile));

@@ -680,21 +680,24 @@ function expandedContent(row, data) {
         notice.textContent = "Copy unavailable here. Select the link instead.";
       }
     };
-    const share = el("button", "episode-utility", "Copy episode link");
+    const share = el("button", "episode-utility");
+    share.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy link</span>';
     share.type = "button";
     share.addEventListener("click", () => copy(canonicalUrl, "Episode link copied"));
-    const cite = el("button", "episode-utility", "Copy Chicago note");
+    const cite = el("button", "episode-utility");
+    cite.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h11l3 3v14H5zM16 3.5v3h3M8 11h8M8 14h8M8 17h5"/></svg><span>Cite</span>';
     cite.type = "button";
+    cite.title = "Copy Chicago note";
     cite.addEventListener("click", () => {
       const accessed = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric" }).format(new Date());
       copy(`Engineering Space Policy Laboratory, Georgia Institute of Technology, “${title(row)},” Episodes of Concerning Satellite Proximity, accessed ${accessed}, ${canonicalUrl}.`, "Chicago note copied");
     });
-    const suggest = el("button", "episode-utility episode-utility--pending", "Suggest an update");
-    suggest.type = "button";
-    suggest.disabled = true;
-    suggest.title = "Suggestion form coming soon";
-    utilities.append(share, cite, suggest, notice);
-    context.append(utilities);
+    const close = el("button", "episode-utility-close", "×");
+    close.type = "button";
+    close.setAttribute("aria-label", "Close episode details");
+    close.addEventListener("click", () => toggleRow(row));
+    utilities.append(share, cite, close, notice);
+    wrap.append(utilities);
     viz.append(sceneLink);
     overview.append(viz);
   } else overview.classList.add("no-visual");

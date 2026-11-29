@@ -1098,15 +1098,18 @@ html.mobile-review-frame .table-comment-drawer{top:54px}
 .mobile-model-notice[open]{position:fixed!important;inset:0!important;display:grid!important;place-items:center!important;box-sizing:border-box;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)!important;border:0!important;border-radius:0!important;background:transparent!important;transform:none!important;overflow:hidden!important}
 .mobile-model-notice .mobile-model-card{box-sizing:border-box;width:min(420px,100%);max-height:calc(100dvh - 28px);overflow:auto;padding:20px;border:1px solid #d9d0b7;border-radius:12px;background:#fff;box-shadow:0 18px 45px #0003}
 
-/* Compact actions directly beneath the expanded episode's model link. */
-.episode-utilities{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;margin:1px 0 8px 58px}
-.episode-utility{appearance:none;padding:3px 0;border:0;background:none;color:#65593c;font:500 11px/1.35 Roboto,Arial,sans-serif;text-decoration:underline;text-decoration-color:#a4946b;text-underline-offset:3px;cursor:pointer}
-.episode-utility:hover,.episode-utility:focus-visible{color:#3e351f;text-decoration-color:currentColor}
-.episode-utility:focus-visible{outline:2px solid #a27c1e;outline-offset:3px;border-radius:2px}
-.episode-utility--pending:disabled{color:#aaa59a;text-decoration-color:#d1cec6;cursor:default}
-.episode-utility-status{min-height:1em;color:#706a5d;font-size:11px}
-@media(max-width:650px){.episode-utilities{margin-left:0;gap:7px 13px}}
+/* Episode sharing follows the small controls on the site's profile popups. */
+.episode-utilities{position:absolute;z-index:35;top:12px;right:12px;display:flex;align-items:center;gap:9px;padding:5px 7px 5px 10px;border:1px solid #d8d1bf;border-radius:24px;background:#fffefaed;box-shadow:0 5px 18px #2b261d1c;backdrop-filter:blur(6px)}
+.episode-utility{appearance:none;display:inline-flex;align-items:center;gap:4px;padding:4px 2px;border:0;background:none;color:#555;font:400 11px/1.2 Roboto,Arial,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+.episode-utility svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.episode-utility:hover,.episode-utility:focus-visible{color:#74652f}
+.episode-utility-close{appearance:none;display:grid;place-items:center;width:25px;height:25px;padding:0;border:1px solid #555;border-radius:50%;background:transparent;color:#555;font:400 18px/1 Roboto,Arial,sans-serif;cursor:pointer}
+.episode-utility-close:hover,.episode-utility-close:focus-visible{background:#555;color:#fff}
+.episode-utility:focus-visible,.episode-utility-close:focus-visible{outline:2px solid #a27c1e;outline-offset:2px}
+.episode-utility-status{position:absolute;top:calc(100% + 4px);right:0;width:max-content;max-width:220px;padding:0 5px;border-radius:3px;background:#fffefa;color:#554c39;font-size:11px}
+.episode-utility-status:empty{display:none}
 @media(max-width:760px){
+  .table-wrap tr.expanded-row .expanded-inner.has-visual .context-block{padding-top:48px!important}
   .table-wrap tr.expanded-row,
   html body .table-wrap tr.expanded-row:has(.expanded-inner.has-visual)>td,
   html body .table-wrap tr.expanded-row[data-episode-id] .expanded-inner.has-visual,

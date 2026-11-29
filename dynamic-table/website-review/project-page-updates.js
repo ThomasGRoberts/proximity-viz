@@ -89,6 +89,17 @@
     #espl-project-page .espl-special-card :is(.knowledge-slide__summary,.knowledge-slide__meta,.knowledge-slide__date,.knowledge-slide__people,.espl-mobile-special-summary,.espl-mobile-special-people,.external-metadata-link){display:none!important}
     @media(max-width:767px){#espl-project-page .espl-special-card .model-output-media{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:6px!important;min-height:0;padding:0 1.2rem 1.2rem!important}#espl-project-page .espl-special-card .model-text-link{display:inline-flex!important;flex:1 1 auto;gap:4px!important;min-width:0;width:auto!important;font-size:13px!important;white-space:nowrap!important}#espl-project-page .espl-special-card :is(.model-polyhedron-link,.espl-table-icon-link,.model-polyhedron-canvas,.espl-table-icon){flex:0 0 70px!important;width:70px!important;height:70px!important;max-width:70px!important}}
     @media(max-width:767px){#espl-project-page .project-outputs .publication-card .knowledge-output-media,#espl-project-page .espl-special-card .model-output-media{padding:1rem 1.2rem!important}}
+    @media(min-width:768px) and (max-width:1023px) and (orientation:portrait){
+      #espl-project-page .project-outputs .publication-card,#espl-project-page .project-outputs .espl-special-card{grid-template-columns:minmax(0,1fr) 176px!important}
+      #espl-project-page .project-outputs :is(.publication-card,.espl-special-card) .knowledge-output-media{justify-content:flex-start!important;padding:16px 12px!important}
+      #espl-project-page .project-outputs .publication-card .knowledge-person-row{flex-wrap:wrap!important;justify-content:flex-start!important;gap:8px!important;max-width:148px!important}
+      #espl-project-page .espl-special-card :is(.model-polyhedron-link,.espl-table-icon-link,.model-polyhedron-canvas,.espl-table-icon){flex-basis:70px!important;width:70px!important;height:70px!important}
+    }
+    @media(max-width:767px){
+      #espl-project-page .project-outputs .publication-card .knowledge-output-media,#espl-project-page .espl-special-card .model-output-media{padding-top:0!important;padding-bottom:1.2rem!important}
+      #espl-project-page .espl-special-card .model-output-media{container-type:inline-size;--espl-mobile-icon-size:min(70px,calc((100cqw - 18px)/4))}
+      #espl-project-page .espl-special-card :is(.model-polyhedron-link,.espl-table-icon-link,.model-polyhedron-canvas,.espl-table-icon){flex-basis:var(--espl-mobile-icon-size)!important;width:var(--espl-mobile-icon-size)!important;height:var(--espl-mobile-icon-size)!important;max-width:var(--espl-mobile-icon-size)!important}
+    }
     @media(prefers-reduced-motion:reduce){#espl-project-page .espl-special-card :is(.model-polyhedron-canvas,.espl-table-icon,.model-link-arrow,.table-scan){animation:none!important;transition:none!important}}
   `;
   projectRoot.prepend(styles);
@@ -318,7 +329,8 @@
     const rowNode=people.querySelector('.knowledge-person-row');if(!rowNode)return;
     const gap=parseFloat(getComputedStyle(rowNode).columnGap)||0;
     const css=getComputedStyle(media),available=width-parseFloat(css.paddingLeft||0)-parseFloat(css.paddingRight||0);
-    const slots=Math.max(2,Math.floor((available+gap+1)/(size+gap)));
+    const tabletPortrait=matchMedia('(min-width:768px) and (max-width:1023px) and (orientation:portrait)').matches;
+    const slots=tabletPortrait?4:Math.max(2,Math.floor((available+gap+1)/(size+gap)));
     const key=`${mobile?'mobile':'desktop'}:${slots}`;if(media.dataset.esplAuthorSlots===key)return;
     media.dataset.esplAuthorSlots=key;
     if(mobile){people.replaceWith(mobilePortraitsNode(row,'espl-mobile-portraits',slots))}
