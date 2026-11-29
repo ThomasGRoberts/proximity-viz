@@ -107,6 +107,21 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path == "/api/website-comments":
             return self.respond(200, {"schema": "espl-website-review-v1", "comments": read_comments()})
         path = urlsplit(self.path).path
+        scene_source = re.fullmatch(r"/api/home-project-source/(sbi|proximity|lunar)/?", path)
+        if scene_source:
+            slug = scene_source.group(1)
+            request = Request(PROJECT_URLS[slug], headers={"User-Agent": "Mozilla/5.0 (ESPL local design review)"})
+            try:
+                with urlopen(request, timeout=10) as source:
+                    body = source.read()
+            except Exception as error:
+                return self.send_error(502, f"Project banner source unavailable: {error}")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if path.startswith("/api/project-preview/"):
             slug = path.rsplit("/", 1)[-1]
             if slug not in PROJECT_URLS:
@@ -127,7 +142,19 @@ class Handler(SimpleHTTPRequestHandler):
                 end = html.find("</div><!-- .entry-content -->", marker)
                 if min(marker, start, end) < 0:
                     return self.send_error(502, "Could not locate the Home Custom HTML block in the live page")
-                html = html[:start] + block + "\n" + html[end:]
+                # The art adapter should keep the production page URL for
+                # relative scene assets. Only its project-page fetch goes
+                # through this same-origin preview proxy.
+                scene_proxy = f'''<script>
+window.ESPL_PROJECT_PAGE_BASE="https://espl.ae.gatech.edu/research/projects/";
+{{const nativeFetch=window.fetch.bind(window);
+window.fetch=(input,options)=>{{
+  const url=typeof input==="string"?input:input?.url;
+  const scene=/^https:\\/\\/espl\\.ae\\.gatech\\.edu\\/research\\/projects\\/(sbi|proximity|lunar)\\/$/.exec(url||"");
+  return scene?nativeFetch(window.location.origin+"/api/home-project-source/"+scene[1]+"/",options):nativeFetch(input,options);
+}};}}
+</script>'''
+                html = html[:start] + scene_proxy + block + "\n" + html[end:]
                 html = html.replace("<head>", '<head><base href="https://espl.ae.gatech.edu/">', 1)
                 encoded = html.encode("utf-8")
                 self.send_response(200)
