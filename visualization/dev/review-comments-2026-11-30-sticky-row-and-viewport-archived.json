@@ -1,0 +1,41 @@
+{
+  "schema": "espl-shared-review-v1",
+  "comments": [
+    {
+      "id": "82f5dd72b5384c7bb717d844f13082ad",
+      "createdAt": "2026-11-30T21:04:30+00:00",
+      "surface": "E-005",
+      "root": "panel",
+      "key": "pairSticky",
+      "label": "pairSticky",
+      "x": 0.6062122897043322,
+      "y": 0.6207272389781184,
+      "text": "This sticky header is not spanning the full width of the control panel. I think also the font is too small and there's too much space on the back end of the chaser's name.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "ae40dd51e8434d8cbf457b679cc885c3",
+      "createdAt": "2026-11-30T21:06:27+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "E-008-cell-3",
+      "label": "E-006 · Period",
+      "x": 0,
+      "y": 0.3597849957594514,
+      "text": "When a row is expanded, the portion that was visible when it was a collapsed row should have a background color that looks like the collapsed row hover effect. Right now, that row is the same color as the expanded row background.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "3e56f1b503ff4e2facad1634e0532628",
+      "createdAt": "2026-11-30T21:08:48+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "E-003-visual-block",
+      "label": "E-003 · visual block",
+      "x": 0.3207696693808247,
+      "y": 1,
+      "text": "I am noticing that this expanded row is spilling off to the left of the dynamic table area (including a part of the reference orbit). It should not.",
+      "appliesToAllEpisodes": false
+    }
+  ]
+}

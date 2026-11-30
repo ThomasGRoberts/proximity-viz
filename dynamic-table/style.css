@@ -1159,3 +1159,10 @@ html.embedded-table .table-wrap .expanded-row .expanded-inner{max-height:none!im
 }
 .table-wrap tr.expanded-row .expanded-inner::after,
 .table-wrap tr.expanded-row .expanded-inner.has-visual::after{top:-2px}
+
+/* Keep an open row distinct from its cream disclosure, including on hover. */
+.table-wrap tr.episode-row.selected td,
+.table-wrap tr.episode-row.selected:hover td{background:#fff8df!important}
+
+/* The E-003 orbital drawing must stay inside the expanded table card. */
+.table-wrap tr.expanded-row[data-episode-id="E-003"] .expanded-inner.has-visual{overflow:hidden!important}
