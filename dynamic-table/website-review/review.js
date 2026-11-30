@@ -17,6 +17,7 @@ const labels = {
   "special-data": "Data repository card",
   "hero-table-link": "Banner table link",
   "research-page": "Research page",
+  "research-areas": "Research area circles",
   "publication-table": "Publication table",
   "people-page": "People page",
   "student-biocards": "Student biography cards",
@@ -44,6 +45,8 @@ const projectSelectors = {
   "hero-table-link": "#espl-project-page .espl-proximity-banner-embed",
 };
 const researchSelectors = {
+  page: "body",
+  "research-areas": ".research-grid",
   "research-page": "#espl-research-projects",
   "publication-table": "#publications-overview",
 };

@@ -1,5 +1,22 @@
 /* Keep publication author links in sync with the lab's published People roster. */
 (() => {
+  const areaGrid = document.querySelector('.research-grid');
+  if (areaGrid && !document.getElementById('espl-research-tablet-areas')) {
+    const style = document.createElement('style');
+    style.id = 'espl-research-tablet-areas';
+    style.textContent = `@media (min-width: 769px) and (max-width: 1024px) {
+      .research-grid {
+        width: min(100%, 690px) !important;
+        max-width: 690px !important;
+        margin-inline: auto !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 18px !important;
+      }
+      .research-grid .thumb { width: min(100%, 190px) !important; }
+      .research-grid .caption h4 { font-size: 19px !important; }
+    }`;
+    document.head.append(style);
+  }
   const table = document.getElementById('publications-overview');
   if (!table || table.dataset.esplAuthorRosterHook === '1') return;
   table.dataset.esplAuthorRosterHook = '1';
