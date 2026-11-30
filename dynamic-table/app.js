@@ -692,7 +692,8 @@ function expandedContent(row, data) {
       const accessed = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric" }).format(new Date());
       copy(`Engineering Space Policy Laboratory, Georgia Institute of Technology, “${title(row)},” Episodes of Concerning Satellite Proximity, accessed ${accessed}, ${canonicalUrl}.`, "Chicago note copied");
     });
-    const close = el("button", "episode-utility-close", "×");
+    const close = el("button", "episode-utility-close");
+    close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg>';
     close.type = "button";
     close.setAttribute("aria-label", "Close episode details");
     close.addEventListener("click", () => toggleRow(row));
