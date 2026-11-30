@@ -671,14 +671,41 @@ function expandedContent(row, data) {
     utilities.setAttribute("aria-label", "Share or cite this episode");
     const notice = el("span", "episode-utility-status");
     notice.setAttribute("role", "status");
+    const manualCopy = el("textarea", "episode-utility-manual-copy");
+    manualCopy.readOnly = true;
+    manualCopy.hidden = true;
+    manualCopy.setAttribute("aria-label", "Select and copy this episode link or citation");
     const canonicalUrl = `https://espl.ae.gatech.edu/research/tables/proximity/?episode=${encodeURIComponent(publicId)}`;
+    const legacyCopy = value => {
+      const field = document.createElement("textarea");
+      field.value = value;
+      field.readOnly = true;
+      field.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+      const focused = document.activeElement;
+      document.body.append(field);
+      field.select();
+      let copied = false;
+      try { copied = document.execCommand("copy"); } catch { /* Clipboard access may be blocked. */ }
+      field.remove();
+      focused?.focus?.({ preventScroll: true });
+      return copied;
+    };
     const copy = async (value, success) => {
-      try {
-        await navigator.clipboard.writeText(value);
-        notice.textContent = success;
-      } catch {
-        notice.textContent = "Copy unavailable here. Select the link instead.";
+      manualCopy.hidden = true;
+      // The lab site embeds this table across origins. Its existing iframe does
+      // not grant the async Clipboard API, but a user-initiated legacy copy can
+      // still succeed there. Try it before the click's activation expires.
+      let copied = window.parent !== window && legacyCopy(value);
+      if (!copied && navigator.clipboard?.writeText) {
+        try { await navigator.clipboard.writeText(value); copied = true; } catch { /* Try the remaining fallback. */ }
       }
+      if (!copied) copied = legacyCopy(value);
+      if (copied) { notice.textContent = success; return; }
+      manualCopy.value = value;
+      manualCopy.hidden = false;
+      manualCopy.focus();
+      manualCopy.select();
+      notice.textContent = "Copy the selected text with ⌘C or Ctrl+C.";
     };
     const share = el("button", "episode-utility");
     share.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy link</span>';
@@ -697,7 +724,7 @@ function expandedContent(row, data) {
     close.type = "button";
     close.setAttribute("aria-label", "Close episode details");
     close.addEventListener("click", () => toggleRow(row));
-    utilities.append(share, cite, close, notice);
+    utilities.append(share, cite, close, notice, manualCopy);
     wrap.append(utilities);
     viz.append(sceneLink);
     overview.append(viz);

@@ -1108,6 +1108,7 @@ html.mobile-review-frame .table-comment-drawer{top:54px}
 .episode-utility:focus-visible,.episode-utility-close:focus-visible{outline:2px solid #a27c1e;outline-offset:2px}
 .episode-utility-status{position:absolute;top:calc(100% + 4px);right:0;width:max-content;max-width:220px;padding:0 5px;border-radius:3px;background:#fffefa;color:#554c39;font-size:11px}
 .episode-utility-status:empty{display:none}
+.episode-utility-manual-copy:not([hidden]){position:absolute;top:calc(100% + 27px);right:0;box-sizing:border-box;width:min(320px,calc(100vw - 40px));height:70px;padding:7px;border:1px solid #b9aa86;border-radius:4px;background:#fffefa;color:#303030;font:12px/1.4 Roboto,Arial,sans-serif;resize:vertical;box-shadow:0 4px 14px #0002}
 @media(max-width:760px){
   .table-wrap tr.expanded-row .expanded-inner.has-visual .context-block{padding-top:48px!important}
   .table-wrap tr.expanded-row,
