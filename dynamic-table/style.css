@@ -1100,11 +1100,10 @@ html.mobile-review-frame .table-comment-drawer{top:54px}
 
 /* Quiet share controls keep a pale edge around their glyphs over the miniature globe. */
 .episode-utilities{position:absolute;z-index:35;top:14px;right:14px;display:flex;align-items:center;gap:13px;padding:0;border:0;background:transparent;box-shadow:none;backdrop-filter:none}
-.episode-utility{appearance:none;display:inline-flex;align-items:center;gap:4px;padding:3px 0;border:0;background:transparent;color:#665c4a;font:500 11px/1.2 Roboto,Arial,sans-serif;text-decoration:none;text-shadow:0 1px 1px #fffcf6,0 -1px 1px #fffcf6,1px 0 1px #fffcf6,-1px 0 1px #fffcf6;white-space:nowrap;cursor:pointer}
-.episode-utility svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 1px #fffcf6)}
-.episode-utility:hover,.episode-utility:focus-visible{color:#332c22;text-decoration:underline;text-underline-offset:3px}
-.episode-utility-close{appearance:none;display:grid;place-items:center;width:23px;height:23px;padding:0;border:1px solid #665c4a;border-radius:50%;background:transparent;color:#665c4a;font:400 17px/1 Roboto,Arial,sans-serif;text-shadow:0 0 1px #fffcf6;cursor:pointer}
-.episode-utility-close:hover,.episode-utility-close:focus-visible{border-color:#332c22;background:transparent;color:#332c22}
+.episode-utility{appearance:none;display:inline-flex;align-items:center;gap:4px;padding:3px 0;border:0;background:transparent;color:#665c4a;font:400 11px/1.2 Roboto,Arial,sans-serif;text-decoration:none;text-shadow:0 0 5px #fffcf6,0 0 9px #fffcf6;white-space:nowrap;cursor:pointer}
+.episode-utility svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #fffcf6)}
+.episode-utility-close{appearance:none;display:grid;place-items:center;width:2rem;height:2rem;padding:0;border:1px solid #665c4a;border-radius:50%;background:transparent;color:#665c4a;font:400 1rem/1 Roboto,Arial,sans-serif;text-shadow:0 0 5px #fffcf6,0 0 9px #fffcf6;cursor:pointer}
+.episode-utility-close:hover{background:#665c4a;color:#fff;text-shadow:none}
 .episode-utility:focus-visible,.episode-utility-close:focus-visible{outline:2px solid #a27c1e;outline-offset:2px}
 .episode-utility-status{position:absolute;top:calc(100% + 4px);right:0;width:max-content;max-width:220px;padding:0 5px;border-radius:3px;background:#fffefa;color:#554c39;font-size:11px}
 .episode-utility-status:empty{display:none}

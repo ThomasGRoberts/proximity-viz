@@ -2,6 +2,7 @@
 (() => {
   const root = document.querySelector('#espl-people-page #studentOverlay, #espl-area-page');
   if (!root || root.querySelector('#espl-special-output-style')) return;
+  const areaPage = root.id === 'espl-area-page';
   // Approved card copy. Keep the same titles and descriptions in project-page-updates.js.
   const specialDescriptions = {
     'optimizing space-based missile defense': 'Explore how different missile threats shape the interceptor constellations needed for boost-phase defense.',
@@ -363,7 +364,7 @@
       const iconLink = document.createElement('a');
       iconLink.href = href;
       iconLink.className = model ? 'model-polyhedron-link' : 'espl-table-icon-link';
-      iconLink.setAttribute('aria-label', model ? 'Explore the interactive model' : 'Explore the data');
+      iconLink.setAttribute('aria-label', model && areaPage ? 'Explore the model' : model ? 'Explore the interactive model' : 'Explore the data');
       if (model) {
         const canvas = document.createElement('canvas');
         canvas.className = 'model-polyhedron-canvas';
@@ -376,7 +377,7 @@
       action.className = 'model-text-link';
       const label = document.createElement('span');
       label.className = 'model-link-label-text';
-      if(model){const full=document.createElement('span'),short=document.createElement('span');full.className='espl-action-full';short.className='espl-action-short';full.textContent='Explore the interactive model';short.textContent='Explore the model';label.append(full,short)}
+      if(model){const full=document.createElement('span'),short=document.createElement('span');full.className='espl-action-full';short.className='espl-action-short';full.textContent=areaPage?'Explore the model':'Explore the interactive model';short.textContent='Explore the model';label.append(full,short)}
       else label.textContent = 'Explore the data';
       const arrow = document.createElement('span');
       arrow.className = 'model-link-arrow';
