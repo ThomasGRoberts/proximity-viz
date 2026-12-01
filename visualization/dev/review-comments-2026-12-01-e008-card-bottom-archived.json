@@ -1,0 +1,17 @@
+{
+  "schema": "espl-shared-review-v1",
+  "comments": [
+    {
+      "id": "b6f78f52bdfa4c3bbff736c6596b699e",
+      "createdAt": "2026-12-01T14:42:35+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "E-059-evidence-section",
+      "label": "E-008 · evidence section",
+      "x": 0.9594589185193609,
+      "y": 0.8936498509633509,
+      "text": "Remember to ensure that the background mini preview extends all the way to the bottom of the card.",
+      "appliesToAllEpisodes": true
+    }
+  ]
+}

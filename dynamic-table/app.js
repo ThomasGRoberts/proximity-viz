@@ -1320,6 +1320,9 @@ function startPreview(row) {
     miniFrame = frame; miniBackdropHost = host;
     if (["E-003", "E-006", "E-008", "E-016", "E-059", "E-009"].includes(episodeId)) {
       const expanded = document.querySelector(".expanded-row");
+      // Establish the full-size frame once. Saved camera offsets can enlarge
+      // it later; row resizes must not reset those adjusted dimensions.
+      Object.assign(frame.style, { position: "absolute", inset: "0", width: "100%", height: "100%" });
       const fillExpandedRow = () => {
         if (!expanded?.isConnected || !host.isConnected) return;
         const area = expanded.getBoundingClientRect(), link = host.parentElement.getBoundingClientRect();
@@ -1327,7 +1330,6 @@ function startPreview(row) {
         const height = area.height + overlap + 8;
         Object.assign(host.style, { left: `${area.left - link.left}px`, top: `${area.top - link.top - overlap}px`, width: `${area.width}px`, height: `${height}px` });
         positionMiniLoader(host, header, expanded);
-        Object.assign(frame.style, { position: "absolute", inset: "0", width: "100%", height: "100%" });
       };
       fillExpandedRow();
       expanded.addEventListener("animationend", fillExpandedRow, { once: true });
