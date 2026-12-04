@@ -2,9 +2,9 @@ import { citationMenu, copyText } from "./citation-utils.js?v=3";
 import { reserveTallestCard } from "./record-carousel-height.js";
 import { emojiForOwner, flagsForOwner } from "./flag-icons.js";
 import { renderSatelliteShortcodes } from "./satellite-shortcodes.js";
-import { loadCurrentEpisodes, loadCurrentDescriptions, episodeUtcInterval, episodeChapters, cleanCospar, parseCsv } from "../shared/episode-feed.js?v=8";
+import { loadCurrentEpisodes, loadCurrentDescriptions, warmPublishedFeed, episodeUtcInterval, episodeChapters, cleanCospar, parseCsv } from "../shared/episode-feed.js?v=9";
 import { calculateE001 } from "../shared/e001-live-metrics.js";
-import { historicalEpisodeMetrics, e002SpeedAtMinimumDistance } from "../shared/historical-episode-metrics.js?v=4";
+import { historicalEpisodeMetrics, e002SpeedAtMinimumDistance } from "../shared/historical-episode-metrics.js?v=5";
 import { safeEpisodeName, episodeNameText } from "../shared/episode-name.js";
 import { estimatedValue } from "../shared/estimated-values.js?v=3";
 import { applyMarkerCssVariables } from "../shared/marker-spec.js?v=3";
@@ -384,6 +384,7 @@ const headerGlossaryFallback = {
   "Episode": "An episode brings together dated evidence and an illustrative orbital reconstruction of a proximity event.",
   "Space Objects": "The satellites and other spacecraft involved in an episode.",
   "Minimum Separation Distance": "The lowest separation distance calculated between any two space objects with different operators within an episode. The secondary value is their relative speed at that same moment, not the minimum speed over the episode.",
+  "Relative Speed": "The speed at which two space objects move relative to one another.",
   "Minimum Relative Speed": "The lowest relative speed calculated between any two space objects with different operators within an episode. An episode's reported minimum relative speed may occur at a different point in time than its reported minimum separation distance.",
 };
 const headerGlossary = { ...headerGlossaryFallback };
@@ -654,7 +655,7 @@ function expandedContent(row, data) {
     const viz = el("section", "visual-block");
     const target = new URLSearchParams(location.search).get("embed") === "1" || location.hostname === "thomasgroberts.github.io"
       ? `https://espl.ae.gatech.edu/research/models/proximity/?episode=${encodeURIComponent(publicId)}`
-      : new URL(episodeId === "E-001" ? "../visualization/e001/?v=9" : episodeId === "E-002" ? "../visualization/e002/?build=5" : `../visualization/Viz/compare.html?${localE003Review ? "dev=1&" : ""}episode=${publicId}&build=6`, location.href).href;
+      : new URL(episodeId === "E-001" ? "../visualization/e001/?v=11" : episodeId === "E-002" ? "../visualization/e002/?build=7" : `../visualization/Viz/compare.html?${localE003Review ? "dev=1&" : ""}episode=${publicId}&build=8`, location.href).href;
     viz.setAttribute("aria-label", `${publicId} orbital visualization`);
     const label = `Explore the interactive model for ${title(row)}`;
     const sceneLink = visualizationLink(target, label), actionLink = visualizationActionLink(target, label);
@@ -863,7 +864,7 @@ let miniFrame = null, miniBackdropHost = null, miniEditing = false, miniOriginal
 let warmedE002Host = null, warmedE002Frame = null;
 let warmedE001Host = null, warmedE001Frame = null;
 let warmedE005Host = null, warmedE005Frame = null;
-const publishedMiniSettings = fetch("./data/mini-preview-settings.json", { cache: "no-store" })
+const publishedMiniSettings = fetch("./data/mini-preview-settings.json", { cache: "default" })
   .then(response => { if (!response.ok) throw new Error(`Mini settings returned ${response.status}`); return response.json(); })
   .then(data => data.configs || {}).catch(error => { console.warn("Published mini settings unavailable", error); return {}; });
 async function applyPublishedMiniConfig(frame, episodeId) {
@@ -983,7 +984,7 @@ function prewarmE002() {
   warmedE002Host = el("div", "orbital-preview e002-prewarm");
   warmedE002Frame = el("iframe", "e002-mini");
   revealMiniAsOneScene(warmedE002Frame);
-  warmedE002Frame.src = new URL("../visualization/dev/e002-control-panel-preview/table-mini.html?table=35", location.href).href;
+  warmedE002Frame.src = new URL("../visualization/dev/e002-control-panel-preview/table-mini.html?table=36", location.href).href;
   warmedE002Frame.title = "Animated E-002 miniature orbital reconstruction";
   warmedE002Frame.tabIndex = -1; warmedE002Frame.setAttribute("aria-hidden", "true");
   warmedE002Host.append(warmedE002Frame); table.append(warmedE002Host);
@@ -1011,65 +1012,81 @@ function prewarmE005() {
   });
 }
 function stageEpisodeAssets() {
-  // Let the table paint first. Browser prefetches use low network priority and
-  // do not create eight simultaneous WebGL contexts in hidden iframes.
-  if (matchMedia("(max-width:760px)").matches) return;
-  const idle = callback => "requestIdleCallback" in window
-    ? requestIdleCallback(callback, { timeout: 1500 }) : setTimeout(callback, 250);
-  const orbitalAssets = [["e003", 18], ["e005", 23], ["e006", 25], ["e008", 17], ["e016", 15], ["e059", 17]];
+  // Warm the exact full-page URLs and verified orbital files as soon as rows paint.
+  // Network requests do not create hidden WebGL contexts or block interaction.
+  const rows = state.live?.episodes || [];
+  const moduleVersions = { e003: 21, e005: 26, e006: 28, e008: 20, e009: 7, e016: 18, e059: 20 };
   const assets = [
+    "../visualization/e001/?v=11", "../visualization/e002/?build=7",
+    "../visualization/Viz/compare.html?build=8", "../visualization/Viz/compare.html",
+    "../visualization/Viz/compare.html?published=1&embedded=1&episode=E-001&build=11",
+    "../visualization/Viz/episode-entry.js?v=50",
+    "../visualization/Viz/compare.js?v=37",
     "../visualization/Viz/vendor/three/three.module.js",
     "../visualization/Viz/vendor/countries-50m.json",
-    "../visualization/dev/e002-control-panel-preview/table-mini.html",
-    ...orbitalAssets.map(([name, version]) => `../visualization/Viz/episode-${name}.js?v=${version}`),
-    ...orbitalAssets.map(([name]) => `../visualization/dev/${name}/data/provenance.json`),
-    "../visualization/Viz/compare.html?build=5",
-    "../visualization/e001/?v=9",
-    "../visualization/e002/?build=5",
-    "../visualization/e001/public.js?v=16",
-    "../visualization/dev/e002-control-panel-preview/app.js?v=22",
+    "../visualization/Viz/data/cases.json", "../visualization/Viz/data/owners.json", "../visualization/Viz/data/satcat.json",
+    "../visualization/Viz/data/tles_public/index.json",
+    "../visualization/Viz/data/tles_public/40258.json",
+    "../visualization/Viz/data/tles_public/39509.json",
+    "../visualization/dev/e002-control-panel-preview/app.js?v=29",
+    "../visualization/dev/e002-control-panel-preview/globe-preview.js?v=14",
+    "../visualization/dev/e002-control-panel-preview/orbital-preview.js?v=4",
+    "../visualization/dev/e002/episode.json",
+    "../visualization/dev/e002-control-panel-preview/space-track-e002.json",
+    "../visualization/dev/e002-control-panel-preview/saved-camera-views.json",
+    "../shared/data/episodes.csv", "../shared/data/records.csv",
+    ...Object.entries(moduleVersions).map(([name, version]) => `../visualization/Viz/episode-${name}.js?v=${version}`),
+    ...Object.keys(moduleVersions).map(name => name === "e009" ? "../visualization/Viz/data/e009/data/provenance.json" : `../visualization/dev/${name}/data/provenance.json`),
+    "../visualization/dev/e002/data/provenance.json",
+    ...rows.filter(row => hasEpisodeVisual(field(row, "ID")) && !["E-001", "E-002"].includes(field(row, "ID")))
+      .map(row => `../visualization/Viz/compare.html?episode=${encodeURIComponent(publicEpisodeId(row))}&build=8`),
   ];
-  let index = 0, queued = false;
-  const scheduleNext = () => {
-    if (queued) return;
-    queued = true;
-    idle(() => { queued = false; next(); });
-  };
-  const next = () => {
-    if (index >= assets.length) return;
-    if (document.visibilityState === "visible") {
-      const path = assets[index++], url = new URL(path, location.href);
-      if (path.endsWith("/provenance.json")) {
-        fetch(url).then(response => response.ok ? response.json() : null).then(manifest => {
-          for (const source of manifest?.datasets || []) {
+  const seen = new Set();
+  const queue = assets.map(path => new URL(path, location.href));
+  let cursor = 0;
+  const enqueue = url => { if (!seen.has(url.href)) queue.push(url); };
+  const worker = async () => {
+    while (cursor < queue.length) {
+      const url = queue[cursor++];
+      if (seen.has(url.href)) continue;
+      seen.add(url.href);
+      try {
+        const response = await fetch(url, { cache: "default", priority: "low" });
+        if (!response.ok) continue;
+        if (url.pathname.endsWith("/provenance.json")) {
+          const manifest = await response.json();
+          for (const source of manifest.datasets || []) {
             if (!source.sha256 || /^https?:/.test(source.url)) continue;
-            const dataUrl = new URL(source.url, new URL("../", url));
-            dataUrl.searchParams.set("sha", source.sha256.slice(0, 16));
-            // Mini orbital histories warm before the full-page HTML and controls.
-            assets.splice(index, 0, dataUrl.href);
+            const base = new URL("../", url), plain = new URL(source.url, base);
+            enqueue(plain);
+            if (!url.pathname.includes("/e002/")) {
+              const verified = new URL(plain);
+              verified.searchParams.set("sha", source.sha256.slice(0, 16));
+              enqueue(verified);
+            }
           }
-          scheduleNext();
-        }).catch(error => console.warn(`Background elements unavailable: ${url.pathname}`, error));
-      } else {
-        const link = document.createElement("link");
-        link.rel = "prefetch"; link.as = url.pathname.endsWith(".js") ? "script" : "fetch";
-        link.href = url.href;
-        document.head.append(link);
-      }
+        }
+      } catch { /* Browsing remains usable if a background asset is unavailable. */ }
     }
-    scheduleNext();
   };
-  scheduleNext();
-  // Stagger the three reusable mini scenes after the rows exist.
-  const warmers = [prewarmE001, prewarmE002, prewarmE005];
-  let warmIndex = 0;
-  const warm = () => {
-    if (warmIndex >= warmers.length) return;
-    if (document.visibilityState !== "visible" || state.selected) { idle(warm); return; }
-    warmers[warmIndex++]();
-    setTimeout(() => idle(warm), 550);
-  };
-  idle(warm);
+  void Promise.allSettled(Array.from({ length: 4 }, worker));
+  for (const path of ["../visualization/Viz/episode-entry.js?v=50", "../visualization/e001/public.js?v=20", "../visualization/dev/e002-control-panel-preview/app.js?v=29"]) {
+    const link = document.createElement("link");
+    link.rel = "modulepreload";
+    link.href = new URL(path, location.href).href;
+    link.fetchPriority = "low";
+    document.head.append(link);
+  }
+  if (new URLSearchParams(location.search).get("embed") === "1" || location.hostname === "thomasgroberts.github.io" || location.hostname === "espl.ae.gatech.edu") {
+    for (const row of rows.filter(row => hasEpisodeVisual(field(row, "ID")))) {
+      const link = document.createElement("link");
+      link.rel = "prefetch";
+      link.href = `https://espl.ae.gatech.edu/research/models/proximity/?episode=${encodeURIComponent(publicEpisodeId(row))}`;
+      document.head.append(link);
+    }
+  }
+  // A live sheet refresh is optional and happens after the local snapshot paints.
+  void warmPublishedFeed();
 }
 function stopPreview() {
   cancelAnimationFrame(miniDotFrame); miniDotFrame = 0;
@@ -1228,7 +1245,7 @@ function startPreview(row) {
     frame.title = `Animated ${publicEpisodeId(row)} miniature orbital reconstruction`;
     frame.tabIndex = -1; frame.setAttribute("aria-hidden", "true");
     frame.src = new URL(episodeId === "E-002"
-      ? "../visualization/dev/e002-control-panel-preview/table-mini.html?table=35"
+      ? "../visualization/dev/e002-control-panel-preview/table-mini.html?table=36"
       : episodeId === "E-001" ? "../visualization/Viz/compare.html?mini=1&episode=E-001&table=33"
       : `../visualization/Viz/compare.html?mini=1&asset=${episodeId}&table=34`, location.href).href;
     host.replaceChildren(frame);
@@ -1266,7 +1283,7 @@ function startPreview(row) {
     }
     if (frame !== warmedE002Frame) {
       revealMiniAsOneScene(frame);
-      frame.src = new URL("../visualization/dev/e002-control-panel-preview/table-mini.html?table=35", location.href).href;
+      frame.src = new URL("../visualization/dev/e002-control-panel-preview/table-mini.html?table=36", location.href).href;
       frame.title = "Animated E-002 miniature orbital reconstruction";
       frame.tabIndex = -1; frame.setAttribute("aria-hidden", "true");
       backdrop.append(frame);
@@ -1452,10 +1469,10 @@ async function init() {
   $("#search").addEventListener("input", event => { state.query = event.target.value.trim(); render(); });
   document.querySelectorAll(".sort-head").forEach(button => button.addEventListener("click", () => { const key = button.dataset.sort; state.sort = { key, direction: state.sort.key === key ? (state.sort.direction === "desc" ? "asc" : "desc") : key === "title" || key === "orbit" ? "asc" : "desc" }; render(); }));
   state.live = await Promise.all([
-    fetch("./data/table.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(`Table support data returned ${r.status}`); return r.json(); }),
+    fetch("./data/table.json", { cache: "default" }).then(r => { if (!r.ok) throw new Error(`Table support data returned ${r.status}`); return r.json(); }),
     loadCurrentEpisodes(),
     loadCurrentDescriptions().catch(error => ({ descriptions: [], error: error.message })),
-    fetch("./data/space-track-satcat.json", { cache: "no-store" }).then(response => { if (!response.ok) throw new Error(`Space-Track catalog returned ${response.status}`); return response.json(); }),
+    fetch("./data/space-track-satcat.json", { cache: "default" }).then(response => { if (!response.ok) throw new Error(`Space-Track catalog returned ${response.status}`); return response.json(); }),
   ]).then(([snapshot, feed, descriptionFeed, spaceTrack]) => {
     const episodes = feed.episodes;
     const e001 = episodes.find(row => field(row, "ID") === "E-001");

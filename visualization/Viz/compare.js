@@ -41,7 +41,7 @@ import { installReferenceOrbitHover } from "./reference-orbit-hover.js";
 import { DOT_SCREEN_SIZE, SATELLITE_STYLES, dotTexture, fadingTrailGeometry, fadingTrailMaterial, miniMarkerScale } from "./relative-rendering.js?v=4";
 import { applyMarkerCssVariables } from "../../shared/marker-spec.js?v=3";
 applyMarkerCssVariables();
-import { loadCurrentEpisodes, episodeUtcInterval, episodeChapters } from "../../shared/episode-feed.js?v=8";
+import { loadCurrentEpisodes, episodeUtcInterval, episodeChapters } from "../../shared/episode-feed.js?v=9";
 import { tleProvenance, spaceTrackHistoryUrl } from "../../shared/tle-provenance.js?v=4";
 import { renderEstimatedMinimum } from "./estimate-ui.js?v=2";
 import { updatePlaybackCounter, wireSpeedButtons, wireTimelineHover } from "./playback-shared.js?v=3";
@@ -2569,42 +2569,49 @@ async function loadSatcat() {
 // ---------------------------------------------------------------------------
 // 13. Start: load the satellite catalog and TLE library list, then wait for the user to pick satellites
 // ---------------------------------------------------------------------------
-try {
-  owners = await (await fetch("data/owners.json")).json();
-} catch (error) {
-  console.warn("No owner list (data/owners.json), so no flags", error);
-}
 loadSatcat();   // no "await": load the catalog in the background so the 3D view doesn't wait for it
 try {
-  let indexResponse = await fetch(`${tleFolder}/index.json`);
-  if (!indexResponse.ok) {                     // no full library (as on the live site): use the published subset
-    tleFolder = "data/tles_public";
-    indexResponse = await fetch(`${tleFolder}/index.json`);
-  }
-  if (!indexResponse.ok) throw new Error("TLE library not found. Run:  python Code/build_tle_library.py");
-  catalog = (await indexResponse.json()).satellites;
+  // These files are independent. Fetch them together so opening an episode does
+  // not pay a separate network round trip for each initialization step.
+  const [ownerData, libraryIndex, configuration, feed, cameraReference, localSatcat] = await Promise.all([
+    fetch("data/owners.json").then(response => response.ok ? response.json() : null).catch(() => null),
+    (async () => {
+      let response = await fetch(`${tleFolder}/index.json`);
+      if (!response.ok) {
+        tleFolder = "data/tles_public";
+        response = await fetch(`${tleFolder}/index.json`);
+      }
+      if (!response.ok) throw new Error("TLE library not found. Run:  python Code/build_tle_library.py");
+      return response.json();
+    })(),
+    fetch("../local/episodes/E-001.json").then(response => {
+      if (!response.ok) throw new Error("E-001 configuration unavailable");
+      return response.json();
+    }),
+    loadCurrentEpisodes(),
+    fetch("../local/camera-references/E-001-2017-10-30.json").then(response => response.ok ? response.json() : null),
+    localChapterReview ? fetch("../../dynamic-table/data/space-track-satcat.json").then(response => {
+      if (!response.ok) throw new Error("Space-Track SATCAT extract unavailable");
+      return response.json();
+    }) : Promise.resolve(null),
+  ]);
+  if (ownerData) owners = ownerData;
+  else console.warn("No owner list (data/owners.json), so no flags");
+  catalog = libraryIndex.satellites;
   fillDropdowns();
 
   // This local iteration presents only E-001. Dates and participants live in
   // its own configuration; the original case library and engine stay intact.
-  episodeConfig = await fetch("../local/episodes/E-001.json").then(response => {
-    if (!response.ok) throw new Error("E-001 configuration unavailable");
-    return response.json();
-  });
+  episodeConfig = configuration;
   if (localChapterReview) {
-    const satcat = await fetch("../../dynamic-table/data/space-track-satcat.json").then(response => {
-      if (!response.ok) throw new Error("Space-Track SATCAT extract unavailable");
-      return response.json();
-    });
     for (const participant of episodeConfig.participants) {
-      const record = satcat.records?.[participant.cospar];
+      const record = localSatcat.records?.[participant.cospar];
       if (record?.NORAD_CAT_ID !== String(participant.norad) || !record.OBJECT_NAME) {
         throw new Error(`Space-Track SATCAT record unavailable for ${participant.cospar}`);
       }
       participant.name = record.OBJECT_NAME;
     }
   }
-  const feed = await loadCurrentEpisodes();
   const liveEpisode = feed.episodes.find(row => row.ID === "E-001");
   if (!liveEpisode) throw new Error("E-001 is missing from the current published Episodes sheet");
   const episodeName = liveEpisode["Episode Name"]?.trim() || liveEpisode.ID;
@@ -2613,7 +2620,7 @@ try {
   const interval = episodeUtcInterval(liveEpisode);
   episodeConfig.researchWindow = { start: interval.start, end: interval.end };
   episodeConfig.playbackWindow = { start: new Date(interval.startMs).toISOString(), end: new Date(interval.endMs).toISOString() };
-  preferredCameraReference = await fetch("../local/camera-references/E-001-2017-10-30.json").then(response => response.ok ? response.json() : null);
+  preferredCameraReference = cameraReference;
   episodeStartMs = interval.startMs;
   episodeEndMs = interval.endMs;
   analysisStepMs = episodeConfig.analysisStepMinutes * MINUTE_MS;

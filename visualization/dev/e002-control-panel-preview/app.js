@@ -2,14 +2,14 @@ import { formatEpisodeTime } from "../../../shared/episode-time.js";
 import { wireTimelineHover } from "../../Viz/playback-shared.js?v=3";
 import { loadOrbitalPreview, preloadOrbitalElements, drawOrbitalChart, resetOrbitalChartScale } from "./orbital-preview.js?v=4";
 import { createGlobePreview } from "./globe-preview.js?v=14";
-import { reviewHref } from "../review-shell.js?v=4";
-import { loadCurrentEpisodes, episodeChapters } from "../../../shared/episode-feed.js?v=8";
+import { reviewHref } from "../review-shell.js?v=6";
+import { loadCurrentEpisodes, episodeChapters } from "../../../shared/episode-feed.js?v=9";
 import { safeEpisodeName, episodeNameText } from "../../../shared/episode-name.js";
 import { installGlossary } from "./glossary.js?v=2";
 import { createCameraWorkshop } from "./camera-workshop.js?v=2";
 import { formatDwellDuration } from "../../../shared/format-duration.js";
 import { dwellElapsed } from "../../../shared/dwell-progress.js";
-import { installEpisodeNavigation } from "../../../shared/episode-navigation.js?v=10";
+import { installEpisodeNavigation } from "../../../shared/episode-navigation.js?v=11";
 import { installPanelEnhancements, installEpisodeDescriptionToggle } from "../../Viz/panel-enhancements.js?v=16";
 import { supportedUsa245Chapters } from "../e002/chapter-support.js";
 

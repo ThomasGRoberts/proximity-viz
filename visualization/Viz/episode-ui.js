@@ -1,5 +1,5 @@
 // Only the editorial markup used in the published Episodes sheet is displayed.
-import { loadCurrentEpisodes, episodeUtcInterval } from "../../shared/episode-feed.js?v=7";
+import { loadCurrentEpisodes, episodeUtcInterval } from "../../shared/episode-feed.js?v=9";
 import { installEpisodeDescriptionToggle } from "./panel-enhancements.js?v=16";
 // Parse in an inert document, then create fresh, explicitly allowed DOM nodes.
 const allowed = new Set(["P", "BR", "I", "EM", "B", "STRONG"]);

@@ -6,15 +6,20 @@ let dockObserver;
 let dockMutationObserver;
 let activeDock;
 let frame = 0;
-const tableIcon = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="9" width="32" height="8" rx="2" fill="#edcc73"/><rect x="8" y="19" width="32" height="8" rx="1" fill="#eaaa00" opacity=".45"/><path d="M8 17h32M8 28h32M8 39h32M20 17v22M30 17v22M8 17v22h32V17" fill="none" stroke="#76664b" stroke-width="1.3"/></svg>';
+
 
 function updateSharedControls(ui, playback) {
   const focus = ui.querySelector(".episode-focus-link");
-  if (focus && !focus.querySelector(".episode-choose-icon")) {
-    const choose = document.createElement("span");
-    choose.className = "episode-choose-icon";
-    choose.innerHTML = `<span class="episode-choose-mark">${tableIcon}</span><span>Choose another episode</span><span class="episode-choose-arrow" aria-hidden="true">→</span>`;
-    focus.append(choose);
+  if (focus) {
+    let choose = ui.querySelector(".episode-choose-link");
+    if (!choose) {
+      choose = document.createElement("a");
+      choose.className = "episode-choose-icon episode-choose-link";
+      choose.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m0 0 6-6m-6 6 6 6"/></svg><span>Choose another episode</span>';
+      focus.before(choose);
+    }
+    if (choose.href !== focus.href) choose.href = focus.href;
+    if (focus.target && choose.target !== focus.target) choose.target = focus.target;
   }
   const period = focus?.querySelector(".episode-focus-period");
   const title = focus?.querySelector(".titleEpisode");

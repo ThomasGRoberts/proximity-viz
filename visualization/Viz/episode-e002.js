@@ -1,7 +1,7 @@
 /* E-002 uses the established episode shell. Each chapter fixes one dated
    element per spacecraft; charts use the stricter statistical age gate. */
 import { spaceTrackHistoryUrl } from "../../shared/tle-provenance.js?v=4";
-import { loadCurrentEpisodes, plottedObjects } from "../../shared/episode-feed.js?v=8";
+import { loadCurrentEpisodes, plottedObjects } from "../../shared/episode-feed.js?v=9";
 import { safeEpisodeName } from "../../shared/episode-name.js";
 import { renderEstimatedMinimum } from "./estimate-ui.js?v=2";
 import { updatePlaybackCounter, wireSpeedButtons, wireTimelineHover } from "./playback-shared.js?v=3";
@@ -90,7 +90,7 @@ for (const groupId of ["distanceChartGroup", "speedChartGroup"]) {
 $("separationChart").setAttribute("aria-label", "Kosmos 2542 to USA 245 separation; gaps indicate unsupported samples");
 $("speedChart").setAttribute("aria-label", "Kosmos 2542 to USA 245 relative speed; gaps indicate unsupported samples");
 
-const { episodeModel: model } = await import("../dev/e002/player.js?v=20");
+const { episodeModel: model } = await import("../dev/e002/player.js?v=21");
 for (const window of model.windows) {
   const title = window.chapterTitle || window.label;
   const button = document.createElement("button"); button.type = "button";

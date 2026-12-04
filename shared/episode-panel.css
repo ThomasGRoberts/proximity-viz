@@ -52,7 +52,6 @@ body[class*="-shared"] #ui .episode-focus-top,body[class*="-shared"] #ui .episod
 body[class*="-shared"] #ui .episode-focus .titleEpisode{margin:0!important;padding:0!important;color:#575044!important;-webkit-text-fill-color:#575044!important;font-size:13px!important;font-weight:600!important;line-height:1.4!important}
 body[class*="-shared"] #ui .episode-choose-icon{display:inline-flex;align-items:center;gap:5px;margin-top:5px;color:#87691f;font:600 10px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 body[class*="-shared"] #ui .episode-choose-icon svg{width:17px;height:17px;flex:none}
-body[class*="-shared"] #ui .episode-focus-link:hover .episode-choose-icon,body[class*="-shared"] #ui .episode-focus-link:focus-visible .episode-choose-icon{text-decoration:underline}
 body[class*="-shared"] #ui #pairSticky,body[class*="-shared"] #ui #e001PairSticky{justify-content:center!important;text-align:center}
 body[class*="-shared"] #ui #pairSticky>*:not(.episode-pair-names),body[class*="-shared"] #ui #e001PairSticky>*:not(.episode-pair-names){display:none!important}
 body[class*="-shared"] #ui .episode-pair-names{display:block!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4c4537;font-size:11px;font-weight:700}
@@ -66,10 +65,6 @@ body[class*="-shared"] #ui .episode-focus .titleEpisode{display:block!important;
 body[class*="-shared"] #ui .episode-focus .titleEpisode .episode-focus-period{display:inline!important;margin:0!important;color:inherit!important;font:inherit!important}
 body[class*="-shared"] #ui .episode-focus .episode-info-toggle,body[class*="-shared"] #ui .episode-neighbors{display:none!important}
 body[class*="-shared"] #ui .episode-choose-icon{width:max-content;max-width:100%;gap:5px;text-decoration:none!important}
-body[class*="-shared"] #ui .episode-choose-icon span:not(.episode-choose-arrow):not(.episode-choose-mark){border-bottom:1px solid transparent;transition:border-color .18s ease}
-body[class*="-shared"] #ui .episode-focus-link:is(:hover,:focus-visible) .episode-choose-icon span:not(.episode-choose-arrow):not(.episode-choose-mark){border-color:currentColor}
-body[class*="-shared"] #ui .episode-choose-arrow{display:inline-block;transition:transform .2s ease}
-body[class*="-shared"] #ui .episode-focus-link:is(:hover,:focus-visible) .episode-choose-arrow{transform:translateX(3px)}
 body[class*="-shared"] #playbackDock :is(#timeDisplay,#sliderNow){min-width:27ch;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:760px){body:not(.e002-shared) #ui{width:calc(100vw - 36px)!important}#episodePanelToggle{left:calc(100vw - 18px)}}
 @media(max-width:760px){html:not(.mini-scene) body.e009-review #scene,html:not(.mini-scene) body.e009-review #e009ScreenLabels{inset:0!important;border:0!important;border-radius:0!important}}
@@ -144,10 +139,12 @@ body[class*="-shared"] #ui .episode-pair-dot-1{background:#aaa}
 /* The action treatment and playback spacing are shared by all full episodes. */
 body[class*="-shared"] #ui .episode-choose-icon{color:#777!important}
 body[class*="-shared"] #ui .episode-choose-icon svg{width:23px!important;height:23px!important}
-body[class*="-shared"] #ui .episode-choose-mark{position:relative;display:inline-flex;flex:none;overflow:hidden}
-body[class*="-shared"] #ui .episode-choose-mark::after{content:"";position:absolute;inset:-35% -45%;pointer-events:none;background:linear-gradient(115deg,transparent 36%,#ffffff2e 43%,#fffffff9 49%,#ffffff47 56%,transparent 64%);transform:translateX(-125%)}
-body[class*="-shared"] #ui .episode-focus-link:is(:hover,:focus-visible) .episode-choose-mark::after{animation:esplLogoGlint 1.25s ease-out forwards}
-@keyframes esplLogoGlint{to{transform:translateX(125%)}}
-@media(prefers-reduced-motion:reduce){body[class*="-shared"] #ui .episode-focus-link:is(:hover,:focus-visible) .episode-choose-mark::after{animation:none}}
 body[class*="-shared"] #playbackDock .playbackRow{grid-template-columns:23px 26px 23px minmax(0,1fr) max-content!important;column-gap:2px!important}
 body[class*="-shared"] #playbackDock :is(#timeDisplay,#sliderNow){min-width:0!important;width:max-content!important;max-width:none!important;margin-right:0!important;padding-right:0!important}
+/* SBI scenario-back action: its own link above the episode title. */
+body[class*="-shared"] #ui .episode-choose-link{display:inline-flex!important;align-items:center;justify-content:flex-start;gap:5px;width:auto;max-width:100%;height:28px;margin:0 0 5px!important;padding:0 2px!important;border:0;background:transparent;color:#888!important;text-decoration:none!important;font:500 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+body[class*="-shared"] #ui .episode-choose-link svg{display:block;width:15px!important;height:15px!important;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease}
+body[class*="-shared"] #ui .episode-choose-link:is(:hover,:focus-visible){color:#555!important;text-decoration:none!important}
+body[class*="-shared"] #ui .episode-choose-link:is(:hover,:focus-visible) svg{transform:translateX(-2px)}
+body[class*="-shared"] #ui .episode-choose-link:focus-visible{border-radius:999px;outline:1.5px solid #9a7413}
+@media(prefers-reduced-motion:reduce){body[class*="-shared"] #ui .episode-choose-link svg{transition:none}}

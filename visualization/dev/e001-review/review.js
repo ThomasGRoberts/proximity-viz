@@ -1,8 +1,8 @@
-import { loadCurrentEpisodes, episodeChapters } from "../../../shared/episode-feed.js?v=8";
+import { loadCurrentEpisodes, episodeChapters } from "../../../shared/episode-feed.js?v=9";
 import { createCameraWorkshop } from "../e002-control-panel-preview/camera-workshop.js?v=2";
 import { installGlossary } from "../e002-control-panel-preview/glossary.js";
 import { installChapterButtons } from "./panel-layout.js?v=16";
-import { reviewHref } from "../review-shell.js?v=4";
+import { reviewHref } from "../review-shell.js?v=6";
 
 const $ = id => document.getElementById(id);
 const frame = $("episodeFrame");

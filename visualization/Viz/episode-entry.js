@@ -1,6 +1,6 @@
 // Public links use the current sheet ID; internal mini scenes name an orbital asset.
-import { loadCurrentEpisodes } from "../../shared/episode-feed.js?v=8";
-import { installEpisodeNavigation } from "../../shared/episode-navigation.js?v=10";
+import { loadCurrentEpisodes } from "../../shared/episode-feed.js?v=9";
+import { installEpisodeNavigation } from "../../shared/episode-navigation.js?v=11";
 const query = new URLSearchParams(location.search);
 const publicId = query.get("episode") || "E-001";
 let episodeId = query.get("asset");
@@ -17,11 +17,11 @@ if (!episodeId) {
   }
 }
 const episodeModule = {
-  "E-001": "./compare.js?v=35", "E-002": "./episode-e002.js?v=20",
-  "E-005": "./episode-e005.js?v=25", "E-003": "./episode-e003.js?v=20",
-  "E-006": "./episode-e006.js?v=27", "E-008": "./episode-e008.js?v=19",
-  "E-016": "./episode-e016.js?v=17", "E-059": "./episode-e059.js?v=19",
-  "E-009": "./episode-e009.js?v=6",
+  "E-001": "./compare.js?v=37", "E-002": "./episode-e002.js?v=22",
+  "E-005": "./episode-e005.js?v=26", "E-003": "./episode-e003.js?v=21",
+  "E-006": "./episode-e006.js?v=28", "E-008": "./episode-e008.js?v=20",
+  "E-016": "./episode-e016.js?v=18", "E-059": "./episode-e059.js?v=20",
+  "E-009": "./episode-e009.js?v=7",
 }[episodeId];
 if (episodeModule) import(episodeModule).then(async () => {
   if (query.get("mini") === "1") return;

@@ -1,13 +1,38 @@
-/* The editorial tabs use normal HTTP caching so repeat episode visits avoid an uncached download. Orbital asset keys are
-   resolved from spacecraft identities, independently of spreadsheet row IDs. */
+/* Verified same-origin snapshots are the startup source. A slow or failed Sheets
+   request must never prevent an episode from opening. */
 const SHEET_ID = "1IEQ3tmerXXxEty8BcZeaonWhQbHUfA2Z5b44IuCsQ8I";
 export const EPISODES_CSV = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=860337817`;
 export const RECORDS_CSV = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1572351989`;
 
+const snapshots = new Map([
+  [EPISODES_CSV, new URL("./data/episodes.csv", import.meta.url)],
+  [RECORDS_CSV, new URL("./data/records.csv", import.meta.url)],
+]);
+const cacheKey = url => `espl-verified-feed:${url === EPISODES_CSV ? "episodes" : "records"}`;
+const cacheLifetimeMs = 6 * 60 * 60 * 1000;
+
 async function fetchCsv(primary) {
-  const request = url => fetch(url, { cache: "default", credentials: "omit" })
-    .then(response => { if (!response.ok) throw new Error(`Sheet returned ${response.status}`); return response.text(); });
-  return request(primary);
+  try {
+    const stored = JSON.parse(localStorage.getItem(cacheKey(primary)) || "null");
+    if (stored && Date.now() - stored.savedAt < cacheLifetimeMs && typeof stored.text === "string") return stored.text;
+  } catch { /* Private browsing may disable storage. */ }
+  const response = await fetch(snapshots.get(primary), { cache: "default" });
+  if (!response.ok) throw new Error(`Verified episode snapshot returned ${response.status}`);
+  return response.text();
+}
+
+let warmRequest;
+export function warmPublishedFeed() {
+  return warmRequest ||= Promise.allSettled([EPISODES_CSV, RECORDS_CSV].map(async url => {
+    const response = await fetch(url, { cache: "no-store", credentials: "omit", priority: "low", signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error(`Sheet returned ${response.status}`);
+    const text = await response.text();
+    if (url === EPISODES_CSV) {
+      const rows = csvRows(text);
+      if (rows.length < 3 || !["Episode ID", "Episode Title", "Orbit", "Episode description", "Tagged Records"].every(name => rows[0].includes(name)) || !rows[1].some(name => name.startsWith("Object A"))) throw new Error("Invalid episode sheet headers");
+    } else parseCsv(text, ["Record ID", "Related episodes", "URL", "Category"]);
+    try { localStorage.setItem(cacheKey(url), JSON.stringify({ savedAt: Date.now(), text })); } catch { /* Snapshot remains available. */ }
+  }));
 }
 
 // Only entire spacecraft cells, never identifiers embedded in notes, select plotted objects.

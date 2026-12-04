@@ -1208,3 +1208,5 @@ html.embedded-table .table-wrap .expanded-row .expanded-inner{max-height:none!im
 .table-wrap th:nth-child(5) .metric-heading small{width:100%}
 /* The descriptive second line matches the COSPAR ID metadata, without a glossary underline. */
 .table-wrap th:nth-child(5) .metric-heading small{color:#888!important;font-size:9px!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;text-decoration:none!important}
+
+.table-wrap th:nth-child(5) .metric-heading small .table-glossary-label{text-decoration:underline dotted #cfc4aa!important;text-underline-offset:2px;cursor:help}

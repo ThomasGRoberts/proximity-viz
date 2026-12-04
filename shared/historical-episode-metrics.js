@@ -1,4 +1,4 @@
-import { episodeChapters, plottedObjects } from "./episode-feed.js?v=7";
+import { episodeChapters, plottedObjects } from "./episode-feed.js?v=9";
 
 const HOUR = 3600000;
 let satellitePromise;

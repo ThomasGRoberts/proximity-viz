@@ -1,0 +1,41 @@
+{
+  "schema": "espl-shared-review-v1",
+  "comments": [
+    {
+      "id": "2c38f9cf382d4315ae77d7ad52c2d20c",
+      "createdAt": "2026-12-04T23:10:30+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "heading-4",
+      "label": "Column heading · Minimum separation distance",
+      "x": 0.641810772111466,
+      "y": 0.659270998415214,
+      "text": "Subtitle should say \"relative speed\" not just \"speed\". Relative speed should get its glossary treatment.",
+      "appliesToAllEpisodes": false
+    },
+    {
+      "id": "cc8aaa967a16444d97d29a84b50e9eff",
+      "createdAt": "2026-12-04T23:13:23+00:00",
+      "surface": "E-009",
+      "root": "panel",
+      "key": "ui",
+      "label": "ui",
+      "x": 0.027692307692307693,
+      "y": 0.24772313296903462,
+      "text": "Ditch the dynamic table icon. \n\nInstead, move this action link to the very top (before the title) and treat it just like \"Configure a different threat\" on the SBI scenario pane (i.e. a leftward arrow with a nudge effect on hover).",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "18702ecbf9c04650a2513b8156d7bc3f",
+      "createdAt": "2026-12-04T23:13:40+00:00",
+      "surface": "E-009",
+      "root": "panel",
+      "key": "identity",
+      "label": "identity",
+      "x": 0.5853658536585366,
+      "y": 0.21348684210526317,
+      "text": "I hate seeing these load later. You need to get smart on load sequencing.",
+      "appliesToAllEpisodes": true
+    }
+  ]
+}
