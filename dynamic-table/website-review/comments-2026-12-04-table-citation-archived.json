@@ -1,0 +1,14 @@
+{
+  "schema": "espl-website-review-v1",
+  "comments": [
+    {
+      "id": "a20a94a92d6b45e482f1cbe228982cee",
+      "surface": "Website Page",
+      "spot": "repo-meta",
+      "x": 0.3945322865513988,
+      "y": 0.2900361783296871,
+      "text": "Add a \"Cite\" button here, that's like the ones in the rows (including the dropdown for citation style), but for citing the whole table, not just one episode.",
+      "createdAt": "2026-12-04T21:22:57+00:00"
+    }
+  ]
+}

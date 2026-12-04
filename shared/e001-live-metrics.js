@@ -41,10 +41,13 @@ export async function calculateE001(interval, { distanceKm = 200, speedMps = 15,
       speedMps: a && b ? distance(a.v, b.v) * 1000 : null };
   };
   const windows = interval.chapters?.length ? interval.chapters : [interval];
-  const results = windows.map(window => analyzeEpisode(sampleEpisode(window.startMs, window.endMs, STEP_MS, sampleAt), distanceKm, speedMps, STEP_MS));
+  const sampled = windows.map(window => sampleEpisode(window.startMs, window.endMs, STEP_MS, sampleAt));
+  const results = sampled.map(samples => analyzeEpisode(samples, distanceKm, speedMps, STEP_MS));
   const minimum = key => results.map(result => result[key]).filter(Boolean).reduce((best, item) => !best || item.value < best.value ? item : best, null);
+  const minimumDistance = minimum("minimumDistance");
+  if (minimumDistance) minimumDistance.speedMps = sampled.flat().find(sample => sample.ms === minimumDistance.ms)?.speedMps ?? null;
   return { source: "E-001 sheet chapters, public historical TLEs and synchronized SGP4", startMs: interval.startMs,
     endMs: interval.endMs, stepMs: STEP_MS, validSamples: results.reduce((total, result) => total + result.validSamples, 0),
-    minimumDistance: minimum("minimumDistance"), minimumSpeed: minimum("minimumSpeed"),
+    minimumDistance, minimumSpeed: minimum("minimumSpeed"),
     dwellMs: results.reduce((total, result) => total + result.totalMs, 0) };
 }

@@ -1,8 +1,9 @@
+import { citationMenu, copyText } from "./citation-utils.js";
 import { emojiForOwner, flagsForOwner } from "./flag-icons.js";
 import { renderSatelliteShortcodes } from "./satellite-shortcodes.js";
 import { loadCurrentEpisodes, loadCurrentDescriptions, episodeUtcInterval, episodeChapters, cleanCospar, parseCsv } from "../shared/episode-feed.js?v=7";
 import { calculateE001 } from "../shared/e001-live-metrics.js";
-import { historicalEpisodeMetrics } from "../shared/historical-episode-metrics.js?v=3";
+import { historicalEpisodeMetrics, e002SpeedAtMinimumDistance } from "../shared/historical-episode-metrics.js?v=4";
 import { safeEpisodeName, episodeNameText } from "../shared/episode-name.js";
 import { estimatedValue } from "../shared/estimated-values.js?v=3";
 import { applyMarkerCssVariables } from "../shared/marker-spec.js?v=3";
@@ -381,7 +382,7 @@ function updateSortHeaders() {
 const headerGlossaryFallback = {
   "Episode": "An episode brings together dated evidence and an illustrative orbital reconstruction of a proximity event.",
   "Space Objects": "The satellites and other spacecraft involved in an episode.",
-  "Minimum Separation Distance": "The lowest separation distance calculated between any two space objects with different operators within an episode. An episode's reported minimum separation distance may occur at a different point in time than its reported minimum relative speed.",
+  "Minimum Separation Distance": "The lowest separation distance calculated between any two space objects with different operators within an episode. The secondary value is their relative speed at that same moment, not the minimum speed over the episode.",
   "Minimum Relative Speed": "The lowest relative speed calculated between any two space objects with different operators within an episode. An episode's reported minimum relative speed may occur at a different point in time than its reported minimum separation distance.",
 };
 const headerGlossary = { ...headerGlossaryFallback };
@@ -669,62 +670,29 @@ function expandedContent(row, data) {
     context.append(actionLink);
     const utilities = el("div", "episode-utilities");
     utilities.setAttribute("aria-label", "Share or cite this episode");
-    const notice = el("span", "episode-utility-status");
-    notice.setAttribute("role", "status");
     const manualCopy = el("textarea", "episode-utility-manual-copy");
     manualCopy.readOnly = true;
     manualCopy.hidden = true;
-    manualCopy.setAttribute("aria-label", "Select and copy this episode link or citation");
+    manualCopy.setAttribute("aria-label", "Select and copy the episode link or citation");
     const canonicalUrl = `https://espl.ae.gatech.edu/research/tables/proximity/?episode=${encodeURIComponent(publicId)}`;
-    const legacyCopy = value => {
-      const field = document.createElement("textarea");
-      field.value = value;
-      field.readOnly = true;
-      field.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
-      const focused = document.activeElement;
-      document.body.append(field);
-      field.select();
-      let copied = false;
-      try { copied = document.execCommand("copy"); } catch { /* Clipboard access may be blocked. */ }
-      field.remove();
-      focused?.focus?.({ preventScroll: true });
-      return copied;
-    };
-    const copy = async (value, success) => {
+    const copy = async value => {
       manualCopy.hidden = true;
-      // The lab site embeds this table across origins. Its existing iframe does
-      // not grant the async Clipboard API, but a user-initiated legacy copy can
-      // still succeed there. Try it before the click's activation expires.
-      let copied = window.parent !== window && legacyCopy(value);
-      if (!copied && navigator.clipboard?.writeText) {
-        try { await navigator.clipboard.writeText(value); copied = true; } catch { /* Try the remaining fallback. */ }
-      }
-      if (!copied) copied = legacyCopy(value);
-      if (copied) { notice.textContent = success; return; }
+      if (await copyText(value)) return;
       manualCopy.value = value;
       manualCopy.hidden = false;
-      manualCopy.focus();
-      manualCopy.select();
-      notice.textContent = "Copy the selected text with ⌘C or Ctrl+C.";
+      manualCopy.focus(); manualCopy.select();
     };
     const share = el("button", "episode-utility");
-    share.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy link</span>';
+    share.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2 2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy link</span>';
     share.type = "button";
-    share.addEventListener("click", () => copy(canonicalUrl, "Episode link copied"));
-    const cite = el("button", "episode-utility");
-    cite.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h11l3 3v14H5zM16 3.5v3h3M8 11h8M8 14h8M8 17h5"/></svg><span>Cite</span>';
-    cite.type = "button";
-    cite.title = "Copy Chicago note";
-    cite.addEventListener("click", () => {
-      const accessed = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric" }).format(new Date());
-      copy(`Engineering Space Policy Laboratory, Georgia Institute of Technology, “${title(row)},” Episodes of Concerning Satellite Proximity, accessed ${accessed}, ${canonicalUrl}.`, "Chicago note copied");
-    });
+    share.addEventListener("click", () => copy(canonicalUrl));
+    const cite = citationMenu({ title: title(row), url: canonicalUrl, onCopy: copy });
     const close = el("button", "episode-utility-close");
     close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg>';
     close.type = "button";
     close.setAttribute("aria-label", "Close episode details");
     close.addEventListener("click", () => toggleRow(row));
-    utilities.append(share, cite, close, notice, manualCopy);
+    utilities.append(share, cite, close, manualCopy);
     wrap.append(utilities);
     viz.append(sceneLink);
     overview.append(viz);
@@ -871,6 +839,12 @@ function proximityNode(row, key) {
   if (!Number.isFinite(metric?.value)) { cell.append(el("span", "plot-pending", id === "E-001" && !state.series || id === "E-002" && !state.e002Metrics || ["E-003", "E-005", "E-006", "E-008", "E-016", "E-059", "E-009"].includes(id) && !state.historicalMetrics[id] ? "Loading…" : "Unavailable")); return cell; }
   const value = metric.value > 0 && metric.value < 1 ? "<1" : estimatedValue(metric.value, key === "distance" ? "separationKm" : "relativeSpeedMps", field(row, "ID"));
   cell.append(el("strong", "minimum-value", value), el("span", "minimum-unit", key === "distance" ? "km" : "m/s"));
+  if (key === "distance" && Number.isFinite(metric.speedMps)) {
+    const speed = estimatedValue(metric.speedMps, "relativeSpeedMps", id);
+    const secondary = el("span", "closest-speed", `${speed} m/s at closest approach`);
+    secondary.title = "Relative speed at the moment of minimum separation";
+    cell.append(secondary);
+  }
   const pair = metric.pair?.split(":");
   const pairLabel = pair?.length === 2 ? `${objectInfo(row, pair[0], currentData())?.name || pair[0]} to ${objectInfo(row, pair[1], currentData())?.name || pair[1]}; ` : "";
   cell.title = `${id === "E-002" ? "COSMOS 2542 to USA 245; December 9 and December 30 chapters. " : pairLabel}Estimated minimum in this reconstruction: ${value} ${key === "distance" ? "km separation" : "m/s relative speed"} on ${fullDate(new Date(metric.ms).toISOString().slice(0, 10))}. Display rounding does not quantify uncertainty.`;
@@ -1498,6 +1472,13 @@ async function init() {
   ]).then(results => {
     const [metrics, e003, e016, e059] = results.map(result => result.status === "fulfilled" ? result.value : null);
     if (metrics) state.e002Metrics = metrics;
+    if (metrics?.minimumDistance?.ms) e002SpeedAtMinimumDistance(metrics.minimumDistance.ms).then(speed => {
+      if (!Number.isFinite(speed)) return;
+      metrics.minimumDistance.speedMps = speed;
+      const row = state.live.episodes?.find(item => item.ID === "E-002");
+      const cell = document.querySelector('.episode-row[data-episode-id="E-002"] .separation-column');
+      if (row && cell) cell.replaceChildren(proximityNode(row, "distance"));
+    }).catch(error => console.warn("E-002 speed at closest approach unavailable", error));
     for (const catalog of [e003, e016, e059]) if (catalog?.records && state.live?.spaceTrack?.records) Object.assign(state.live.spaceTrack.records, catalog.records);
     for (const key of ["distance", "speed"]) {
       const cell = document.querySelector(`.episode-row[data-episode-id="E-002"] .${key === "distance" ? "separation-column" : "speed-column"}`);

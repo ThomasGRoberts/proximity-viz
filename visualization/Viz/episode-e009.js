@@ -1,3 +1,4 @@
+import { dwellElapsed } from "../../shared/dwell-progress.js";
 import { placeEpisodeScreenLabels } from "./screen-label-layout.js?v=2";
 import { installReferenceOrbitHover } from "./reference-orbit-hover.js";
 import { orientEarth } from "./earth-frame.js";
@@ -57,15 +58,18 @@ async function start() {
       const ms = Date.parse(view.timeUtc);
       if (!Number.isFinite(ms) || !chapters.some(chapter => chapter.id === view.chapterId) || view.selected !== "B" || !["A", view.selected].includes(view.referenceSlot)) continue;
       if (![view.position, view.target, view.up].every(vector => Array.isArray(vector) && vector.length === 3 && vector.every(Number.isFinite))) continue;
-      const key = `${view.chapterId}:${view.selected}:${view.referenceSlot}`;
+      const key = view.chapterId;
       if (!grouped.has(key)) grouped.set(key, new Map());
       grouped.get(key).set(ms, { ms, view });
     }
-    learnedByRoute = new Map([...grouped].map(([key, timed]) => [key, [...timed.values()].sort((a, b) => a.ms - b.ms)]));
+    learnedByRoute = new Map([...grouped].map(([key, timed]) => [key, [[...timed.values()].reduce((widest, candidate) => {
+      const span = item => Math.hypot(...item.view.position.map((value, axis) => value - item.view.target[axis])) / Math.max(.001, item.view.zoom || 1);
+      return !widest || span(candidate) > span(widest) ? candidate : widest;
+    }, null)]]));
   }
   setSavedCameraViews(cameraData.views);
   function learnedCameraAt(chapterId, ms, selected, referenceSlot) {
-    const views = learnedByRoute.get(`${chapterId}:${selected}:${referenceSlot}`);
+    const views = learnedByRoute.get(chapterId);
     if (!views?.length) return null;
     let index = 0;
     while (index < views.length && views[index].ms < ms) index++;
@@ -159,7 +163,7 @@ async function start() {
   controls.enableDamping = true; controls.dampingFactor = .08;
   controls.addEventListener("start", () => { autoCamera = false; });
   scene.add(new THREE.HemisphereLight(0xffffff, 0xeeeeee, 2.4));
-  const earthSurface = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 160), new THREE.MeshBasicMaterial({ color: miniScene ? 0xd8cbb9 : 0xf7f7f7 }));
+  const earthSurface = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 160), new THREE.MeshBasicMaterial({ color: miniScene ? 0xd8cbb9 : 0xd4d4d4 }));
   const earth = new THREE.Group(); earth.add(earthSurface); scene.add(earth);
   const renderMiniEarth = miniScene ? miniCircularEarth(THREE, renderer, scene, earth, camera, sceneHost) : () => {};
   fetch("./vendor/countries-50m.json").then(r => r.json()).then(topology => {
@@ -387,7 +391,7 @@ async function start() {
     chartScales.set("distanceChartGroup", drawOrbitalChart($("separationChart"), drawnSamples, "distanceKm", { window, currentMs: current, threshold: distance, title: "Separation distance (km)", maximum: Number($("distanceThresholdSlider").max) || 50000, qualifications, markedMs: focusedMinimumMetric === "distanceKm" && focusedMinimumMs === distanceMin?.ms ? focusedMinimumMs : null, minimumTickHours, connectSwitches: true, maxConnectionGapMs }));
     chartScales.set("speedChartGroup", drawOrbitalChart($("speedChart"), drawnSamples, "speedMs", { window, currentMs: current, threshold: speed, title: `Relative speed (${speedUnit})`, maximum: Number($("speedThresholdSlider").max) || 20000, qualifications, markedMs: focusedMinimumMetric === "speedMs" && focusedMinimumMs === speedMin?.ms ? focusedMinimumMs : null, minimumTickHours, connectSwitches: true, maxConnectionGapMs, speedUnit }));
     $("thresholdSummary").textContent = `${distance.toLocaleString()} km · ${speed.toLocaleString()} m/s`;
-    $("dwellStat").textContent = qualifications.both.validSamples ? formatDwellDuration(qualifications.both.totalMs) : "—";
+    $("dwellStat").textContent = qualifications.both.validSamples ? formatDwellDuration(dwellElapsed(qualifications.both.intervals, chapter.startMs, current)) : "—";
     $("dwellUnit").textContent = "";
     if ($("dwellLabel").textContent !== "Dwell time") $("dwellLabel").textContent = "Dwell time";
     const dwellKey = $("dwellMetric").querySelector(".dwellKey");
@@ -765,7 +769,7 @@ async function makeReviewBar() {
   bar.innerHTML = '<nav aria-label="Local design review"><a href="../dev/e001-review/">E-001</a><a href="../dev/e002-control-panel-preview/">E-002</a><a href="compare.html?dev=1&amp;episode=E-003">E-003</a><a href="compare.html?dev=1&amp;episode=E-004">E-004</a><a href="compare.html?dev=1&amp;episode=E-005">E-005</a><a href="compare.html?dev=1&amp;episode=E-006">E-006</a><a href="compare.html?dev=1&amp;episode=E-009" aria-current="page">E-009</a><a href="compare.html?dev=1&amp;episode=E-008">E-008</a><a href="../../dynamic-table/">Dynamic Library</a></nav><nav aria-label="E-009 review tools"><button id="e009CommentMode" type="button">✚ Spot comment</button><button id="e009CommentsToggle" type="button">Comments <span id="e009CommentCount">0</span></button></nav>';
   document.body.append(bar);
   const drawer = document.createElement("aside"); drawer.className = "e009-review-drawer"; drawer.hidden = true;
-  drawer.innerHTML = '<strong>E-009 spot comments</strong><form id="e009CommentForm" hidden><p id="e009CommentLocation"></p><textarea id="e009CommentText" required maxlength="4000"></textarea><label><input id="e009AllEpisodes" type="checkbox"> Applies to all full episode views</label><button type="submit">Save comment</button></form><div id="e009CommentList"></div><button id="e009ExportComments" type="button">Export comments JSON</button>';
+  drawer.innerHTML = '<strong>E-009 spot comments</strong><form id="e009CommentForm" hidden><p id="e009CommentLocation"></p><textarea id="e009CommentText" required maxlength="4000"></textarea><p>Applies to all full episode views</p><button type="submit">Save comment</button></form><div id="e009CommentList"></div><button id="e009ExportComments" type="button">Export comments JSON</button>';
   document.body.append(drawer);
   const pinLayer = document.createElement("div"); pinLayer.className = "e009-pin-layer"; document.body.append(pinLayer);
   let comments = [], commenting = false, draft = null;
@@ -784,6 +788,6 @@ async function makeReviewBar() {
     draft = { surface: "E-009", root: "panel", key: anchor.id || "scene", label: anchor.id === "scene" ? "3D globe" : anchor.id, x: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)), y: Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height)) };
     $("e009CommentLocation").textContent = draft.label; $("e009CommentText").value = ""; $("e009CommentForm").hidden = false; drawer.hidden = false; $("e009CommentText").focus();
   }, true);
-  $("e009CommentForm").addEventListener("submit", async event => { event.preventDefault(); if (!draft) return; const response = await fetch("/api/review-comments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "add", ...draft, text: $("e009CommentText").value, appliesToAllEpisodes: $("e009AllEpisodes").checked }) }); if (!response.ok) throw new Error(`Comment save failed: ${response.status}`); draft = null; $("e009CommentForm").hidden = true; await refresh(); });
+  $("e009CommentForm").addEventListener("submit", async event => { event.preventDefault(); if (!draft) return; const response = await fetch("/api/review-comments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "add", ...draft, text: $("e009CommentText").value, appliesToAllEpisodes: true }) }); if (!response.ok) throw new Error(`Comment save failed: ${response.status}`); draft = null; $("e009CommentForm").hidden = true; await refresh(); });
   $("e009ExportComments").addEventListener("click", () => { const url = URL.createObjectURL(new Blob([JSON.stringify({ schema: "espl-shared-review-v1", comments }, null, 2)], { type: "application/json" })); const link = document.createElement("a"); link.href = url; link.download = "review-comments.json"; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
 }

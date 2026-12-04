@@ -231,6 +231,7 @@ async function loadPreview() {
     const frame = sourcePage.querySelector("iframe");
     if (frame) frame.src = new URL("../?embed=1", location.href).href;
     $("pageHost").replaceChildren(sourcePage);
+    (await import(`../website-citation.js?website-review=${Date.now()}`)).installWebsiteCitation();
     annotate(); renderComments(); drawPins();
     await import(`../website-language.js?website-review=${Date.now()}`);
     if (activePane !== pane) return;

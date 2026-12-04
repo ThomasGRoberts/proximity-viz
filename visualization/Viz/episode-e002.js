@@ -230,8 +230,9 @@ function updateCharts() {
     let minutes = 0;
     for (let index = 1; index < series.length; index++) {
       const before = series[index - 1], after = series[index];
+      if (before.ms >= model.current) break;
       if (before[slot]?.distanceKm <= distance && before[slot]?.speedMs <= speed && after[slot]?.distanceKm <= distance && after[slot]?.speedMs <= speed)
-        minutes += (after.ms - before.ms) / 60000;
+        minutes += Math.max(0, Math.min(after.ms, model.current) - before.ms) / 60000;
     }
     return { label: comparison.short, color: comparison.color, count: valid.length < 2 ? null : minutes };
   });

@@ -18,7 +18,7 @@ from review_store import (review_comments, change_comment, camera_moments, chang
                           e005_views, change_e005_view, e003_views, change_e003_view,
                           e006_views, change_e006_view, e008_views, change_e008_view,
                           e016_views, change_e016_view, e059_views, change_e059_view,
-                          e009_views, change_e009_view)
+                          e009_views, change_e009_view, widest_camera_views)
 COMMENTS = HERE / "spot-comments.json"
 CAMERA_VIEWS = HERE / "saved-camera-views.json"
 TABLE_COMMENTS = HERE / "table-comments.json"
@@ -253,6 +253,7 @@ class Handler(SimpleHTTPRequestHandler):
                     raise ValueError("Invalid camera view note")
                 views.append({"id": uuid4().hex, "createdAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                               **{key: view[key] for key in ("windowId", "timeUtc", "selected", "mode", "referenceMode", "auto", "position", "target", "up", "fov", "zoom")}, "note": note})
+                views = widest_camera_views(views, "windowId")
                 write_camera_views(views)
                 self.respond(200, {"schema": "espl-e002-camera-views-v1", "views": views})
                 return
@@ -272,7 +273,7 @@ class Handler(SimpleHTTPRequestHandler):
                 comments.append({
                     "id": uuid4().hex, "root": root, "key": key, "label": label,
                     "x": x, "y": y, "text": text,
-                    "appliesToAllEpisodes": request.get("appliesToAllEpisodes", False),
+                    "appliesToAllEpisodes": True,
                     "createdAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 })
             elif request.get("action") == "delete":

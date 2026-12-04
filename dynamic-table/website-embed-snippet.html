@@ -39,6 +39,15 @@
   .espl-episodes-page .repo-link .external-box,.espl-episodes-page .repo-link .external-arrow{transition:opacity .22s ease,transform .22s cubic-bezier(.22,1,.36,1)}
   .espl-episodes-page .repo-link:is(:hover,:focus-visible) .external-box{opacity:.58;transform:scale(.96)}
   .espl-episodes-page .repo-link:is(:hover,:focus-visible) .external-arrow{transform:translate(2.4px,-2.4px)}
+  .espl-episodes-page .repo-meta{overflow:visible}
+  .espl-episodes-page .citation-menu{position:relative}
+  .espl-episodes-page .citation-trigger{display:inline-flex;align-items:center;gap:3px;padding:1px 0;border:0;background:transparent;color:#686868;font:inherit;cursor:pointer}
+  .espl-episodes-page .citation-trigger svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6}
+  .espl-episodes-page .citation-options{position:absolute;z-index:30;top:100%;left:0;width:150px;padding:4px;border:1px solid #d6d0c5;border-radius:6px;background:#fff;box-shadow:0 6px 15px #0002}
+  .espl-episodes-page .citation-options[hidden]{display:none}
+  .espl-episodes-page .citation-options button{display:block;width:100%;padding:6px 7px;border:0;border-radius:3px;background:transparent;color:#514b40;text-align:left;font:inherit;cursor:pointer}
+  .espl-episodes-page .citation-options button:hover,.espl-episodes-page .citation-options button:focus-visible{background:#fff4cf}
+  .espl-episodes-page .website-citation-manual:not([hidden]){display:block;width:min(300px,100%);height:64px;padding:6px;border:1px solid #c9b888;background:#fff;color:#333;font:11px/1.4 monospace}
   .espl-episodes-page iframe{display:block;width:100%;height:920px;margin:0;padding:0;border:0;background:#fff}
   @media(max-width:700px){.espl-episodes-page .about-nav{padding:14px 0 12px}.espl-episodes-page .intro-inner{padding-top:22px;padding-bottom:22px}.espl-episodes-page .about-nav-inner,.espl-episodes-page .intro-inner,.espl-episodes-page .contributors-inner{padding-right:24px;padding-left:24px}.espl-episodes-page .people a,.espl-episodes-page .people img,.espl-episodes-page .espl-contributor-initials{width:54px;height:54px}.espl-episodes-page iframe{height:900px}}
   @media(prefers-reduced-motion:reduce){.espl-episodes-page .repo-scan,.espl-episodes-page .people a,.espl-episodes-page .about-link svg{transition:none}}
@@ -73,3 +82,4 @@
   <iframe src="https://thomasgroberts.github.io/proximity-viz/dynamic-table/?embed=1&amp;rev=20261130-episode-copy" title="Interactive Episodes of Concern table" loading="eager" allow="clipboard-write"></iframe>
 </section>
 <script type="module" src="https://thomasgroberts.github.io/proximity-viz/dynamic-table/website-language.js?v=12"></script>
+<script type="module" src="https://thomasgroberts.github.io/proximity-viz/dynamic-table/website-citation.js?v=1"></script>

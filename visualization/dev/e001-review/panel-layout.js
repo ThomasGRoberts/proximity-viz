@@ -72,11 +72,13 @@ export function installChapterButtons({ doc, api, syncClock, selectChapter, chap
     input.replaceWith(wrap); wrap.append(input, suffix);
   }
   ui.querySelector("#dwellLabel").textContent = "Dwell time";
+  doc().getElementById("episodePanelToggle")?.remove();
   const panelToggle = doc().createElement("button");
   panelToggle.id = "panelToggleBtn"; panelToggle.type = "button"; panelToggle.innerHTML = '<span aria-hidden="true">‹</span>';
   panelToggle.setAttribute("aria-label", "Hide control panel"); panelToggle.setAttribute("aria-expanded", "true"); panelToggle.title = "Hide control panel";
   panelToggle.addEventListener("click", () => {
     const collapsed = doc().body.classList.toggle("ui-collapsed");
+    doc().body.classList.toggle("episode-panel-collapsed", collapsed);
     panelToggle.setAttribute("aria-expanded", String(!collapsed));
     panelToggle.setAttribute("aria-label", collapsed ? "Show control panel" : "Hide control panel");
     panelToggle.title = panelToggle.getAttribute("aria-label");
@@ -154,6 +156,16 @@ export function installChapterButtons({ doc, api, syncClock, selectChapter, chap
     #gtLogo:hover::after,#gtLogo:focus-visible::after{animation:e001LogoGlint 1.25s ease-out forwards}
     @keyframes e001LogoGlint{to{transform:translateX(125%)}}
     @media(max-width:760px){body.e002-shared #ui{width:calc(100vw - 36px)!important;height:auto!important;max-height:calc(52vh - 54px)!important}body.e002-shared .playbackDock{left:0!important;right:0!important;bottom:0!important;width:100vw!important;max-width:none!important;border-radius:12px 12px 0 0!important}body.e002-shared #cameraControls{top:68px!important}#panelToggleBtn{left:calc(100vw - 19px)!important}body.ui-collapsed #panelToggleBtn{left:0!important}#gtLogo{display:none!important}}
+    body.e002-shared #ui .episode-focus{min-height:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+    body.e002-shared #ui .episode-focus-link{padding:0!important}
+    body.e002-shared #ui .episode-focus-top,body.e002-shared #ui .episode-focus-period{display:none!important}
+    body.e002-shared #ui .episode-focus .titleEpisode{margin:0!important;padding:0!important;color:#575044!important;-webkit-text-fill-color:#575044!important;font-weight:600!important}
+    body.e002-shared #ui #pairSticky{justify-content:center!important}
+    body.e002-shared #ui #pairSticky>*:not(.episode-pair-names){display:none!important}
+    body.e002-shared .playbackRow{grid-template-columns:26px 30px 26px minmax(35px,1fr) max-content!important;grid-template-rows:28px!important}
+    body.e002-shared .playbackRow #timeDisplay{grid-column:5!important;grid-row:1!important;display:block!important;font-size:9px!important}
+    body.e002-shared .playbackRow #sliderNow{display:none!important}
+    body.e002-shared.episode-panel-collapsed #panelToggleBtn{left:0!important}
   `;
   doc().head.append(style);
   doc().getElementById("speed").value = "21600";

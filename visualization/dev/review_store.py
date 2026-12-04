@@ -41,6 +41,28 @@ def camera_moments():
     return read(MOMENTS, "moments")
 
 
+def widest_camera_views(items, chapter_key):
+    """Keep one relative camera angle per chapter, using its visible span."""
+    chapters = {}
+    for item in items:
+        chapter = item.get(chapter_key)
+        if not chapter:
+            continue
+        try:
+            eye = math.dist(item["position"], item["target"])
+            zoom = max(0.001, float(item.get("zoom", 1)))
+            fov = float(item.get("fov", item.get("fieldOfViewDeg", 35)))
+            score = eye / zoom * math.tan(math.radians(fov) / 2)
+        except (KeyError, TypeError, ValueError):
+            continue
+        relative = item.get("mode", item.get("cameraMode", "relative")) == "relative"
+        rank = (relative, score)
+        if chapter not in chapters or rank > chapters[chapter][0]:
+            chapters[chapter] = (rank, item)
+    winners = {id(value[1]) for value in chapters.values()}
+    return [item for item in items if id(item) in winners]
+
+
 def e005_views():
     return read(E005_VIEWS, "views")
 
@@ -80,6 +102,7 @@ def change_e005_view(request):
                 item["note"] = note
     else:
         raise ValueError("Unknown E-005 camera action")
+    items = widest_camera_views(items, "chapterId")
     write(E005_VIEWS, "views", items)
     return items
 
@@ -123,6 +146,7 @@ def change_e006_view(request):
                 item["note"] = note
     else:
         raise ValueError("Unknown E-006 camera action")
+    items = widest_camera_views(items, "chapterId")
     write(E006_VIEWS, "views", items)
     return items
 
@@ -166,6 +190,7 @@ def change_e003_view(request):
                 item["note"] = note
     else:
         raise ValueError("Unknown E-003 camera action")
+    items = widest_camera_views(items, "chapterId")
     write(E003_VIEWS, "views", items)
     return items
 
@@ -233,6 +258,7 @@ def change_two_object_view(request, path, episode_id):
                 item["note"] = note
     else:
         raise ValueError(f"Unknown {episode_id} camera action")
+    items = widest_camera_views(items, "chapterId")
     write(path, "views", items)
     return items
 
@@ -271,6 +297,7 @@ def change_e001_view(request):
                       **item, "chapterId": chapter, "note": note})
     else:
         raise ValueError("Unknown E-001 camera action")
+    items = widest_camera_views(items, "chapterId")
     write(E001_VIEWS, "views", items)
     return items
 
@@ -302,7 +329,9 @@ def change_comment(request):
         label = str(request.get("label", ""))
         root = str(request.get("root", "panel"))
         x, y = request.get("x"), request.get("y")
-        all_episodes = request.get("appliesToAllEpisodes", False)
+        # A full-pane visualization comment is a design instruction for every
+        # episode. Only Library comments retain a per-row scope choice.
+        all_episodes = True if surface != "Library" else request.get("appliesToAllEpisodes", False)
         if surface not in SURFACES or not text or len(text) > 4000 or not key or len(key) > 160 or len(label) > 160 or len(root) > 30:
             raise ValueError("Invalid review comment")
         if not all(isinstance(v, (int, float)) and math.isfinite(v) and 0 <= v <= 1 for v in (x, y)):

@@ -32,6 +32,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import * as topojson from "topojson-client";
 import { sampleEpisode, analyzeEpisode, exclusiveQualificationIntervals } from "./e001-analysis.js";
+import { dwellElapsed } from "../../shared/dwell-progress.js";
 import { safeEpisodeName, episodeNameText } from "../../shared/episode-name.js";
 import { relativeCameraFrame, relativeFitDistance } from "./relative-camera.js";
 import { installReferenceOrbitHover } from "./reference-orbit-hover.js";
@@ -349,7 +350,7 @@ const earthSurfaceMaterial = miniScene ? new THREE.ShaderMaterial({
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
-}) : new THREE.MeshBasicMaterial({ color: 0xf7f7f7 });
+}) : new THREE.MeshBasicMaterial({ color: 0xd4d4d4 });
 const earthSurface = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 160), earthSurfaceMaterial);
 earthGroup.add(earthSurface);
 const borderGroup = new THREE.Group();
@@ -779,12 +780,8 @@ function updateScene() {
     ? `Relative-motion origin: ${slotName(centre)}.`
     : `Camera reference: nominal GEO at ${geoReferenceLongitudeDeg.toFixed(1)}°E (Earth-fixed).`;
   $("timeDisplay").textContent = formatTime(currentMs).replace(" UTC", "");
+  if (analysisResult) $("dwellStat").textContent = formatDwellDuration(dwellElapsed(analysisResult.intervals, startMs, currentMs));
   updatePlaybackCounter($("sliderNow"), currentMs - startMs, currentMs);
-  if (localChapterReview) {
-    $("sliderNow").textContent = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" }).format(new Date(currentMs)) + " UTC";
-    $("sliderNow").setAttribute("aria-label", `Playback time: ${formatTime(currentMs)}`);
-    $("sliderNow").removeAttribute("data-full-utc");
-  }
   $("timelineSlider").value = currentMs;
   $("timelineSlider").style.setProperty("--progress", `${(currentMs - startMs) / (endMs - startMs) * 100}%`);   // gold "played so far" part of the time bar
 
@@ -915,7 +912,7 @@ function updateThresholds() {
   const distanceIntervals = analyzeEpisode(analysisSamples, distance, Infinity, analysisStepMs).intervals;
   const speedIntervals = analyzeEpisode(analysisSamples, Infinity, speed, analysisStepMs).intervals;
   ({ single: singleThresholdIntervals, distanceOnly: distanceOnlyIntervals, speedOnly: speedOnlyIntervals } = exclusiveQualificationIntervals(distanceIntervals, speedIntervals));
-  $("dwellStat").textContent = formatDwellDuration(analysisResult.totalMs);
+  $("dwellStat").textContent = formatDwellDuration(dwellElapsed(analysisResult.intervals, startMs, currentMs));
   $("dwellUnit").textContent = "";
   const dwellKey = $("dwellMetric")?.querySelector(".dwellKey");
   if (dwellKey) {
@@ -1883,6 +1880,7 @@ function setView(next, nextCentre = centre, immediate = false) {
   }
   view = next; centre = nextCentre;
   const relative = next === "relative";
+  if (relative && localChapterReview) publishedCameraEnabled = true;
   syncEciPlaybackSpeed(relative);
   earthGroup.matrixAutoUpdate = true;
   earthGroup.visible = true;
@@ -1968,7 +1966,7 @@ let cameraEditMode = false;        // development capture mode: suspend automati
 let publishedCameraViews = [], publishedCameraChapter = "", publishedCameraEnabled = true;
 function followPublishedCamera() {
   if (!publicChapterView || chapterMode.get("mini") === "1" || view !== "relative" || !publishedCameraEnabled || cameraEditMode) return false;
-  const route = publishedCameraViews.filter(item => item.chapterId === publishedCameraChapter && item.cameraMode === "relative" && item.referenceSatellite === centre && Number.isFinite(Date.parse(item.simulationTimeUtc)))
+  const route = publishedCameraViews.filter(item => item.chapterId === publishedCameraChapter && item.cameraMode === "relative" && Number.isFinite(Date.parse(item.simulationTimeUtc)))
     .sort((a, b) => Date.parse(a.simulationTimeUtc) - Date.parse(b.simulationTimeUtc));
   if (!route.length) return false;
   const index = route.findIndex(item => Date.parse(item.simulationTimeUtc) >= currentMs);

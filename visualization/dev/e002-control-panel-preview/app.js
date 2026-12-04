@@ -1,12 +1,13 @@
 import { wireTimelineHover } from "../../Viz/playback-shared.js?v=3";
 import { loadOrbitalPreview, preloadOrbitalElements, drawOrbitalChart, resetOrbitalChartScale } from "./orbital-preview.js?v=3";
-import { createGlobePreview } from "./globe-preview.js?v=11";
+import { createGlobePreview } from "./globe-preview.js?v=12";
 import { reviewHref } from "../review-shell.js?v=4";
 import { loadCurrentEpisodes, episodeChapters } from "../../../shared/episode-feed.js?v=7";
 import { safeEpisodeName, episodeNameText } from "../../../shared/episode-name.js";
 import { installGlossary } from "./glossary.js?v=2";
 import { createCameraWorkshop } from "./camera-workshop.js";
 import { formatDwellDuration } from "../../../shared/format-duration.js";
+import { dwellElapsed } from "../../../shared/dwell-progress.js";
 import { installEpisodeNavigation } from "../../../shared/episode-navigation.js?v=8";
 import { installPanelEnhancements, installEpisodeDescriptionToggle } from "../../Viz/panel-enhancements.js?v=15";
 import { supportedUsa245Chapters } from "../e002/chapter-support.js";
@@ -260,7 +261,6 @@ function chooseSpot(event, root) {
   const rect = element.getBoundingClientRect();
   draft = { root, key: element.dataset.spotKey || "ui", label: spotLabel(element, root), x: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)), y: Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height)) };
   $("draftLocation").textContent = draft.label;
-  $("commentAllEpisodes").checked = false;
   setFeedbackOpen(true);
   $("commentForm").hidden = false;
   $("commentText").focus();
@@ -400,6 +400,7 @@ function renderOrbitalPanel() {
     lastSelectorContext = selectorContext;
   }
   const current = samples[minuteMark];
+  $("timeDisplay").textContent = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(currentMs)) + " UTC";
   const distance = thresholdValue("distanceThresholdSlider", "distance");
   const speed = thresholdValue("speedThresholdSlider", "speed");
   const qualifications = orbitalModel.qualifications(currentWindow, slot, distance, speed);
@@ -419,7 +420,7 @@ function renderOrbitalPanel() {
   chartScales.set("speedChartGroup", drawOrbitalChart($("speedChart"), samples, "speedMs", { window: currentWindow, currentMs, threshold: speed, title: `Relative speed (${speedUnit})`, maximum: Number($("speedThresholdSlider").max), qualifications, markedMs: markedMs("speedMs"), speedUnit }));
   $("separationChart").setAttribute("aria-label", `${chaser} to ${catalogNames.B || "USA 245"} separation over time`);
   $("speedChart").setAttribute("aria-label", `${chaser} to ${catalogNames.B || "USA 245"} relative speed over time`);
-  $("dwellStat").textContent = qualifications.both.validSamples ? formatDwellDuration(qualifications.both.totalMs) : "—";
+  $("dwellStat").textContent = qualifications.both.validSamples ? formatDwellDuration(dwellElapsed(qualifications.both.intervals, Date.parse(currentWindow.start), currentMs)) : "—";
   $("dwellUnit").textContent = "";
   renderDwellDescription($("dwellMetric").querySelector(".dwellKey"));
   if (playbackFrame === null) globe?.update(currentWindow, currentMs, slot);
@@ -738,13 +739,13 @@ async function buildPanel() {
 $("commentMode").addEventListener("click", () => setSpotMode(!spotMode));
 $("feedbackToggle").addEventListener("click", () => setFeedbackOpen($("feedbackRail").hidden));
 $("globeStage").addEventListener("pointerdown", event => chooseSpot(event, "panel"), true);
-$("cancelComment").addEventListener("click", () => { draft = null; $("commentForm").hidden = true; $("commentText").value = ""; $("commentAllEpisodes").checked = false; });
+$("cancelComment").addEventListener("click", () => { draft = null; $("commentForm").hidden = true; $("commentText").value = ""; });
 $("commentForm").addEventListener("submit", async event => {
   event.preventDefault(); if (!draft) return;
   const text = $("commentText").value.trim(); if (!text) return;
   try {
-    comments = await saveAction({ action: "add", ...draft, text, appliesToAllEpisodes: $("commentAllEpisodes").checked });
-    draft = null; $("commentForm").hidden = true; $("commentText").value = ""; $("commentAllEpisodes").checked = false;
+    comments = await saveAction({ action: "add", ...draft, text, appliesToAllEpisodes: true });
+    draft = null; $("commentForm").hidden = true; $("commentText").value = "";
     renderComments(); message("Comment saved locally. I can read it during the next iteration.");
   } catch (error) { message(error.message, true); }
 });

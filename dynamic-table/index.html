@@ -6,8 +6,8 @@
   <script>{const params=new URLSearchParams(location.search);if(params.get("embed")==="1")document.documentElement.classList.add("embedded-table");if(params.get("mobileFrame")==="1")document.documentElement.classList.add("mobile-review-frame")}</script>
   <title>Episodes of Concern · ESPL</title>
   <link rel="icon" type="image/png" href="./assets/polyhedron-icon.png">
-  <link rel="stylesheet" href="./style.css?v=67">
-  <script type="module" src="./app.js?v=77"></script>
+  <link rel="stylesheet" href="./style.css?v=68">
+  <script type="module" src="./app.js?v=78"></script>
   <script type="module" src="./embed-resize.js?v=3"></script>
   <script type="module" src="../visualization/dev/review-shell.js?v=5"></script>
 <link rel="stylesheet" href="../shared/episode-loading.css?v=3">
@@ -28,7 +28,7 @@
         <th scope="col"><span class="table-glossary-label" data-glossary-term="Space Objects">Space objects</span> <span class="column-meta-label">COSPAR ID</span></th>
         <th scope="col"><button class="sort-head" data-sort="date" type="button">Period <span class="sort-indicator" aria-hidden="true"></span></button></th>
         <th scope="col"><button class="sort-head metric-heading" data-sort="distance" data-glossary-term="Minimum Separation Distance" type="button"><span class="table-glossary-label">Minimum<br>Separation<br>Distance</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
-        <th scope="col"><button class="sort-head metric-heading" data-sort="speed" data-glossary-term="Minimum Relative Speed" type="button"><span class="table-glossary-label">Minimum<br>relative<br>speed</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+        <th scope="col" class="speed-heading" hidden><button class="sort-head metric-heading" data-sort="speed" data-glossary-term="Minimum Relative Speed" type="button"><span class="table-glossary-label">Minimum<br>relative<br>speed</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
         <th scope="col" class="records-head">Tagged<br>Records</th>
       </tr></thead><tbody id="rows"></tbody></table></div>
       <div id="empty" class="empty" hidden></div>

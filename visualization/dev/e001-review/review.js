@@ -1,7 +1,7 @@
 import { loadCurrentEpisodes, episodeChapters } from "../../../shared/episode-feed.js";
 import { createCameraWorkshop } from "../e002-control-panel-preview/camera-workshop.js";
 import { installGlossary } from "../e002-control-panel-preview/glossary.js";
-import { installChapterButtons } from "./panel-layout.js?v=14";
+import { installChapterButtons } from "./panel-layout.js?v=15";
 import { reviewHref } from "../review-shell.js?v=4";
 
 const $ = id => document.getElementById(id);
@@ -157,13 +157,13 @@ $("spotLayer").addEventListener("click", event => {
   const target = hit?.closest("[id]"); const key = target?.id || "globe";
   const rect = (anchor(key) || doc().body).getBoundingClientRect();
   draft = { key, label: key === "globe" ? "3D globe" : key.replace(/([a-z])([A-Z])/g, "$1 $2"), x: Math.max(0, Math.min(1, (x - rect.left) / rect.width)), y: Math.max(0, Math.min(1, (y - rect.top) / rect.height)) };
-  $("spotLocation").textContent = draft.label; $("commentText").value = ""; $("commentAllEpisodes").checked = false; $("commentForm").hidden = false; openRail("comments"); $("commentText").focus();
+  $("spotLocation").textContent = draft.label; $("commentText").value = "";  $("commentForm").hidden = false; openRail("comments"); $("commentText").focus();
   spotMode = false; $("spotLayer").hidden = true; $("spotToggle").setAttribute("aria-pressed", "false");
 });
 $("cancelComment").addEventListener("click", () => { $("commentForm").hidden = true; draft = null; });
 $("commentForm").addEventListener("submit", async event => {
   event.preventDefault(); if (!draft) return;
-  try { comments = (await request("/api/review-comments", { action: "add", surface: "E-001", root: "panel", ...draft, text: $("commentText").value.trim(), appliesToAllEpisodes: $("commentAllEpisodes").checked })).comments; renderComments(); $("commentForm").hidden = true; draft = null; }
+  try { comments = (await request("/api/review-comments", { action: "add", surface: "E-001", root: "panel", ...draft, text: $("commentText").value.trim(), appliesToAllEpisodes: true })).comments; renderComments(); $("commentForm").hidden = true; draft = null; }
   catch (error) { message(error.message); }
 });
 $("downloadComments").addEventListener("click", () => download("review-comments.json", { schema: "espl-shared-review-v1", comments }));

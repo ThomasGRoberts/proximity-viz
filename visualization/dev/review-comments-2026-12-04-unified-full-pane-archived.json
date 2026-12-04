@@ -1,0 +1,137 @@
+{
+  "schema": "espl-shared-review-v1",
+  "comments": [
+    {
+      "id": "9d18e4cb72584c379dacbc164100a3b7",
+      "createdAt": "2026-12-04T20:59:31+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "playbackDock",
+      "label": "playback Dock",
+      "x": 0.4123076923076923,
+      "y": 0.7930212765957447,
+      "text": "Current date and time should appear on the right side of the playback bar, not below it.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "8e9f7f8027224d6ba17c4c709df9315b",
+      "createdAt": "2026-12-04T21:01:57+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "panelToggleBtn",
+      "label": "panel Toggle Btn",
+      "x": 0.625,
+      "y": 0.425,
+      "text": "You should consider this toggle button part of the control panel; they should never come detached. Right now when you click this button, the control panel goes away (good), but the button stays where it is (bad). \n\nWhen the control panel is collapsed, the toggle button should still be visible so the control panel can be unfurled again.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "df60976322c044e9bdaa26bf116cfc93",
+      "createdAt": "2026-12-04T21:02:55+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "globe",
+      "label": "3D globe",
+      "x": 0.7654320987654321,
+      "y": 0.6077795786061588,
+      "text": "There are two many camera views per chapter. If a chapter has more than one camera view, please delete all but the one that is furthest zoomed out. \n\nWhen you toggle between ECI full-globe view and relative motion view, coming back to relative motion view should restore this single camera angle.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "80cc849ba66b4c00b01fdaf322ea4d4e",
+      "createdAt": "2026-12-04T21:03:05+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "globe",
+      "label": "3D globe",
+      "x": 0.8403880070546738,
+      "y": 0.3646677471636953,
+      "text": "Please darken the gray of the Earth some.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "f9fcd767984b4451b53f08f3b8965c97",
+      "createdAt": "2026-12-04T21:06:43+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "episodeTitle",
+      "label": "episode Title",
+      "x": 0.9114391143911439,
+      "y": 0.7514580529385375,
+      "text": "Let's make this episode title area way simpler. Just have a subtitle treatment with the episode title (no box, no other functionalities). Below it, use the dynamic table icon (from the website) to serve as an indicator for \"Choose another episode\"",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "8fc272fcf7a540fcbfb1959ff973b52b",
+      "createdAt": "2026-12-04T21:08:01+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "modeBtn",
+      "label": "mode Btn",
+      "x": 0.45652173913043476,
+      "y": 0.4782608695652174,
+      "text": "In ECI mode, this mode button takes me back to relative view. It used to have a cuter / more sensical icon than it does now. It used to be a magnifying glass with the two satellite dots inside the lens. That was better. Go back to that.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "3058e7e1b7954d96821ff37217f477e3",
+      "createdAt": "2026-12-04T21:12:01+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "pairSticky",
+      "label": "pair Sticky",
+      "x": 0.18575851393188855,
+      "y": 0.7058823529411765,
+      "text": "From this sticky header, please cut \"Current Episode\" and just write the names of the two satellites with a plus sign between them, centered. Ignore toggle options for cases in which there's more than one chaser or target; just show the name of the satellites currently displayed.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "63e673a134884a7a8a610c3580121d39",
+      "createdAt": "2026-12-04T21:12:33+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "dwellStat",
+      "label": "dwell Stat",
+      "x": 0.24499282247590404,
+      "y": 0.4923616328575006,
+      "text": "Make this dwell counter tick upwards during the playback period. Does that make sense to you? Ask me a question in the chat if you need clarification.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "119148f87d1d4af6893215d059473ea2",
+      "createdAt": "2026-12-04T21:13:58+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "heading-5",
+      "label": "Column heading · Minimum relative speed",
+      "x": 0.1718291054739653,
+      "y": 0.6942148760330579,
+      "text": "Delete this column",
+      "appliesToAllEpisodes": false
+    },
+    {
+      "id": "48c4418244694c65950cc716977f11ec",
+      "createdAt": "2026-12-04T21:20:11+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "heading-4",
+      "label": "Column heading · Minimum separation distance",
+      "x": 0.8813084112149533,
+      "y": 0.19834710743801653,
+      "text": "I want this column to show the relative speed _at this moment of lowest separation distance_. I think you could do this with the same extra-data treatment you're using for the COSPAR ID in an earlier comment. Can you try that out on all rows?",
+      "appliesToAllEpisodes": false
+    },
+    {
+      "id": "753d6f860a6d4b57be4d55e06a4b49c8",
+      "createdAt": "2026-12-04T21:22:21+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "E-002-visual-block",
+      "label": "E-002 · visual block",
+      "x": 0.7622654520782587,
+      "y": 1,
+      "text": "When you click \"Copy link\" or \"Cite\" I don't want that confirmation note to appear. \n\nFor \"Cite\" please offer multiple citation styles, including whatever style hte UN uses for its working papers (look that up and then do it), via a subtle dropdown menu.",
+      "appliesToAllEpisodes": true
+    }
+  ]
+}

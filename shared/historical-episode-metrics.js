@@ -65,7 +65,7 @@ export async function historicalEpisodeMetrics(row, catalog) {
       if (!states[slot]) continue;
       const distance = norm(states.A.position, states[slot].position);
       const speed = norm(states.A.velocity, states[slot].velocity) * 1000;
-      if (!result.minimumDistance || distance < result.minimumDistance.value) result.minimumDistance = { value: distance, ms, pair: `A:${slot}` };
+      if (!result.minimumDistance || distance < result.minimumDistance.value) result.minimumDistance = { value: distance, speedMps: speed, ms, pair: `A:${slot}` };
       if (!result.minimumSpeed || speed < result.minimumSpeed.value) result.minimumSpeed = { value: speed, ms, pair: `A:${slot}` };
     }
   }
@@ -75,4 +75,12 @@ export async function historicalEpisodeMetrics(row, catalog) {
     if ((chapter.endMs - chapter.startMs) % step) sample(chapter.endMs);
   }
   return result;
+}
+
+export async function e002SpeedAtMinimumDistance(ms) {
+  await satelliteLibrary();
+  const [chaser, target] = await Promise.all([verifiedElements("E-002", "44797"), verifiedElements("E-002", "39232")]);
+  const velocity = tles => window.satellite.propagate(nearest(tles, ms).satrec, new Date(ms)).velocity;
+  const a = velocity(chaser), b = velocity(target);
+  return a && b ? norm(a, b) * 1000 : null;
 }

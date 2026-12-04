@@ -28,7 +28,7 @@
     <div class="rail-head"><h2 id="railTitle">Spot comments</h2><button id="railClose" type="button" aria-label="Close review pane">×</button></div>
     <section id="commentsSection">
       <p>Choose <strong>Spot comment</strong>, then click the control panel or globe. Expand a disclosure first to comment on its details.</p>
-      <form id="commentForm" hidden><label>Location <strong id="spotLocation"></strong></label><textarea id="commentText" rows="4" maxlength="4000" required placeholder="What should change here?"></textarea><label class="comment-scope"><input id="commentAllEpisodes" type="checkbox">Applies to all episodes’ full visualizations</label><div class="row"><button type="button" id="cancelComment">Cancel</button><button type="submit" class="primary">Save comment</button></div></form>
+      <form id="commentForm" hidden><label>Location <strong id="spotLocation"></strong></label><textarea id="commentText" rows="4" maxlength="4000" required placeholder="What should change here?"></textarea><p class="comment-scope">Applies to all full episode views</p><div class="row"><button type="button" id="cancelComment">Cancel</button><button type="submit" class="primary">Save comment</button></div></form>
       <div id="commentList"></div><button id="downloadComments" type="button">Download comments JSON</button>
     </section>
     <section id="workshopSection" hidden>
@@ -55,7 +55,7 @@
     <details class="saved-views"><summary>Saved camera views</summary><div id="cameraViewList"></div><button id="downloadViews" type="button">Download camera views JSON</button></details>
   </aside>
   <div id="chapterTransition" role="status" aria-live="polite" hidden><span class="transition-dots" aria-hidden="true"><i></i><i></i><i></i></span><strong id="transitionText">Moving through the episode</strong><span class="transition-dates"><span id="transitionFromDate"></span><span aria-hidden="true">→</span><span id="transitionToDate"></span></span></div>
-  <script type="module" src="./review.js?v=11"></script>
+  <script type="module" src="./review.js?v=12"></script>
   <script type="module" src="../../../shared/episode-loading.js?v=3"></script>
 </body>
 </html>

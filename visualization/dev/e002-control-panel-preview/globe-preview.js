@@ -532,7 +532,7 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
   syncModeButton();
   document.getElementById("modeBtn").addEventListener("click", () => {
     if (fullEarthEci(currentWindow?.id, focus)) return;
-    mode = mode === "relative" ? "eci" : "relative"; auto = true; followSavedMode = false; syncModeButton();
+    mode = mode === "relative" ? "eci" : "relative"; auto = true; followSavedMode = mode === "relative"; syncModeButton();
     syncReferenceButton();
     if (mode === "relative") relativeEarth.userData.anchored = false;
     if (currentWindow) update(currentWindow, currentMs, focus, true);

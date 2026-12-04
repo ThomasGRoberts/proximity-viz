@@ -6,11 +6,60 @@ let dockObserver;
 let dockMutationObserver;
 let activeDock;
 let frame = 0;
+const tableIcon = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="9" width="32" height="8" rx="2" fill="#edcc73"/><rect x="8" y="19" width="32" height="8" rx="1" fill="#eaaa00" opacity=".45"/><path d="M8 17h32M8 28h32M8 39h32M20 17v22M30 17v22M8 17v22h32V17" fill="none" stroke="#76664b" stroke-width="1.3"/></svg>';
+
+function updateSharedControls(ui, playback) {
+  const focus = ui.querySelector(".episode-focus-link");
+  if (focus && !focus.querySelector(".episode-choose-icon")) {
+    const choose = document.createElement("span");
+    choose.className = "episode-choose-icon";
+    choose.innerHTML = `${tableIcon}<span>Choose another episode</span>`;
+    focus.append(choose);
+  }
+  const time = ui.querySelector("#timeDisplay");
+  const row = playback.querySelector(".playbackRow");
+  if (time && row && document.body.matches(".e001-shared,.e002-shared") && time.parentElement !== row) { time.hidden = false; row.append(time); }
+
+  const sticky = ui.querySelector("#pairSticky, #e001PairSticky");
+  if (sticky) {
+    const names = [...sticky.querySelectorAll("b")].filter(node => !node.closest("[hidden]"))
+      .map(node => node.textContent.trim()).filter(Boolean);
+    if (names.length >= 2) {
+      let pair = sticky.querySelector(".episode-pair-names");
+      if (!pair) { pair = document.createElement("span"); pair.className = "episode-pair-names"; sticky.append(pair); }
+      const label = `${names[0]} + ${names.at(-1)}`;
+      if (pair.textContent !== label) pair.textContent = label;
+    }
+  }
+
+  let toggle = document.getElementById("panelToggleBtn") || document.getElementById("episodePanelToggle");
+  if (!toggle) {
+    toggle = document.createElement("button");
+    toggle.id = "episodePanelToggle";
+    toggle.type = "button";
+    toggle.addEventListener("click", () => {
+      const collapsed = document.body.classList.toggle("episode-panel-collapsed");
+      toggle.setAttribute("aria-expanded", String(!collapsed));
+      toggle.setAttribute("aria-label", collapsed ? "Show control panel" : "Hide control panel");
+      toggle.textContent = collapsed ? "›" : "‹";
+      schedule();
+    });
+    document.body.append(toggle);
+  }
+  if (toggle.id === "episodePanelToggle") {
+    const collapsed = document.body.classList.contains("episode-panel-collapsed");
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+    toggle.setAttribute("aria-label", collapsed ? "Show control panel" : "Hide control panel");
+    toggle.style.top = `${Math.max(12, ui.offsetTop + 32)}px`;
+    toggle.style.left = collapsed ? "0px" : `${ui.offsetLeft + ui.offsetWidth - 1}px`;
+  }
+}
 
 function update() {
   frame = 0;
   const ui = panel(), playback = dock();
   if (!ui || !playback) return;
+  updateSharedControls(ui, playback);
   if (playback !== activeDock) {
     dockObserver?.disconnect();
     dockMutationObserver?.disconnect();
@@ -55,4 +104,5 @@ const attach = setInterval(() => {
   schedule();
 }, 100);
 addEventListener("resize", schedule);
+setInterval(() => { const ui = panel(), playback = dock(); if (ui && playback) updateSharedControls(ui, playback); }, 500);
 schedule();

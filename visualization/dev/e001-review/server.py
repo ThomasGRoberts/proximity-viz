@@ -112,7 +112,7 @@ class Handler(SimpleHTTPRequestHandler):
                         raise ValueError("Invalid comment position")
                     if not isinstance(item.get("appliesToAllEpisodes", False), bool):
                         raise ValueError("Invalid comment scope")
-                    applies_to_all = item.get("appliesToAllEpisodes", False)
+                    applies_to_all = True
                     item = {k: item[k] for k in ("key", "label", "x", "y", "text")}
                     item["appliesToAllEpisodes"] = applies_to_all
                 else:
