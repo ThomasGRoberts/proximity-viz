@@ -1,3 +1,4 @@
+import { formatEpisodeTime } from "../../shared/episode-time.js";
 // WORK IN PROGRESS: this is a working copy that is changing often. Expect unfinished features and breaking changes.
 // compare.js — shows TWO satellites around Earth, computed directly from their TLEs.
 //
@@ -350,7 +351,7 @@ const earthSurfaceMaterial = miniScene ? new THREE.ShaderMaterial({
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
-}) : new THREE.MeshBasicMaterial({ color: 0xd4d4d4 });
+}) : new THREE.MeshBasicMaterial({ color: 0xeeeeee });
 const earthSurface = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 160), earthSurfaceMaterial);
 earthGroup.add(earthSurface);
 const borderGroup = new THREE.Group();
@@ -779,7 +780,7 @@ function updateScene() {
   $("geoReference").textContent = localChapterReview
     ? `Relative-motion origin: ${slotName(centre)}.`
     : `Camera reference: nominal GEO at ${geoReferenceLongitudeDeg.toFixed(1)}°E (Earth-fixed).`;
-  $("timeDisplay").textContent = formatTime(currentMs).replace(" UTC", "");
+  $("timeDisplay").textContent = formatEpisodeTime(currentMs);
   if (analysisResult) $("dwellStat").textContent = formatDwellDuration(dwellElapsed(analysisResult.intervals, startMs, currentMs));
   updatePlaybackCounter($("sliderNow"), currentMs - startMs, currentMs);
   $("timelineSlider").value = currentMs;
@@ -1900,19 +1901,25 @@ function setView(next, nextCentre = centre, immediate = false) {
   $("modeBtn").classList.toggle("isRelative", relative);
   $("modeBtn").innerHTML = relative
     ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c-3 3-3 13 0 16M12 4c3 3 3 13 0 16"/></svg>'
-    : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="13" r="1" fill="currentColor"/><path d="M2 12h4m12 0h4M12 2v4m0 12v4"/></svg>';
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m14.8 14.8 5 5"/><circle cx="8" cy="8.5" r="1.35" fill="currentColor" stroke="none"/><circle cx="12" cy="11.5" r="1.35" fill="currentColor" stroke="none"/></svg>';
   $("viewNote").textContent = localChapterReview ? relative ? `Relative motion centered on ${slotName(centre)}.` : "ECI view along the orbital-plane normal." : relative ? "Both spacecraft move around a fixed point on the nominal GEO belt." : "Earth-fixed view: the globe stays still while the spacecraft drift over their longitudes.";
-  const framing = relative ? relativeFraming() : fullEarthFraming();
+  let framing = relative ? relativeFraming() : fullEarthFraming();
+  const savedAngle = relative && localChapterReview ? savedAngleForCurrentRoute() : null;
+  if (savedAngle) framing = { position: new THREE.Vector3(...savedAngle.position), target: new THREE.Vector3(...savedAngle.target) };
+  const targetFov = savedAngle?.fieldOfViewDeg || 35;
+  const targetZoom = savedAngle?.zoom || 1;
   lastGeoReference = relative ? framing.target.clone() : null;
   if (immediate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     cameraTween = null;
     camera.position.copy(framing.position); controls.target.copy(framing.target);
-    camera.fov = 35; camera.updateProjectionMatrix(); sizeSceneSprites();
+    if (savedAngle) camera.up.fromArray(savedAngle.up);
+    camera.fov = targetFov; camera.zoom = targetZoom; camera.updateProjectionMatrix(); sizeSceneSprites();
   } else {
     cameraTween = { start: performance.now(), duration: relative ? 2300 : 1500,
       fromPosition: camera.position.clone(), toPosition: framing.position,
       fromTarget: controls.target.clone(), toTarget: framing.target,
-      fromFov: camera.fov, toFov: 35 };
+      fromUp: camera.up.clone(), toUp: savedAngle ? new THREE.Vector3(...savedAngle.up) : camera.up.clone(),
+      fromFov: camera.fov, toFov: targetFov, fromZoom: camera.zoom, toZoom: targetZoom };
   }
   updateScene();
 }
@@ -1964,27 +1971,20 @@ function relativeFraming() {
 let autoZoom = true;              // turned off when the user zooms by hand; Home and View closest approach turn it back on
 let cameraEditMode = false;        // development capture mode: suspend automatic camera following
 let publishedCameraViews = [], publishedCameraChapter = "", publishedCameraEnabled = true;
+function savedAngleForCurrentRoute() {
+  const route = publishedCameraViews.filter(item => item.chapterId === publishedCameraChapter && item.referenceSatellite === centre && item.cameraMode === "relative" && Number.isFinite(Date.parse(item.simulationTimeUtc)));
+  const span = item => Math.hypot(...item.position.map((value, axis) => value - item.target[axis])) / Math.max(.001, item.zoom || 1);
+  return route.reduce((widest, item) => !widest || span(item) > span(widest) ? item : widest, null);
+}
 function followPublishedCamera() {
-  if (!publicChapterView || chapterMode.get("mini") === "1" || view !== "relative" || !publishedCameraEnabled || cameraEditMode) return false;
-  const route = publishedCameraViews.filter(item => item.chapterId === publishedCameraChapter && item.cameraMode === "relative" && Number.isFinite(Date.parse(item.simulationTimeUtc)))
-    .sort((a, b) => Date.parse(a.simulationTimeUtc) - Date.parse(b.simulationTimeUtc));
-  if (!route.length) return false;
-  const index = route.findIndex(item => Date.parse(item.simulationTimeUtc) >= currentMs);
-  const rightIndex = index < 0 ? route.length - 1 : index;
-  const right = route[rightIndex], left = route[Math.max(0, rightIndex - 1)];
-  const start = Date.parse(left.simulationTimeUtc), end = Date.parse(right.simulationTimeUtc);
-  const t = end === start ? 0 : THREE.MathUtils.clamp((currentMs - start) / (end - start), 0, 1);
-  const smooth = t * t * (3 - 2 * t);
-  const target = new THREE.Vector3(...left.target).lerp(new THREE.Vector3(...right.target), smooth);
-  const eye = new THREE.Vector3(...left.position).sub(new THREE.Vector3(...left.target));
-  const nextEye = new THREE.Vector3(...right.position).sub(new THREE.Vector3(...right.target));
-  const direction = eye.clone().normalize().lerp(nextEye.clone().normalize(), smooth).normalize();
-  const distance = Math.exp(THREE.MathUtils.lerp(Math.log(Math.max(.001, eye.length())), Math.log(Math.max(.001, nextEye.length())), smooth));
-  controls.target.copy(target);
-  camera.position.copy(target).addScaledVector(direction, distance);
-  camera.up.fromArray(left.up).lerp(new THREE.Vector3(...right.up), smooth).normalize();
-  camera.fov = THREE.MathUtils.lerp(left.fieldOfViewDeg, right.fieldOfViewDeg, smooth);
-  camera.zoom = THREE.MathUtils.lerp(left.zoom, right.zoom, smooth);
+  if (!publicChapterView || chapterMode.get("mini") === "1" || view !== "relative" || !publishedCameraEnabled || cameraEditMode || cameraTween) return false;
+  const chosen = savedAngleForCurrentRoute();
+  if (!chosen) return false;
+  controls.target.fromArray(chosen.target);
+  camera.position.fromArray(chosen.position);
+  camera.up.fromArray(chosen.up);
+  camera.fov = chosen.fieldOfViewDeg;
+  camera.zoom = chosen.zoom;
   camera.updateProjectionMatrix();
   return true;
 }
@@ -2303,7 +2303,7 @@ if (localChapterReview) {
     pause() { if (playing) $("playBtn").click(); },
     capture() { $("captureViewBtn").click(); return JSON.parse($("cameraCaptureOutput").value); },
     motionPreview(timeUtc, spanMinutes) {
-      const middle = Date.parse(timeUtc), half = spanMinutes * MINUTE_MS / 2;
+      const middle = Date.parse(timeUtc);
       const frameRect = window.frameElement?.getBoundingClientRect() || { left: 0, top: 0 };
       const canvasRect = renderer.domElement.getBoundingClientRect();
       const panelRect = $("ui")?.getBoundingClientRect();
@@ -2311,10 +2311,10 @@ if (localChapterReview) {
       const bounds = { left: Math.min(frameRect.left + canvasRect.right - 12, Math.max(frameRect.left + canvasRect.left, panelRight)), top: frameRect.top + canvasRect.top,
         right: frameRect.left + canvasRect.right, bottom: frameRect.top + canvasRect.bottom };
       camera.updateMatrixWorld(true);
-      const sampleCount = 49, midpoint = (sampleCount - 1) / 2;
+      const sampleCount = 97;
       const series = ["A", "B"].map(slot => ({ slot, label: slotName(slot), color: slot === "A" ? "#b48700" : "#686868", primary: true,
         points: Array.from({ length: sampleCount }, (_, index) => {
-          const ms = Math.max(startMs, Math.min(endMs, middle + half * (index - midpoint) / midpoint));
+          const ms = startMs + (endMs - startMs) * index / (sampleCount - 1);
           const state = view === "relative" ? null : stateAt(pair[slot], ms);
           const point = view === "relative" ? slot === centre ? new THREE.Vector3() : relativePointAt(ms) : state ? eciToScene(state.r) : null;
           if (!point) return null;
@@ -2324,7 +2324,7 @@ if (localChapterReview) {
           return { x, y, inside: x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom && projected.z >= -1 && projected.z <= 1,
             visibleDepth: projected.z >= -1 && projected.z <= 1 };
         }) }));
-      return { bounds, series };
+      return { bounds, series, progress: Math.max(0, Math.min(1, (middle - startMs) / (endMs - startMs))) };
     },
     applyCamera(viewConfig) {
       setView(viewConfig.cameraMode, ["A", "B"].includes(viewConfig.referenceSatellite) ? viewConfig.referenceSatellite : centre, true);
@@ -2492,7 +2492,9 @@ function animate(now) {
     const eased = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;   // Start slow, speed up, slow down
     camera.position.lerpVectors(cameraTween.fromPosition, cameraTween.toPosition, eased);
     controls.target.lerpVectors(cameraTween.fromTarget, cameraTween.toTarget, eased);
+    if (cameraTween.toUp) camera.up.lerpVectors(cameraTween.fromUp, cameraTween.toUp, eased).normalize();
     camera.fov = cameraTween.fromFov + (cameraTween.toFov - cameraTween.fromFov) * eased;
+    if (Number.isFinite(cameraTween.toZoom)) camera.zoom = cameraTween.fromZoom + (cameraTween.toZoom - cameraTween.fromZoom) * eased;
     camera.updateProjectionMatrix(); sizeSceneSprites();
     if (raw >= 1) cameraTween = null;
   }

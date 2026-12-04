@@ -1,6 +1,7 @@
+import { formatEpisodeTime } from "../../../shared/episode-time.js";
 import { wireTimelineHover } from "../../Viz/playback-shared.js?v=3";
 import { loadOrbitalPreview, preloadOrbitalElements, drawOrbitalChart, resetOrbitalChartScale } from "./orbital-preview.js?v=3";
-import { createGlobePreview } from "./globe-preview.js?v=12";
+import { createGlobePreview } from "./globe-preview.js?v=13";
 import { reviewHref } from "../review-shell.js?v=4";
 import { loadCurrentEpisodes, episodeChapters } from "../../../shared/episode-feed.js?v=7";
 import { safeEpisodeName, episodeNameText } from "../../../shared/episode-name.js";
@@ -8,8 +9,8 @@ import { installGlossary } from "./glossary.js?v=2";
 import { createCameraWorkshop } from "./camera-workshop.js";
 import { formatDwellDuration } from "../../../shared/format-duration.js";
 import { dwellElapsed } from "../../../shared/dwell-progress.js";
-import { installEpisodeNavigation } from "../../../shared/episode-navigation.js?v=8";
-import { installPanelEnhancements, installEpisodeDescriptionToggle } from "../../Viz/panel-enhancements.js?v=15";
+import { installEpisodeNavigation } from "../../../shared/episode-navigation.js?v=9";
+import { installPanelEnhancements, installEpisodeDescriptionToggle } from "../../Viz/panel-enhancements.js?v=16";
 import { supportedUsa245Chapters } from "../e002/chapter-support.js";
 
 const $ = id => document.getElementById(id);
@@ -400,7 +401,7 @@ function renderOrbitalPanel() {
     lastSelectorContext = selectorContext;
   }
   const current = samples[minuteMark];
-  $("timeDisplay").textContent = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(currentMs)) + " UTC";
+  $("timeDisplay").textContent = formatEpisodeTime(currentMs);
   const distance = thresholdValue("distanceThresholdSlider", "distance");
   const speed = thresholdValue("speedThresholdSlider", "speed");
   const qualifications = orbitalModel.qualifications(currentWindow, slot, distance, speed);
@@ -508,6 +509,10 @@ function wirePlayback(dock, windows) {
     overlay.classList.remove("show-dates");
     $("chapterFromDate").textContent = from.chapterLabel || from.chapterShort;
     $("chapterToDate").textContent = to.chapterLabel || to.chapterShort;
+    $("chapterFromDate").style.order = forward ? "1" : "3";
+    $("chapterToDate").style.order = forward ? "3" : "1";
+    overlay.querySelector(".chapter-date-arrow").style.order = "2";
+    overlay.querySelector(".chapter-date-arrow").textContent = forward ? "→" : "←";
     overlay.hidden = false; stage.dataset.chapterTransition = "fading"; stage.setAttribute("aria-busy", "true");
     await wait(500);
     overlay.classList.add("show-dates");
@@ -630,13 +635,14 @@ async function buildPanel() {
     clone.textContent = `${link.textContent === 'Previous' ? '‹ ' : ''}${link.textContent}${link.textContent === 'Next' ? ' ›' : ''}`;
     return clone;
   }));
+  if (mobileNavigation && !mobileNavigation.children.length) mobileNavigation.hidden = true;
   ui.querySelector("#metricArea").closest(".panelSection").classList.add("results-section");
   const description = ui.querySelector("#episodeDescription");
   const paragraph = document.createElement("p");
   paragraph.append(safeEpisodeName(row["Episode Description"] || ""));
   description.replaceChildren(paragraph);
   const storyToggle = installEpisodeDescriptionToggle(description);
-  storyToggle.hidden = !row["Episode Description"];
+  if (storyToggle) storyToggle.hidden = !row["Episode Description"];
   const identity = ui.querySelector("#identity"); identity.replaceChildren();
   const frame = document.createElement("iframe"); frame.className = "selector-frame"; frame.title = "E-002 satellite selector"; frame.src = "../satellite-legend-prototype/index.html?embed=1&v=2"; identity.append(frame); wireSelectorFrame(frame);
   ui.querySelector("#nowSummary").textContent = `${catalogNames.A} or ${catalogNames.C} · ${catalogNames.B}`;

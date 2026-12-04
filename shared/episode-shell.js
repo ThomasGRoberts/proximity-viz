@@ -13,12 +13,26 @@ function updateSharedControls(ui, playback) {
   if (focus && !focus.querySelector(".episode-choose-icon")) {
     const choose = document.createElement("span");
     choose.className = "episode-choose-icon";
-    choose.innerHTML = `${tableIcon}<span>Choose another episode</span>`;
+    choose.innerHTML = `${tableIcon}<span>Choose another episode</span><span class="episode-choose-arrow" aria-hidden="true">→</span>`;
     focus.append(choose);
   }
+  const period = focus?.querySelector(".episode-focus-period");
+  const title = focus?.querySelector(".titleEpisode");
+  if (period && title && period.parentElement !== title) title.append(" ", period);
   const time = ui.querySelector("#timeDisplay");
   const row = playback.querySelector(".playbackRow");
   if (time && row && document.body.matches(".e001-shared,.e002-shared") && time.parentElement !== row) { time.hidden = false; row.append(time); }
+  const abbreviate = node => {
+    if (!node) return;
+    const value = node.textContent.trim();
+    const match = value.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{1,2}),?\s+(\d{4}),?\s+(?:at\s+)?(\d{2}:\d{2})/i);
+    if (match) {
+      const next = `${match[1]}. ${match[2]}, ${match[3]} at ${match[4]}`;
+      if (value !== next) node.textContent = next;
+    }
+  };
+  abbreviate(time);
+  abbreviate(playback.querySelector("#sliderNow"));
 
   const sticky = ui.querySelector("#pairSticky, #e001PairSticky");
   if (sticky) {

@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="../review-workshop.css">
   <script type="importmap">{"imports":{"three":"../../Viz/vendor/three/three.module.js","three/addons/":"../../Viz/vendor/three/addons/"}}</script>
   <script src="../../Viz/vendor/satellite/satellite.min.js"></script>
-<link rel="stylesheet" href="../../../shared/episode-loading.css?v=3">
-<link rel="stylesheet" href="../../../shared/episode-panel.css?v=12">
+<link rel="stylesheet" href="../../../shared/episode-loading.css?v=4">
+<link rel="stylesheet" href="../../../shared/episode-panel.css?v=13">
   <style>#episodeLoading{background:#fff}</style>
   <link rel="stylesheet" href="../../../shared/episode-description.css">
   <link rel="stylesheet" href="../../Viz/panel-enhancements.css?v=6">
@@ -44,14 +44,14 @@
     </div>
     <div id="pinLayer" class="pin-layer" aria-label="Saved comment markers"></div>
     <aside id="cameraWorkshop" class="camera-workshop" data-spot-key="cameraWorkshop" aria-label="Guided camera path workshop" hidden>
-      <div class="workshop-head"><div><span class="workshop-kicker">GUIDED CAMERA REVIEW</span><h2>Camera path workshop</h2></div><div class="workshop-head-actions"><button id="workshopPeek" type="button" aria-pressed="false">View full path</button><button id="workshopClose" type="button" aria-label="Close camera workshop">×</button></div></div>
-      <p class="workshop-intro">Review relative motion for each available chaser and origin. ECI automatically looks along the orbital-plane normal and fits the full orbit.</p>
+      <div class="workshop-head"><div><span class="workshop-kicker">GUIDED CAMERA REVIEW</span><h2>Camera path workshop</h2></div><div class="workshop-head-actions"><button id="workshopPeek" type="button" aria-pressed="false">Hide controls</button><button id="workshopClose" type="button" aria-label="Close camera workshop">×</button></div></div>
+      <p class="workshop-intro">Choose one camera angle for each chapter and selected satellite. The trajectory covers the entire chapter in either reference frame.</p>
       <div class="workshop-context"><strong id="workshopRoute">Loading chapters…</strong><span id="workshopTime">—</span><span id="workshopProgress">—</span></div>
       <label class="workshop-interval" for="workshopRouteSelect">Configuration <select id="workshopRouteSelect" aria-label="Review configuration"></select></label>
       <input id="workshopMinute" type="range" min="0" max="2160" step="1" value="0" aria-label="Review minute in current chapter">
       <label class="workshop-interval" for="workshopInterval">Review stops <select id="workshopInterval"><option value="key" selected>Short key moments</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="360">6 hours</option><option value="720">12 hours</option></select></label>
       <div class="workshop-author"><input id="workshopMomentLabel" type="text" maxlength="120" placeholder="Name this key moment (optional)" aria-label="Key moment name"><select id="workshopMomentSpan" aria-label="Motion preview span"><option value="10">±5 min</option><option value="30" selected>±15 min</option><option value="60">±30 min</option><option value="120">±1 hour</option><option value="180">±90 min</option><option value="360">±3 hours</option><option value="720">±6 hours</option></select><button id="workshopAddMoment" type="button">Add key moment here</button></div>
-      <p id="workshopMotionStatus" class="workshop-motion-key">Continuous paths show where each satellite was and will be within this key moment.</p><div id="workshopMomentList" class="workshop-moment-list"></div>
+      <p id="workshopMotionStatus" class="workshop-motion-key">The entire chapter path stays visible as you choose an angle.</p><div id="workshopMomentList" class="workshop-moment-list"></div>
       <textarea id="workshopCameraNote" rows="2" maxlength="4000" placeholder="Comment on this camera angle or what this view should show…" aria-label="Camera angle comment"></textarea>
       <div class="workshop-speed"><label for="workshopSpeed">Speed in this view</label><select id="workshopSpeed"><option value="5">5 min/s</option><option value="10">10 min/s</option><option value="20">20 min/s</option><option value="40">40 min/s</option><option value="80">80 min/s</option><option value="120">120 min/s</option><option value="240">240 min/s</option></select><button id="workshopSaveSpeed" type="button">Save speed note</button></div>
       <div class="workshop-actions"><button id="workshopPrevious" type="button">Previous stop</button><button id="workshopNext" type="button">Skip to next</button><button id="workshopPlay" type="button" class="primary">Play to next stop</button><button id="workshopPlayRun" type="button" class="primary">Play whole run</button><button id="workshopSavePlay" type="button" class="primary">Save view &amp; play next</button></div>
@@ -76,10 +76,10 @@
     </aside>
   </main>
   <a id="gtLogo" data-spot-key="gtLogo" href="https://espl.ae.gatech.edu/" target="_top" aria-label="Engineering Space Policy Laboratory home"><img src="../../Viz/assets/ESPL.png" alt=""></a>
-  <script type="module" src="app.js?v=25"></script>
-  <script type="module" src="../../Viz/mode-button-icon.js?v=2"></script>
+  <script type="module" src="app.js?v=26"></script>
+  <script type="module" src="../../Viz/mode-button-icon.js?v=3"></script>
   <script type="module" src="../../Viz/project-flourish.js"></script>
   <script type="module" src="../../../shared/episode-loading.js?v=3"></script>
-  <script type="module" src="../../../shared/episode-shell.js?v=3"></script>
+  <script type="module" src="../../../shared/episode-shell.js?v=4"></script>
 </body>
 </html>

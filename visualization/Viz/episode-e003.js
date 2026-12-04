@@ -1,3 +1,4 @@
+import { formatEpisodeTime } from "../../shared/episode-time.js";
 import { dwellElapsed } from "../../shared/dwell-progress.js";
 import { placeEpisodeScreenLabels } from "./screen-label-layout.js?v=2";
 import { installReferenceOrbitHover } from "./reference-orbit-hover.js";
@@ -59,7 +60,7 @@ async function start() {
       const ms = Date.parse(view.timeUtc);
       if (!Number.isFinite(ms) || !chapters.some(chapter => chapter.id === view.chapterId) || view.selected !== "B" || !["A", view.selected].includes(view.referenceSlot)) continue;
       if (![view.position, view.target, view.up].every(vector => Array.isArray(vector) && vector.length === 3 && vector.every(Number.isFinite))) continue;
-      const key = view.chapterId;
+      const key = `${view.chapterId}:${view.selected}`;
       if (!grouped.has(key)) grouped.set(key, new Map());
       grouped.get(key).set(ms, { ms, view });
     }
@@ -70,7 +71,7 @@ async function start() {
   }
   setSavedCameraViews(cameraData.views);
   function learnedCameraAt(chapterId, ms, selected, referenceSlot) {
-    const views = learnedByRoute.get(chapterId);
+    const views = learnedByRoute.get(`${chapterId}:${selected}`);
     if (!views?.length) return null;
     let index = 0;
     while (index < views.length && views[index].ms < ms) index++;
@@ -526,7 +527,7 @@ async function start() {
     $("speedStat").textContent = pair ? pair.speedMs < 1000 ? `${Math.round(pair.speedMs)} m/s` : `${(pair.speedMs / 1000).toFixed(2)} km/s` : "—";
     status.textContent = current < participants.find(item => item.slot === selected).launchMs ? `${displayName(participants.find(item => item.slot === selected).name)} had not launched at this playback time.` : "";
     $("timelineSlider").value = String(current);
-    $("sliderNow").textContent = utc(current);
+    $("sliderNow").textContent = formatEpisodeTime(current);
     $("sliderNow").title = "";
     updateCards(states); drawCharts(!playing); syncReferenceButton();
   }
@@ -549,6 +550,11 @@ async function start() {
     chapterTransition.querySelector(".e003-chapter-message").textContent = next.startMs > chapter.startMs ? "Moving forward in time" : "Moving back in time";
     chapterTransition.querySelector(".e003-chapter-from").textContent = shortUtc(chapter.centerMs);
     chapterTransition.querySelector(".e003-chapter-to").textContent = shortUtc(next.centerMs);
+    const backward = next.startMs < chapter.startMs;
+    chapterTransition.querySelector(".e003-chapter-from").style.order = backward ? "3" : "1";
+    chapterTransition.querySelector(".e003-chapter-to").style.order = backward ? "1" : "3";
+    chapterTransition.querySelector(".e003-chapter-arrow").style.order = "2";
+    chapterTransition.querySelector(".e003-chapter-arrow").textContent = backward ? "←" : "→";
     chapterTransition.classList.remove("show-dates", "is-visible"); chapterTransition.hidden = false;
     document.body.classList.add("e003-chapter-switching"); sceneHost.setAttribute("aria-busy", "true");
     const pause = ms => new Promise(resolve => setTimeout(resolve, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms));
@@ -732,8 +738,8 @@ async function start() {
         const targetSlots = ["A", route.selected];
         for (const slot of targetSlots) {
           const points = [];
-          for (let index = 0; index <= 48; index++) {
-            const at = ms + (index / 48 - .5) * spanMinutes * 60000;
+          for (let index = 0; index <= 96; index++) {
+            const at = route.chapter.startMs + (route.chapter.endMs - route.chapter.startMs) * index / 96;
             const states = statesAt(at);
             if (!states[slot].state || !states[route.referenceSlot].state) continue;
             const point = local(states[slot].state.p, frameAt(states[route.referenceSlot].state)).project(camera);

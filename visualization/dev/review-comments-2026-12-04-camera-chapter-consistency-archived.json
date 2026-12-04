@@ -1,0 +1,149 @@
+{
+  "schema": "espl-shared-review-v1",
+  "comments": [
+    {
+      "id": "207d84de72e7492a8860e97ae98f58e7",
+      "createdAt": "2026-12-04T21:59:12+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "ui",
+      "label": "ui",
+      "x": 0.8984615384615384,
+      "y": 0.21338912133891214,
+      "text": "I do not want this button to see the entire episode description. Remove it. Make the episode title span the full width. \n\ndo append to the episode title the rough time period information with the correct preposition",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "ea0a5bc5cd944508a2c661f4b9ff11c0",
+      "createdAt": "2026-12-04T21:59:47+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "ui",
+      "label": "ui",
+      "x": 0.08,
+      "y": 0.2824267782426778,
+      "text": "I want this icon to be dynamic on hover n the same way its dynamic on hover on the website. Action link treatment should be the same to, but with the phrase \"Choose another episode\" before the rightward arrow.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "a1fe34eefbe145e4a0ad8c64c2a5ef46",
+      "createdAt": "2026-12-04T21:59:59+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "ui",
+      "label": "ui",
+      "x": 0.16923076923076924,
+      "y": 0.3389121338912134,
+      "text": "Eliminate these previous and next buttons.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "4e5d3d4cae32444e93265aa742d1b538",
+      "createdAt": "2026-12-04T22:00:06+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "globe",
+      "label": "3D globe",
+      "x": 0.6119929453262787,
+      "y": 0.3241491085899514,
+      "text": "Earth _too_ dark now; lighten up some.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "e2214e337c2d4d58aa929a621242a645",
+      "createdAt": "2026-12-04T22:00:55+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "timeDisplay",
+      "label": "time Display",
+      "x": 0.345702385460053,
+      "y": 0.023809523809523808,
+      "text": "The current timestamp should be more abbreviated: \"Nov. 20, 2017 at 00:00\". Figure out in advance what the longest timestamp string will be and size the gap to fit that, so that hte width of the playbar is not jiggling around like crazy.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "02da0fe364f541e5aa588f0a72d14383",
+      "createdAt": "2026-12-04T22:01:32+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "globe",
+      "label": "3D globe",
+      "x": 0.4559082892416226,
+      "y": 0.413290113452188,
+      "text": "When a chapter load sequence is going _back_ and time, load the later time first but on the _right_, followed by a left arrow, and then the earlier time on the left. Ask me if you need clarity.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "9519b855d018477b870bdc07c40b7613",
+      "createdAt": "2026-12-04T22:02:31+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "modeBtn",
+      "label": "mode Btn",
+      "x": 0.5652173913043478,
+      "y": 0.45652173913043476,
+      "text": "The relative motion button should have a magniifying glass with two dots in it off kilter from one another.\n\nClicking it should be a smoother transition; the reference orbit doesn't change, we're just changing cameara angel with a dynamic fly.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "92572b9b675149268bfbe980c6f0520d",
+      "createdAt": "2026-12-04T22:04:47+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "E-006-cell-4",
+      "label": "E-005 · Minimum separation distance",
+      "x": 0.7586011481355771,
+      "y": 0.5269430233750111,
+      "text": "instead of writing \"[relative speed] at closest approach\" on every line, just write \"at [relative speed] direcyl afterward.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "9408640516c74e64838b15fae8f9f22c",
+      "createdAt": "2026-12-04T22:05:12+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "heading-4",
+      "label": "Column heading · Minimum separation distance",
+      "x": 0.8121626102320733,
+      "y": 0.6634285956036649,
+      "text": "This header needs to explain that this column also describes relative speed at time of closest approach",
+      "appliesToAllEpisodes": false
+    },
+    {
+      "id": "6923eb907070417d941ff6318cc7821f",
+      "createdAt": "2026-12-04T22:05:32+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "heading-4",
+      "label": "Column heading · Minimum separation distance",
+      "x": 0.19620579612236788,
+      "y": 0.2970799554372444,
+      "text": "After deleting a colunmn, the table should still span full width; congratulations, you can wide all columns a bit.",
+      "appliesToAllEpisodes": false
+    },
+    {
+      "id": "80a07dec60c8461e8bb9186401790e8b",
+      "createdAt": "2026-12-04T22:06:06+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "E-006-cell-6",
+      "label": "E-005 · Records",
+      "x": 0.3764350190057656,
+      "y": 0.4612337669670656,
+      "text": "This should appear to the right of the minimum separation distance, not below it.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "b7f4e276c4684a75be381a6221a48182",
+      "createdAt": "2026-12-04T22:08:32+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "E-001-visual-block",
+      "label": "E-001 · visual block",
+      "x": 0.7563433352001787,
+      "y": 1,
+      "text": "You don't need a chevron for the \"Cite\" drop down. \n\nAlso this table was first publsiehd on November 23, 2026. You need that to make your citations make senes. \n\nRename UN one \"UN Editorial Manual\"",
+      "appliesToAllEpisodes": true
+    }
+  ]
+}

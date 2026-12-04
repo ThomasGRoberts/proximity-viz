@@ -1,4 +1,4 @@
-import { citationMenu, copyText } from "./citation-utils.js";
+import { citationMenu, copyText } from "./citation-utils.js?v=2";
 
 export function installWebsiteCitation(root = document) {
   const meta = root.querySelector(".espl-episodes-page .repo-meta");
@@ -16,7 +16,7 @@ export function installWebsiteCitation(root = document) {
     manual.hidden = false;
     manual.focus(); manual.select();
   };
-  const cite = citationMenu({ title: "Episodes of Concerning Satellite Proximity", url, onCopy: copy });
+  const cite = citationMenu({ title: "Episodes of Concerning Satellite Proximity", url, onCopy: copy, label: "Cite this data repository" });
   cite.classList.add("website-citation");
   meta.append(document.createElement("span"), cite, manual);
   cite.previousElementSibling.className = "repo-meta-divider";

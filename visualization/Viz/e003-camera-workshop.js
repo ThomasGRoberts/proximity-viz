@@ -17,7 +17,7 @@ export function mountE003CameraWorkshop(api) {
   pane.innerHTML = `<div class="e003-workshop-main">
       <div class="e003-workshop-config"><div class="e003-workshop-head"><h2>Camera workshop</h2><button id="e003WorkshopClose" type="button" aria-label="Close camera workshop">×</button></div><label>Configuration<select id="e003WorkshopRoute"></select></label></div>
       <div class="e003-workshop-timeline"><strong id="e003WorkshopTime"></strong><input id="e003WorkshopSeek" type="range" min="0" step="1" aria-label="Scrub through this chapter"><div class="e003-workshop-row"><label>Review stops<select id="e003WorkshopStops"><option value="120">2 hours</option><option value="60">1 hour</option><option value="240">4 hours</option></select></label><label>Speed<select id="e003WorkshopSpeed"><option value="10">10 min/s</option><option value="20">20 min/s</option><option value="40" selected>40 min/s</option><option value="80">80 min/s</option><option value="120">120 min/s</option><option value="240">240 min/s</option></select></label></div></div>
-      <div class="e003-workshop-review"><label>Path around this moment<select id="e003WorkshopSpan"><option value="30">±15 min</option><option value="60">±30 min</option><option value="120" selected>±1 hour</option><option value="240">±2 hours</option><option value="480">±4 hours</option></select></label><div class="e003-workshop-actions"><button id="e003WorkshopPrevious" type="button">Previous</button><button id="e003WorkshopPlay" type="button">Play to next</button><button id="e003WorkshopNext" type="button">Next</button></div><p id="e003WorkshopPathKey">Past dashed · future solid · Frame the pair.</p></div>
+      <div class="e003-workshop-review"><label>Key moment span<select id="e003WorkshopSpan"><option value="30">±15 min</option><option value="60">±30 min</option><option value="120" selected>±1 hour</option><option value="240">±2 hours</option><option value="480">±4 hours</option></select></label><div class="e003-workshop-actions"><button id="e003WorkshopPrevious" type="button">Previous</button><button id="e003WorkshopPlay" type="button">Play to next</button><button id="e003WorkshopNext" type="button">Next</button></div><p id="e003WorkshopPathKey">Entire chapter · dashed before playhead · solid after. Frame the full path.</p></div>
       <div class="e003-workshop-save"><label>Camera note<textarea id="e003WorkshopNote" rows="1" maxlength="4000" placeholder="What should this view show?"></textarea></label><div class="e003-workshop-actions e003-workshop-save-actions"><button id="e003WorkshopSave" type="button">Save angle</button><button id="e003WorkshopSaveNext" type="button">Save & next</button><button id="e003WorkshopExport" type="button">Export</button></div></div>
     </div>
     <details class="e003-workshop-more"><summary>Key moments and saved views</summary><div class="e003-workshop-row"><input id="e003WorkshopMomentName" maxlength="120" placeholder="Name a key moment"><button id="e003WorkshopAddMoment" type="button">Add here</button></div><div id="e003WorkshopMoments" class="e003-workshop-list"></div><strong id="e003WorkshopViewTitle">Saved camera views</strong><div id="e003WorkshopViews" class="e003-workshop-list"></div></details>
@@ -34,7 +34,7 @@ export function mountE003CameraWorkshop(api) {
   const route = () => routes[routeIndex];
   const length = () => Math.round((route().chapter.endMs - route().chapter.startMs) / 60000);
   const time = () => route().chapter.startMs + minute * 60000;
-  const matches = item => item.chapterId === route().chapter.id && item.selected === route().selected && item.referenceSlot === route().referenceSlot;
+  const matches = item => item.chapterId === route().chapter.id && item.selected === route().selected;
   const status = message => { $("e003WorkshopStatus").textContent = message; };
   const stop = () => { playing = false; cancelAnimationFrame(frame); frame = 0; previousFrame = 0; $("e003WorkshopPlay").textContent = "Play to next"; };
   const writeUrl = (data, name) => { const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); const link = document.createElement("a"); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
@@ -105,7 +105,7 @@ export function mountE003CameraWorkshop(api) {
     const svg = (tag, attributes) => { const node = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, String(value))); overlay.append(node); return node; };
     let out = 0;
     for (const track of data) {
-      const mid = Math.floor(track.points.length / 2);
+      const mid = Math.max(0, Math.min(track.points.length - 1, Math.round((time() - route().chapter.startMs) / (route().chapter.endMs - route().chapter.startMs) * (track.points.length - 1))));
       if (track.primary && track.points.some(point => !point.inside)) out++;
       for (const [points, dash, opacity] of [[track.points.slice(0, mid + 1), "5 5", .72], [track.points.slice(mid), "", .88]]) {
         const d = points.map((point, index) => `${index ? "L" : "M"}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" ");
@@ -118,7 +118,7 @@ export function mountE003CameraWorkshop(api) {
         svg("circle", { cx: Math.max(5, Math.min(width - 5, point.x)), cy: Math.max(5, Math.min(height - 5, point.y)), r: track.primary ? 4 : 2.5, fill: "#fff", stroke: track.color, "stroke-width": 1.5, opacity: track.primary ? 1 : .5 });
       }
     }
-    $("e003WorkshopPathKey").textContent = `Past dashed · future solid · ${out ? `${out} path${out > 1 ? "s" : ""} off screen` : "Pair fits"}.`;
+    $("e003WorkshopPathKey").textContent = `Full chapter path · dashed before playhead · solid after · ${out ? `${out} path${out > 1 ? "s" : ""} off screen` : "Pair fits"}.`;
   }
   function play() {
     if (playing) { stop(); status("Paused at this moment."); return; }
@@ -139,7 +139,7 @@ export function mountE003CameraWorkshop(api) {
     const camera = api.captureCamera();
     try {
       views = (await request("/api/e003-camera-views", { action: "add", view: { chapterId: route().chapter.id, timeUtc: new Date(time()).toISOString(), selected: route().selected, referenceSlot: route().referenceSlot, ...camera, note: $("e003WorkshopNote").value } })).views;
-      api.setSavedCameraViews(views); renderLists(); status("Camera angle saved locally. Export views when you are ready to share them."); return true;
+      api.setSavedCameraViews(views); renderLists(); status("One angle saved for this chapter and object. Export views when ready."); return true;
     } catch (error) { status(`Could not save angle: ${error.message}`); return false; }
   }
   trigger.addEventListener("click", () => {
@@ -150,7 +150,7 @@ export function mountE003CameraWorkshop(api) {
       if (index >= 0) routeIndex = index;
       minute = Math.max(0, Math.min(length(), Math.round((state.current - route().chapter.startMs) / 60000)));
       api.pause(); api.setRoute(route(), time(), api.captureCamera()); api.useLearnedPath();
-      lastGuideSignature = ""; render(); status("Scrub or play each short interval, adjust the camera, then save the angle.");
+      lastGuideSignature = ""; render(); status("Review the entire chapter path, adjust the camera, then save one angle for this object.");
     } else { stop(); overlay.replaceChildren(); lastGuideSignature = ""; }
   });
   $("e003WorkshopClose").addEventListener("click", () => trigger.click());

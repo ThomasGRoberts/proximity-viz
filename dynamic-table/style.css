@@ -1181,3 +1181,20 @@ html.embedded-table .table-wrap .expanded-row .expanded-inner{max-height:none!im
   .table-wrap tr.episode-row .separation-column{grid-column:1/-1!important;grid-row:4!important}
   .table-wrap tr.episode-row .news-column{grid-column:1/-1!important;grid-row:5!important}
 }
+/* Fill the space vacated by the retired speed column. */
+@media(min-width:761px){
+  .table-wrap table{width:100%;min-width:0}
+  .table-wrap th:nth-child(1){width:22%}
+  .table-wrap th:nth-child(2){width:24%}
+  .table-wrap th:nth-child(3){width:21%}
+  .table-wrap th:nth-child(4){width:11%}
+  .table-wrap th:nth-child(5){width:14%}
+  .table-wrap th:nth-child(7){width:8%}
+}
+.table-wrap th .metric-heading small{display:block;margin-top:3px;color:#88765c;font-size:8px;font-weight:600;letter-spacing:0;line-height:1.2;text-transform:none}
+@media(max-width:760px){
+  .table-wrap tr.episode-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .table-wrap tr.episode-row .separation-column{grid-column:1!important;grid-row:4!important}
+  .table-wrap tr.episode-row .news-column{grid-column:2!important;grid-row:4!important}
+  .table-wrap tr.episode-row .separation-column::before{content:"Minimum separation and speed at closest approach"!important}
+}

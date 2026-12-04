@@ -42,11 +42,12 @@ def camera_moments():
 
 
 def widest_camera_views(items, chapter_key):
-    """Keep one relative camera angle per chapter, using its visible span."""
+    """Keep one relative angle per chapter and selected object."""
     chapters = {}
     for item in items:
         chapter = item.get(chapter_key)
-        if not chapter:
+        selected = item.get("selected", item.get("referenceSatellite"))
+        if not chapter or not selected:
             continue
         try:
             eye = math.dist(item["position"], item["target"])
@@ -57,8 +58,9 @@ def widest_camera_views(items, chapter_key):
             continue
         relative = item.get("mode", item.get("cameraMode", "relative")) == "relative"
         rank = (relative, score)
-        if chapter not in chapters or rank > chapters[chapter][0]:
-            chapters[chapter] = (rank, item)
+        key = (chapter, selected)
+        if key not in chapters or rank > chapters[key][0]:
+            chapters[key] = (rank, item)
     winners = {id(value[1]) for value in chapters.values()}
     return [item for item in items if id(item) in winners]
 

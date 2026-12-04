@@ -38,7 +38,7 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
   const earthSurface = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 160), new THREE.MeshBasicMaterial({ color: options.tableMini ? miniEarthRest : 0xf7f7f7 }));
   earth.add(earthSurface);
   const relativeEarth = new THREE.Group();
-  const relativeEarthSurface = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 160), new THREE.MeshBasicMaterial({ color: options.tableMini ? miniEarthRest : 0xf3f3f3 }));
+  const relativeEarthSurface = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 160), new THREE.MeshBasicMaterial({ color: options.tableMini ? miniEarthRest : 0xffffff }));
   relativeEarth.add(relativeEarthSurface);
   relativeEarth.scale.setScalar(EARTH_KM / 1000);
   relativeEarth.visible = false;
@@ -105,14 +105,14 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
   }
 
   let mode = "relative", referenceMode = "target", auto = true, followSavedMode = true, currentWindow = null, currentMs = NaN, focus = "A";
-  const fullEarthEci = (windowId, selected) => windowId === "dec30" && selected === "C";
+  const fullEarthEci = () => false;
   let cameraViews = [...initialCameraViews], preferredDistance = 0;
   let learnedViewsByKey = new Map(), modeTimelineByKey = new Map();
   function indexCameraViews() {
     const keyed = new Map(), timelines = new Map();
     for (const view of cameraViews) {
       if (!["relative", "eci"].includes(view.mode) || !Array.isArray(view.position) || !Array.isArray(view.target)) continue;
-      const routeKey = `${view.windowId}:${view.selected}:${view.referenceMode}`;
+      const routeKey = `${view.windowId}:${view.selected}`;
       const poseKey = `${routeKey}:${view.mode}`;
       if (!timelines.has(routeKey)) timelines.set(routeKey, []);
       timelines.get(routeKey).push(view);
@@ -121,10 +121,10 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
       if (!previous || view.auto === false || previous.auto !== false) keyed.get(poseKey).set(view.timeUtc, view);
     }
     learnedViewsByKey = new Map([...keyed].map(([key, timed]) => {
-      const views = [...timed.values()].sort((a, b) => Date.parse(a.timeUtc) - Date.parse(b.timeUtc));
-      const authored = views.filter(view => view.auto === false);
-      const anchors = authored.length ? [views[0], ...authored, views.at(-1)] : [views[0], views.at(-1)];
-      return [key, [...new Map(anchors.map(view => [view.timeUtc, view])).values()].sort((a, b) => Date.parse(a.timeUtc) - Date.parse(b.timeUtc))];
+      const views = [...timed.values()].filter(view => view.auto === false);
+      const candidates = views.length ? views : [...timed.values()];
+      const span = view => Math.hypot(...view.position.map((value, axis) => value - view.target[axis])) / Math.max(.001, view.zoom || 1);
+      return [key, [candidates.reduce((widest, view) => !widest || span(view) > span(widest) ? view : widest, null)]];
     }));
     modeTimelineByKey = new Map([...timelines].map(([key, views]) => [key, views.sort((a, b) => Date.parse(a.timeUtc) - Date.parse(b.timeUtc))]));
   }
@@ -132,11 +132,11 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
   // Saved views are examples: use the nearest relevant one when entering a chapter,
   // then retain the current framing when the user changes a chaser or origin.
   const chapterCameraView = (windowId, ms, slot, kind) => cameraViews
-    .filter(view => view.windowId === windowId && view.mode === kind && Array.isArray(view.position) && Array.isArray(view.target))
+    .filter(view => view.windowId === windowId && view.selected === slot && view.mode === kind && Array.isArray(view.position) && Array.isArray(view.target))
     .map(view => ({ view, score: Math.abs(Date.parse(view.timeUtc) - ms) / 3600000 + (view.selected === slot ? 0 : 8) + (view.referenceMode === referenceMode ? 0 : 8) }))
     .sort((a, b) => a.score - b.score)[0]?.view;
   function learnedMode(windowId, ms, slot) {
-    const views = modeTimelineByKey.get(`${windowId}:${slot}:${referenceMode}`) || [];
+    const views = modeTimelineByKey.get(`${windowId}:${slot}`) || [];
     if (!views.length) return "relative";
     let selectedMode = views[0].mode;
     for (const view of views) {
@@ -146,7 +146,7 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
     return selectedMode;
   }
   function learnedCameraPath(windowId, ms, slot, kind = mode) {
-    const exact = learnedViewsByKey.get(`${windowId}:${slot}:${referenceMode}:${kind}`) || [];
+    const exact = learnedViewsByKey.get(`${windowId}:${slot}:${kind}`) || [];
     const fallback = exact.length || kind === "eci" ? null : chapterCameraView(windowId, ms, slot, kind);
     if (!exact.length && !fallback) return null;
     const first = exact[0] || fallback, last = exact.at(-1) || fallback;
@@ -527,7 +527,7 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
     button.classList.toggle("isRelative", relative);
     button.innerHTML = relative
       ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c-3 3-3 13 0 16M12 4c3 3 3 13 0 16"/></svg>'
-      : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="13" r="1" fill="currentColor"/><path d="M2 12h4m12 0h4M12 2v4m0 12v4"/></svg>';
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m14.8 14.8 5 5"/><circle cx="8" cy="8.5" r="1.35" fill="currentColor" stroke="none"/><circle cx="12" cy="11.5" r="1.35" fill="currentColor" stroke="none"/></svg>';
   }
   syncModeButton();
   document.getElementById("modeBtn").addEventListener("click", () => {
@@ -727,16 +727,16 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
       relativeEarthSurface.material.color.setHex(color);
     },
     motionPreview(window, middle, selected, spanMinutes) {
-      const half = spanMinutes * 60000 / 2, rect = renderer.domElement.getBoundingClientRect();
+      const rect = renderer.domElement.getBoundingClientRect();
       const panel = document.getElementById("panelColumn")?.getBoundingClientRect();
       const left = panel && panel.right > rect.left && panel.left < rect.right && panel.top < rect.bottom
         ? Math.min(rect.right - 12, Math.max(rect.left, panel.right + 8)) : rect.left;
       const bounds = { left, top: rect.top, right: rect.right, bottom: rect.bottom };
       camera.updateMatrixWorld(true);
-      const sampleCount = 49, midpoint = (sampleCount - 1) / 2;
+      const sampleCount = 97;
       const start = Date.parse(window.start), end = Date.parse(window.end);
       const frames = Array.from({ length: sampleCount }, (_, index) => {
-        const ms = Math.max(start, Math.min(end, middle + half * (index - midpoint) / midpoint));
+        const ms = start + (end - start) * index / (sampleCount - 1);
         return frameAt(window, ms);
       });
       const series = episode.participants.map(item => ({ slot: item.slot, label: names[item.slot],
@@ -751,7 +751,7 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
           return { x, y, inside: x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom && projected.z >= -1 && projected.z <= 1,
             visibleDepth: projected.z >= -1 && projected.z <= 1 };
         }) }));
-      return { bounds, series };
+      return { bounds, series, progress: Math.max(0, Math.min(1, (middle - start) / (end - start))) };
     },
     getMode() { return mode; },
     setCameraViews(views) { cameraViews = [...views]; indexCameraViews(); },

@@ -158,52 +158,10 @@ export function installPanelEnhancements() {
 export function installEpisodeDescriptionToggle(description) {
   if (!description || description.dataset.toggleInstalled) return null;
   description.dataset.toggleInstalled = "1";
-  const toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.className = "episode-story-toggle episode-info-toggle";
-  toggle.setAttribute("aria-controls", description.id);
-  toggle.setAttribute("aria-expanded", "false");
-  toggle.setAttribute("aria-label", "Show episode description");
-  toggle.title = "Show episode description";
-  toggle.hidden = true;
-  toggle.innerHTML = '<span class="episode-info-glyph" aria-hidden="true">i</span>';
-  description.before(toggle);
+  description.hidden = true;
   description.classList.add("story-collapsed");
-  const header = description.closest(".episodeHeader");
-  // E-001 replaces its card after the description is installed. Delegate from
-  // the stable header so the wider disclosure target survives that replacement.
-  if (header && !header.dataset.descriptionQuarterBound) {
-    header.dataset.descriptionQuarterBound = "1";
-    header.addEventListener("click", event => {
-      const focus = event.target.closest(".episode-focus");
-      if (!focus || event.target.closest('button,[role="button"]')) return;
-      const rect = focus.getBoundingClientRect();
-      if (event.clientX < rect.left + rect.width * .75) return;
-      event.preventDefault();
-      event.stopPropagation();
-      toggle.click();
-    }, true);
-  }
-  const placeInFocus = () => {
-    const focus = header?.querySelector('.episode-focus');
-    if (!focus) return false;
-    focus.append(description, toggle);
-    return true;
-  };
-  if (!placeInFocus() && header) {
-    const observer = new MutationObserver(() => { if (placeInFocus()) observer.disconnect(); });
-    observer.observe(header, { childList: true, subtree: true });
-  }
-  toggle.addEventListener("click", () => {
-    const expanded = toggle.getAttribute("aria-expanded") !== "true";
-    toggle.setAttribute("aria-expanded", String(expanded));
-    toggle.setAttribute("aria-label", expanded ? "Hide episode description" : "Show episode description");
-    toggle.title = expanded ? "Hide episode description" : "Show episode description";
-    toggle.querySelector(".episode-info-glyph").textContent = expanded ? "×" : "i";
-    description.classList.toggle("story-collapsed", !expanded);
-    description.classList.toggle("story-expanded", expanded);
-  });
-  return toggle;
+  description.closest(".episodeHeader")?.querySelector(".episode-info-toggle")?.remove();
+  return null;
 }
 
 installPanelEnhancements();

@@ -128,6 +128,11 @@ async function selectChapter(index, time = null) {
   $("transitionText").textContent = index > selected ? "Moving forward in time" : index < selected ? "Moving back in time" : "Loading episode";
   $("transitionFromDate").textContent = chapters[selected]?.label || "";
   $("transitionToDate").textContent = chapter.label;
+  const backward = index < selected;
+  $("transitionFromDate").style.order = backward ? "3" : "1";
+  $("transitionToDate").style.order = backward ? "1" : "3";
+  const arrow = overlay.querySelector(".transition-dates>span:nth-child(2)");
+  arrow.style.order = "2"; arrow.textContent = backward ? "←" : "→";
   overlay.classList.remove("is-visible", "show-dates");
   overlay.hidden = false;
   await new Promise(resolve => setTimeout(resolve, 20));
@@ -231,7 +236,7 @@ async function init() {
   const names = [...doc().querySelectorAll("#identity .satName")].map(node => node.textContent.trim());
   const reviewRoutes = chapters.flatMap(chapter => ["B", "A"].map(referenceSatellite => ({
     window: { id: chapter.id, start: chapter.start, end: chapter.end, anchor: chapter.center, chapterShort: chapter.label },
-    slot: "A", reference: referenceSatellite === "B" ? "target" : "chaser", viewMode: "relative",
+    slot: referenceSatellite, reference: referenceSatellite === "B" ? "target" : "chaser", viewMode: "relative",
   })));
   const preferenceFor = route => speedPreferences.find(item => item.chapterId === route.window.id && item.referenceSatellite === (route.reference === "target" ? "B" : "A") && item.cameraMode === (route.viewMode === "eci" ? "earth" : "relative"));
   cameraWorkshop = createCameraWorkshop({
@@ -266,7 +271,7 @@ async function init() {
     useLearnedPath: () => lastGuideView?.cameraMode === "relative" ? api().applyFraming(lastGuideView) : api().hold(false),
     saveView: () => saveGuidedView(false),
     getViews: () => views.map(view => ({
-      windowId: view.chapterId, selected: "A", referenceMode: view.referenceSatellite === "B" ? "target" : "chaser",
+      windowId: view.chapterId, selected: view.referenceSatellite, referenceMode: view.referenceSatellite === "B" ? "target" : "chaser",
       mode: view.cameraMode === "earth" ? "eci" : "relative", timeUtc: view.simulationTimeUtc, auto: false,
     })),
     getPlaybackSpeed: route => preferenceFor(route)?.minutesPerSecond ?? 240,

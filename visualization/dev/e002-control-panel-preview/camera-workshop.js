@@ -9,8 +9,8 @@ const utc = ms => new Intl.DateTimeFormat("en-US", {
 
 export function createCameraWorkshop({ windows, names, seekRoute, setMinute, pausePlayback, useLearnedPath, saveView, getViews, getPlaybackSpeed, getMode, saveSpeedNote, beforeOpen, getMoments = () => [], addMoment = null, deleteMoment = null, motionPreview = null, reviewRoutes = null, routeLabel = null, storageKey = STORAGE_KEY, defaultMotionSpanMinutes = 30, maxKeyRunMinutes = 360 }) {
   const routes = reviewRoutes || windows.flatMap(window => ["A", "C"].flatMap(slot => ["target", "chaser"].map(reference => ({ window, slot, reference }))));
-  const matchesRoute = (view, route) => view.windowId === route.window.id && view.selected === route.slot && view.referenceMode === route.reference && (!route.viewMode || view.mode === route.viewMode);
-  const routeMoments = route => getMoments().filter(moment => matchesRoute(moment, route));
+  const matchesRoute = (view, route) => view.windowId === route.window.id && view.selected === route.slot && (!route.viewMode || view.mode === route.viewMode);
+  const routeMoments = route => getMoments().filter(moment => matchesRoute(moment, route) && moment.referenceMode === route.reference);
   const duration = route => Math.round((Date.parse(route.window.end) - Date.parse(route.window.start)) / 60000);
   const allowedIntervals = ["key", 30, 60, 120, 180, 360, 720];
   let interval = "key", cursor = { route: 0, minute: 0 }, active = false, busy = false, playing = false, frame = null;
@@ -98,9 +98,8 @@ export function createCameraWorkshop({ windows, names, seekRoute, setMinute, pau
   function renderMotion() {
     motionLayer.replaceChildren();
     if (!active || $("cameraWorkshop").hidden || !motionPreview) return;
-    const span = Number($("workshopMomentSpan").value);
-    const half = span / 2, halfShort = half >= 60 ? `${half / 60}h` : `${half}m`, halfLong = half >= 60 ? `${half / 60} ${half === 60 ? "hour" : "hours"}` : `${half} minutes`;
-    const preview = motionPreview(routes[cursor.route], cursor.minute, span);
+    const route = routes[cursor.route];
+    const preview = motionPreview(route, cursor.minute, duration(route));
     if (!preview?.series?.length) return;
     motionLayer.setAttribute("viewBox", `0 0 ${innerWidth} ${innerHeight}`);
     const svg = (tag, attributes, parent = motionLayer) => {
@@ -126,7 +125,7 @@ export function createCameraWorkshop({ windows, names, seekRoute, setMinute, pau
     for (const series of preview.series) {
       const points = series.points.map(point => point && Number.isFinite(point.x) && Number.isFinite(point.y) ? point : null);
       if (series.primary && points.some(point => point && !point.inside)) outside++;
-      const middle = Math.floor((points.length - 1) / 2), now = points[middle];
+      const middle = Math.max(0, Math.min(points.length - 1, Math.round(preview.progress * (points.length - 1)))), now = points[middle];
       for (const [segment, dash, opacity] of [[points.slice(0, middle + 1), "5 4", series.primary ? .74 : .3], [points.slice(middle), "", series.primary ? .88 : .36]]) {
         const data = path(segment);
         if (!data.includes("L")) continue;
@@ -145,11 +144,11 @@ export function createCameraWorkshop({ windows, names, seekRoute, setMinute, pau
         svg(point.inside ? "circle" : "rect", point.inside ? { cx: end.x, cy: end.y, r: series.primary ? 4.1 : 3, fill: "#fff", stroke: series.color, "stroke-width": 1.7, opacity: series.primary ? .9 : .5 } : { x: end.x - 4, y: end.y - 4, width: 8, height: 8, fill: "#fff", stroke: series.color, "stroke-width": 1.7 }, tracks);
         if (series.primary && series.slot === routes[cursor.route].slot && now && Math.hypot(end.x - now.x, end.y - now.y) > 45) {
           const label = svg("text", { x: end.x + (index ? -8 : 8), y: end.y - 8, fill: series.color, "font-size": 10, "font-weight": 700, "text-anchor": index ? "end" : "start" }, tracks);
-          label.textContent = `${sign}${halfShort}${point.inside ? "" : " · edge"}`;
+          label.textContent = `${index ? "End" : "Start"}${point.inside ? "" : " · edge"}`;
         }
       }
     }
-    $("workshopMotionStatus").textContent = `Full path over ±${halfLong}: dashed = past, solid = future.${outside ? ` ${outside} main ${outside === 1 ? "path leaves" : "paths leave"} the frame; widen the zoom or move the camera.` : ""}`;
+    $("workshopMotionStatus").textContent = `Entire chapter: ${utc(Date.parse(route.window.start))} → ${utc(Date.parse(route.window.end))}. Dashed = before playhead, solid = after.${outside ? ` ${outside} main ${outside === 1 ? "path leaves" : "paths leave"} the frame; widen the zoom or move the camera.` : ""}`;
   }
   function render() {
     const route = routes[cursor.route], end = duration(route);
@@ -158,7 +157,7 @@ export function createCameraWorkshop({ windows, names, seekRoute, setMinute, pau
     $("workshopTime").textContent = `${utc(Date.parse(route.window.start) + cursor.minute * 60000)} · ${Math.floor(cursor.minute)} of ${end} minutes`;
     const { covered, total } = coverage();
     const adjusted = getViews().filter(view => view.auto === false).length;
-    $("workshopProgress").textContent = `${adjusted} saved camera angles · up to ${maxKeyRunMinutes / 60}-hour review sections`;
+    $("workshopProgress").textContent = `${adjusted} saved chapter/object angles · entire chapter path shown`;
     $("workshopProgress").title = `${covered} of ${total} optional review points have a saved camera angle nearby`;
     $("workshopMinute").max = String(end);
     $("workshopMinute").value = String(Math.floor(cursor.minute));
@@ -185,7 +184,7 @@ export function createCameraWorkshop({ windows, names, seekRoute, setMinute, pau
   }
   function peek(value) {
     $("cameraWorkshop").classList.toggle("is-peeking", value);
-    $("workshopPeek").textContent = value ? "Show controls" : "View full path";
+    $("workshopPeek").textContent = value ? "Show controls" : "Hide controls";
     $("workshopPeek").setAttribute("aria-pressed", String(value));
     renderMotion();
   }

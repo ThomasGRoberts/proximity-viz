@@ -1,4 +1,4 @@
-import { citationMenu, copyText } from "./citation-utils.js";
+import { citationMenu, copyText } from "./citation-utils.js?v=2";
 import { emojiForOwner, flagsForOwner } from "./flag-icons.js";
 import { renderSatelliteShortcodes } from "./satellite-shortcodes.js";
 import { loadCurrentEpisodes, loadCurrentDescriptions, episodeUtcInterval, episodeChapters, cleanCospar, parseCsv } from "../shared/episode-feed.js?v=7";
@@ -841,7 +841,7 @@ function proximityNode(row, key) {
   cell.append(el("strong", "minimum-value", value), el("span", "minimum-unit", key === "distance" ? "km" : "m/s"));
   if (key === "distance" && Number.isFinite(metric.speedMps)) {
     const speed = estimatedValue(metric.speedMps, "relativeSpeedMps", id);
-    const secondary = el("span", "closest-speed", `${speed} m/s at closest approach`);
+    const secondary = el("span", "closest-speed", `at ${speed} m/s`);
     secondary.title = "Relative speed at the moment of minimum separation";
     cell.append(secondary);
   }

@@ -1,0 +1,14 @@
+{
+  "schema": "espl-website-review-v1",
+  "comments": [
+    {
+      "id": "1fc12d79696440dd97c32f7e4fcdc3fe",
+      "surface": "Website Page",
+      "spot": "repo-meta",
+      "x": 0.0048878436857990055,
+      "y": 0.4367456980437479,
+      "text": "This table was first published on November 23, 2026. You can write that on this line, and also encode it into the citation tool.\n\nFor the citation tool, just write \"Cite this data repository\" instead of the symbol; no chevron needed either.",
+      "createdAt": "2026-12-04T22:09:37+00:00"
+    }
+  ]
+}

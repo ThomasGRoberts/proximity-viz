@@ -1,6 +1,9 @@
 /* Shared loading treatment for full episodes and embedded scenes. */
 .episode-loading,.espl-loading,#episodeBoot,#miniBoot{box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fffcf6;color:#6b604c;text-align:center;font:700 12px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .episode-loading,#episodeBoot{background:#fff}
+.episode-loading,#episodeBoot{color:#5e5645!important;font:700 13px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+.episode-loading-dots,.episode-boot-dots{gap:9px!important}
+.episode-loading-dots i,.episode-boot-dots i{width:11px!important;height:11px!important;border-color:#64615a!important;background:#a9a9a9!important;animation:espl-loading-dot 1.35s ease-in-out infinite!important}
 .episode-loading-context{display:none}
 .episode-loading #episodeLoadingText,#episodeBoot #episodeBootText{display:block}
 .episode-loading.is-error #episodeLoadingText,#episodeBoot.is-error #episodeBootText{display:block}
@@ -12,3 +15,15 @@
 .episode-loading-dots i:nth-child(3),.episode-boot-dots i:nth-child(3),.espl-loading-dots i:nth-child(3){animation-delay:.36s}
 @keyframes espl-loading-dot{0%,70%,100%{background:#a9a9a9;transform:scale(.85)}35%{background:#eaaa00;transform:scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.episode-loading-dots i,.episode-boot-dots i,.espl-loading-dots i{animation:none}.episode-loading-dots i:nth-child(2),.episode-boot-dots i:nth-child(2),.espl-loading-dots i:nth-child(2){background:#eaaa00}}
+/* Initial load and chapter changes use the same centered white pane. */
+body[class*="-shared"] :is([class$="-chapter-transition"],.globe-stage .chapter-transition){inset:0!important;padding:0!important;border-radius:0!important;background:#fff!important;color:#5e5645!important;font:700 13px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+#chapterTransition{inset:0!important;background:#fff!important;color:#5e5645!important;font:700 13px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;backdrop-filter:none!important}
+#chapterTransition .transition-dots{display:flex!important;gap:9px!important}
+#chapterTransition .transition-dots i{width:11px!important;height:11px!important;border:1.5px solid #64615a!important;background:#a9a9a9!important;animation:espl-loading-dot 1.35s ease-in-out infinite!important}
+#chapterTransition .transition-dots i:nth-child(2){animation-delay:.18s!important}
+#chapterTransition .transition-dots i:nth-child(3){animation-delay:.36s!important}
+body[class*="-shared"] :is([class$="-chapter-dots"],.chapter-transition-dots){position:static!important;display:flex!important;align-items:center;justify-content:center;gap:9px;width:auto!important;height:11px!important;margin-bottom:3px}
+body[class*="-shared"] :is([class$="-chapter-dots"],.chapter-transition-dots) i{position:static!important;width:11px!important;height:11px!important;border:1.5px solid #64615a!important;background:#a9a9a9!important;animation:espl-loading-dot 1.35s ease-in-out infinite!important}
+body[class*="-shared"] :is([class$="-chapter-dots"],.chapter-transition-dots) i:nth-child(2){animation-delay:.18s!important}
+body[class*="-shared"] :is([class$="-chapter-dots"],.chapter-transition-dots) i:nth-child(3){animation-delay:.36s!important}
+@media(prefers-reduced-motion:reduce){body[class*="-shared"] :is([class$="-chapter-dots"],.chapter-transition-dots) i{animation:none!important}body[class*="-shared"] :is([class$="-chapter-dots"],.chapter-transition-dots) i:nth-child(2){background:#eaaa00!important}}

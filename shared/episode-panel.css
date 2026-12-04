@@ -61,6 +61,18 @@ body[class*="-shared"] #playbackDock .sliderWrap{grid-column:4!important;grid-ro
 body[class*="-shared"] #playbackDock #sliderNow{grid-column:5!important;grid-row:1!important;justify-self:end!important;margin:0!important;max-width:155px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px!important}
 body:is(.e001-shared,.e002-shared) #playbackDock #sliderNow{display:none!important}
 body:is(.e001-shared,.e002-shared) #playbackDock #timeDisplay{display:block!important;grid-column:5!important;grid-row:1!important;justify-self:end!important;margin:0!important;color:#575044;font-size:9px;white-space:nowrap}
+/* One title and one table action across all episode implementations. */
+body[class*="-shared"] #ui .episode-focus .titleEpisode{display:block!important;width:100%!important;padding-right:0!important}
+body[class*="-shared"] #ui .episode-focus .titleEpisode .episode-focus-period{display:inline!important;margin:0!important;color:inherit!important;font:inherit!important}
+body[class*="-shared"] #ui .episode-focus .episode-info-toggle,body[class*="-shared"] #ui .episode-neighbors{display:none!important}
+body[class*="-shared"] #ui .episode-choose-icon{width:max-content;max-width:100%;gap:5px;text-decoration:none!important}
+body[class*="-shared"] #ui .episode-choose-icon span:not(.episode-choose-arrow){border-bottom:1px solid transparent;transition:border-color .18s ease}
+body[class*="-shared"] #ui .episode-focus-link:is(:hover,:focus-visible) .episode-choose-icon span:not(.episode-choose-arrow){border-color:currentColor}
+body[class*="-shared"] #ui .episode-choose-icon svg rect:nth-child(2){transform-origin:24px 23px;transition:transform .25s ease,opacity .25s ease}
+body[class*="-shared"] #ui .episode-focus-link:is(:hover,:focus-visible) .episode-choose-icon svg rect:nth-child(2){transform:translateY(5px);opacity:1}
+body[class*="-shared"] #ui .episode-choose-arrow{display:inline-block;transition:transform .2s ease}
+body[class*="-shared"] #ui .episode-focus-link:is(:hover,:focus-visible) .episode-choose-arrow{transform:translateX(3px)}
+body[class*="-shared"] #playbackDock :is(#timeDisplay,#sliderNow){min-width:27ch;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:760px){body:not(.e002-shared) #ui{width:calc(100vw - 36px)!important}#episodePanelToggle{left:calc(100vw - 18px)}}
 @media(max-width:760px){html:not(.mini-scene) body.e009-review #scene,html:not(.mini-scene) body.e009-review #e009ScreenLabels{inset:0!important;border:0!important;border-radius:0!important}}
 @media(prefers-reduced-motion:reduce){body:not(.e002-shared) #ui,#episodePanelToggle{transition:none}}

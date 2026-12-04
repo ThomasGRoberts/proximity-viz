@@ -42,6 +42,11 @@ async function selectChapter(index, time = null, resume = false) {
   $("transitionText").textContent = index > selected ? "Moving forward in time" : index < selected ? "Moving back in time" : "Loading episode";
   $("transitionFromDate").textContent = chapters[selected]?.label || "";
   $("transitionToDate").textContent = chapter.label;
+  const backward = index < selected;
+  $("transitionFromDate").style.order = backward ? "3" : "1";
+  $("transitionToDate").style.order = backward ? "1" : "3";
+  const arrow = overlay.querySelector(".transition-dates>span:nth-child(2)");
+  arrow.style.order = "2"; arrow.textContent = backward ? "←" : "→";
   overlay.classList.remove("is-visible", "show-dates");
   overlay.hidden = false;
   await new Promise(resolve => setTimeout(resolve, 20));
