@@ -35,3 +35,16 @@
 .camera-view-item{display:grid;gap:4px}
 .camera-view-item button{justify-self:start}
 @media(max-width:950px){.camera-workshop,.camera-workshop.has-started{grid-template-columns:1fr;max-height:min(550px,70vh)}.camera-workshop>*{grid-column:1!important;grid-row:auto!important}.camera-workshop .workshop-author{flex-wrap:wrap}.camera-workshop .workshop-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Compact chapter camera controls leave the trajectory and satellites visible. */
+.camera-workshop,.camera-workshop.has-started,.camera-workshop.is-peeking,.camera-workshop.has-started.is-peeking{position:fixed!important;top:12px!important;right:12px!important;bottom:auto!important;left:auto!important;display:block!important;box-sizing:border-box!important;width:min(255px,calc(100vw - 24px))!important;max-height:none!important;overflow:visible!important;padding:9px 10px!important;border:1px solid #d5ccbb!important;border-radius:9px!important;background:#fffdf9f2!important;box-shadow:0 5px 16px #0002!important}
+.camera-workshop[hidden]{display:none!important}
+.camera-workshop>*:not(.workshop-head):not(.workshop-context):not(.workshop-compact-actions):not(.workshop-status){display:none!important}
+.camera-workshop .workshop-kicker,.camera-workshop #workshopPeek,.camera-workshop #workshopTime,.camera-workshop #workshopProgress{display:none!important}
+.camera-workshop .workshop-head{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 4px!important}
+.camera-workshop .workshop-head h2{margin:0!important;font-size:11px!important;line-height:1.2!important}
+.camera-workshop .workshop-context{display:block!important;margin:0 0 7px!important;padding:0!important;font-size:10px!important;line-height:1.3!important}
+.camera-workshop #workshopRoute{display:block!important;font-weight:600!important}
+.camera-workshop .workshop-compact-actions{display:flex!important;gap:5px!important}
+.camera-workshop .workshop-compact-actions button{flex:1;min-height:30px;padding:4px 5px;border:1px solid #cfc4ae;border-radius:5px;background:#fff;color:#554a35;font:600 10px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+.camera-workshop .workshop-compact-actions button.primary{background:#f1c442;color:#322a18}
+.camera-workshop .workshop-status{display:block!important;margin:5px 0 0!important;max-height:28px;overflow:hidden;color:#70695d;font-size:9px!important;line-height:1.3!important}

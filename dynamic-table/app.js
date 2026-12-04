@@ -2,7 +2,7 @@ import { citationMenu, copyText } from "./citation-utils.js?v=3";
 import { reserveTallestCard } from "./record-carousel-height.js";
 import { emojiForOwner, flagsForOwner } from "./flag-icons.js";
 import { renderSatelliteShortcodes } from "./satellite-shortcodes.js";
-import { loadCurrentEpisodes, loadCurrentDescriptions, episodeUtcInterval, episodeChapters, cleanCospar, parseCsv } from "../shared/episode-feed.js?v=7";
+import { loadCurrentEpisodes, loadCurrentDescriptions, episodeUtcInterval, episodeChapters, cleanCospar, parseCsv } from "../shared/episode-feed.js?v=8";
 import { calculateE001 } from "../shared/e001-live-metrics.js";
 import { historicalEpisodeMetrics, e002SpeedAtMinimumDistance } from "../shared/historical-episode-metrics.js?v=4";
 import { safeEpisodeName, episodeNameText } from "../shared/episode-name.js";

@@ -81,33 +81,6 @@
       ],
       "fov": 35,
       "zoom": 1
-    },
-    {
-      "id": "c25c9f8a24b743fb9a8a231e8cf2232a",
-      "createdAt": "2026-11-17T01:29:25+00:00",
-      "windowId": "dec30",
-      "timeUtc": "2019-12-29T23:29:00.000Z",
-      "selected": "A",
-      "mode": "relative",
-      "referenceMode": "target",
-      "auto": false,
-      "position": [
-        10.25153401164494,
-        5.663643736215052,
-        10.707340255985153
-      ],
-      "target": [
-        0,
-        0,
-        0
-      ],
-      "up": [
-        0,
-        1,
-        0
-      ],
-      "fov": 35,
-      "zoom": 1
     }
   ]
 }

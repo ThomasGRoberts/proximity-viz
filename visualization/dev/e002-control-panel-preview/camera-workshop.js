@@ -9,7 +9,8 @@ const utc = ms => new Intl.DateTimeFormat("en-US", {
 
 export function createCameraWorkshop({ windows, names, seekRoute, setMinute, pausePlayback, useLearnedPath, saveView, getViews, getPlaybackSpeed, getMode, saveSpeedNote, beforeOpen, getMoments = () => [], addMoment = null, deleteMoment = null, motionPreview = null, reviewRoutes = null, routeLabel = null, storageKey = STORAGE_KEY, defaultMotionSpanMinutes = 30, maxKeyRunMinutes = 360 }) {
   const routes = reviewRoutes || windows.flatMap(window => ["A", "C"].flatMap(slot => ["target", "chaser"].map(reference => ({ window, slot, reference }))));
-  const matchesRoute = (view, route) => view.windowId === route.window.id && view.selected === route.slot && (!route.viewMode || view.mode === route.viewMode);
+  const centered = item => item.referenceSlot || item.referenceSatellite || (item.reference === "target" || item.referenceMode === "target" ? "B" : item.slot || item.selected);
+  const matchesRoute = (view, route) => view.windowId === route.window.id && centered(view) === centered(route) && (!route.viewMode || view.mode === route.viewMode);
   const routeMoments = route => getMoments().filter(moment => matchesRoute(moment, route) && moment.referenceMode === route.reference);
   const duration = route => Math.round((Date.parse(route.window.end) - Date.parse(route.window.start)) / 60000);
   const allowedIntervals = ["key", 30, 60, 120, 180, 360, 720];
@@ -155,7 +156,7 @@ export function createCameraWorkshop({ windows, names, seekRoute, setMinute, pau
     $("cameraWorkshop").classList.toggle("has-started", active);
     $("workshopRoute").textContent = `Run ${cursor.route + 1} of ${routes.length} · ${routeName(route)}`;
     $("workshopTime").textContent = `${utc(Date.parse(route.window.start) + cursor.minute * 60000)} · ${Math.floor(cursor.minute)} of ${end} minutes`;
-    const { covered, total } = coverage();
+    const { covered, total } = { covered: 0, total: 0 };
     const adjusted = getViews().filter(view => view.auto === false).length;
     $("workshopProgress").textContent = `${adjusted} saved chapter/object angles · entire chapter path shown`;
     $("workshopProgress").title = `${covered} of ${total} optional review points have a saved camera angle nearby`;
@@ -181,6 +182,8 @@ export function createCameraWorkshop({ windows, names, seekRoute, setMinute, pau
     $("workshopToggle").setAttribute("aria-expanded", "true");
     document.body.classList.add("workshop-open");
     render();
+    if (!active) void seek({ ...cursor }, true);
+    else renderMotion();
   }
   function peek(value) {
     $("cameraWorkshop").classList.toggle("is-peeking", value);
@@ -247,6 +250,20 @@ export function createCameraWorkshop({ windows, names, seekRoute, setMinute, pau
     frame = requestAnimationFrame(tick);
   }
 
+  $("workshopCycleCenter").addEventListener("click", () => {
+    if (busy) return;
+    const chapter = routes[cursor.route].window.id, center = centered(routes[cursor.route]);
+    const options = routes.map((route, index) => ({ route, index })).filter(item => item.route.window.id === chapter && routes.findIndex(candidate => candidate.window.id === chapter && centered(candidate) === centered(item.route)) === item.index);
+    const at = options.findIndex(item => centered(item.route) === center);
+    const next = options[(at + 1) % options.length];
+    if (next) void seek({ route: next.index, minute: cursor.minute }, true);
+  });
+  $("workshopSaveAngle").addEventListener("click", async () => {
+    if (busy) return;
+    const success = await saveView(false);
+    status(success ? `Saved one angle for ${centered(routes[cursor.route])} in this entire chapter.` : "Could not save this angle.");
+    render();
+  });
   $("workshopToggle").disabled = false;
   $("workshopToggle").addEventListener("click", () => $("cameraWorkshop").hidden ? open() : close());
   $("workshopPeek").addEventListener("click", () => peek(!$("cameraWorkshop").classList.contains("is-peeking")));

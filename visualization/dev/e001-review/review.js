@@ -1,5 +1,5 @@
-import { loadCurrentEpisodes, episodeChapters } from "../../../shared/episode-feed.js";
-import { createCameraWorkshop } from "../e002-control-panel-preview/camera-workshop.js";
+import { loadCurrentEpisodes, episodeChapters } from "../../../shared/episode-feed.js?v=8";
+import { createCameraWorkshop } from "../e002-control-panel-preview/camera-workshop.js?v=2";
 import { installGlossary } from "../e002-control-panel-preview/glossary.js";
 import { installChapterButtons } from "./panel-layout.js?v=16";
 import { reviewHref } from "../review-shell.js?v=4";
@@ -258,7 +258,8 @@ async function init() {
       else api().setTime(time);
       api().setReference(route.reference === "target" ? "B" : "A");
       api().setMode(route.viewMode === "eci" ? "earth" : "relative");
-      if (lastGuideView?.cameraMode === "relative") api().applyFraming(lastGuideView, true);
+      const savedAngle = views.find(view => view.chapterId === route.window.id && view.referenceSatellite === (route.reference === "target" ? "B" : "A") && view.cameraMode === "relative");
+      if (savedAngle) api().applyFraming(savedAngle, true);
       const preference = preferenceFor(route);
       if (preference) api().setSpeed(preference.minutesPerSecond * 60);
       syncClock();
@@ -268,7 +269,7 @@ async function init() {
       if (chapter) { api().setTime(new Date(chapter.startMs + minute * 60000).toISOString()); syncClock(); }
     },
     pausePlayback: () => { workshopPlaying = false; api().pause(); },
-    useLearnedPath: () => lastGuideView?.cameraMode === "relative" ? api().applyFraming(lastGuideView) : api().hold(false),
+    useLearnedPath: () => { const savedAngle = views.find(view => view.chapterId === chapters[selected]?.id && view.referenceSatellite === api().state.referenceSatellite && view.cameraMode === "relative"); if (savedAngle) api().applyFraming(savedAngle, true); else api().hold(false); },
     saveView: () => saveGuidedView(false),
     getViews: () => views.map(view => ({
       windowId: view.chapterId, selected: view.referenceSatellite, referenceMode: view.referenceSatellite === "B" ? "target" : "chaser",

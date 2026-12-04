@@ -66,10 +66,8 @@ body[class*="-shared"] #ui .episode-focus .titleEpisode{display:block!important;
 body[class*="-shared"] #ui .episode-focus .titleEpisode .episode-focus-period{display:inline!important;margin:0!important;color:inherit!important;font:inherit!important}
 body[class*="-shared"] #ui .episode-focus .episode-info-toggle,body[class*="-shared"] #ui .episode-neighbors{display:none!important}
 body[class*="-shared"] #ui .episode-choose-icon{width:max-content;max-width:100%;gap:5px;text-decoration:none!important}
-body[class*="-shared"] #ui .episode-choose-icon span:not(.episode-choose-arrow){border-bottom:1px solid transparent;transition:border-color .18s ease}
-body[class*="-shared"] #ui .episode-focus-link:is(:hover,:focus-visible) .episode-choose-icon span:not(.episode-choose-arrow){border-color:currentColor}
-body[class*="-shared"] #ui .episode-choose-icon svg rect:nth-child(2){transform-origin:24px 23px;transition:transform .25s ease,opacity .25s ease}
-body[class*="-shared"] #ui .episode-focus-link:is(:hover,:focus-visible) .episode-choose-icon svg rect:nth-child(2){transform:translateY(5px);opacity:1}
+body[class*="-shared"] #ui .episode-choose-icon span:not(.episode-choose-arrow):not(.episode-choose-mark){border-bottom:1px solid transparent;transition:border-color .18s ease}
+body[class*="-shared"] #ui .episode-focus-link:is(:hover,:focus-visible) .episode-choose-icon span:not(.episode-choose-arrow):not(.episode-choose-mark){border-color:currentColor}
 body[class*="-shared"] #ui .episode-choose-arrow{display:inline-block;transition:transform .2s ease}
 body[class*="-shared"] #ui .episode-focus-link:is(:hover,:focus-visible) .episode-choose-arrow{transform:translateX(3px)}
 body[class*="-shared"] #playbackDock :is(#timeDisplay,#sliderNow){min-width:27ch;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -91,3 +89,65 @@ body[class*="-shared"] #playbackDock :is(#timeDisplay,#sliderNow){min-width:27ch
 .episode-neighbors a:hover,.episode-neighbors a:focus-visible{background:#fff3d2;color:#654a0c}
 .episode-neighbors a:first-child::before{content:"‹";margin-right:4px}
 .episode-neighbors a:last-child::after{content:"›";margin-left:4px}
+/* Every full episode camera workshop has the same small two-action surface. */
+body[class*="-review"] :is(.e003-workshop,.e005-workshop,.e006-workshop,.e008-workshop,.e009-workshop,.e016-workshop,.e059-workshop){position:fixed!important;top:12px!important;right:12px!important;bottom:auto!important;left:auto!important;width:min(250px,calc(100vw - 24px))!important;max-height:none!important;overflow:visible!important;padding:9px 10px!important}
+body[class*="-review"] :is(.e003-workshop,.e005-workshop,.e006-workshop,.e008-workshop,.e009-workshop,.e016-workshop,.e059-workshop) .e003-workshop-main,body[class*="-review"] :is(.e005-workshop,.e006-workshop,.e008-workshop,.e009-workshop,.e016-workshop,.e059-workshop) :is(.e005-workshop-main,.e006-workshop-main,.e008-workshop-main,.e009-workshop-main,.e016-workshop-main,.e059-workshop-main){display:block!important}
+
+body.e003-review .e003-workshop :is(.e003-workshop-timeline,.e003-workshop-review,.e003-workshop-more,.e003-workshop-config>label,.e003-workshop-save>label,#e003WorkshopSaveNext,#e003WorkshopExport){display:none!important}
+body.e003-review .e003-workshop .e003-workshop-save-actions{display:flex!important;gap:5px!important;margin-top:6px!important}
+body.e003-review .e003-workshop .e003-workshop-save-actions button{flex:1!important;font-size:10px!important}
+body.e005-review .e005-workshop :is(.e005-workshop-timeline,.e005-workshop-review,.e005-workshop-more,.e005-workshop-config>label,.e005-workshop-save>label,#e005WorkshopSaveNext,#e005WorkshopExport){display:none!important}
+body.e005-review .e005-workshop .e005-workshop-save-actions{display:flex!important;gap:5px!important;margin-top:6px!important}
+body.e005-review .e005-workshop .e005-workshop-save-actions button{flex:1!important;font-size:10px!important}
+body.e006-review .e006-workshop :is(.e006-workshop-timeline,.e006-workshop-review,.e006-workshop-more,.e006-workshop-config>label,.e006-workshop-save>label,#e006WorkshopSaveNext,#e006WorkshopExport){display:none!important}
+body.e006-review .e006-workshop .e006-workshop-save-actions{display:flex!important;gap:5px!important;margin-top:6px!important}
+body.e006-review .e006-workshop .e006-workshop-save-actions button{flex:1!important;font-size:10px!important}
+body.e008-review .e008-workshop :is(.e008-workshop-timeline,.e008-workshop-review,.e008-workshop-more,.e008-workshop-config>label,.e008-workshop-save>label,#e008WorkshopSaveNext,#e008WorkshopExport){display:none!important}
+body.e008-review .e008-workshop .e008-workshop-save-actions{display:flex!important;gap:5px!important;margin-top:6px!important}
+body.e008-review .e008-workshop .e008-workshop-save-actions button{flex:1!important;font-size:10px!important}
+body.e009-review .e009-workshop :is(.e009-workshop-timeline,.e009-workshop-review,.e009-workshop-more,.e009-workshop-config>label,.e009-workshop-save>label,#e009WorkshopSaveNext,#e009WorkshopExport){display:none!important}
+body.e009-review .e009-workshop .e009-workshop-save-actions{display:flex!important;gap:5px!important;margin-top:6px!important}
+body.e009-review .e009-workshop .e009-workshop-save-actions button{flex:1!important;font-size:10px!important}
+body.e016-review .e016-workshop :is(.e016-workshop-timeline,.e016-workshop-review,.e016-workshop-more,.e016-workshop-config>label,.e016-workshop-save>label,#e016WorkshopSaveNext,#e016WorkshopExport){display:none!important}
+body.e016-review .e016-workshop .e016-workshop-save-actions{display:flex!important;gap:5px!important;margin-top:6px!important}
+body.e016-review .e016-workshop .e016-workshop-save-actions button{flex:1!important;font-size:10px!important}
+body.e059-review .e059-workshop :is(.e059-workshop-timeline,.e059-workshop-review,.e059-workshop-more,.e059-workshop-config>label,.e059-workshop-save>label,#e059WorkshopSaveNext,#e059WorkshopExport){display:none!important}
+body.e059-review .e059-workshop .e059-workshop-save-actions{display:flex!important;gap:5px!important;margin-top:6px!important}
+body.e059-review .e059-workshop .e059-workshop-save-actions button{flex:1!important;font-size:10px!important}
+
+body.e003-review .e003-workshop :is(.e003-workshop-timeline,.e003-workshop-review,.e003-workshop-more,.e003-workshop-config>label,.e003-workshop-save>label,#e003WorkshopSaveNext,#e003WorkshopExport){display:none!important}
+body.e003-review .e003-workshop .e003-workshop-save-actions{display:flex!important;gap:5px!important;margin-top:6px!important}
+body.e003-review .e003-workshop .e003-workshop-save-actions button{flex:1!important;font-size:10px!important}
+body.e005-review .e005-workshop :is(.e005-workshop-timeline,.e005-workshop-review,.e005-workshop-more,.e005-workshop-config>label,.e005-workshop-save>label,#e005WorkshopSaveNext,#e005WorkshopExport){display:none!important}
+body.e005-review .e005-workshop .e005-workshop-save-actions{display:flex!important;gap:5px!important;margin-top:6px!important}
+body.e005-review .e005-workshop .e005-workshop-save-actions button{flex:1!important;font-size:10px!important}
+body.e006-review .e006-workshop :is(.e006-workshop-timeline,.e006-workshop-review,.e006-workshop-more,.e006-workshop-config>label,.e006-workshop-save>label,#e006WorkshopSaveNext,#e006WorkshopExport){display:none!important}
+body.e006-review .e006-workshop .e006-workshop-save-actions{display:flex!important;gap:5px!important;margin-top:6px!important}
+body.e006-review .e006-workshop .e006-workshop-save-actions button{flex:1!important;font-size:10px!important}
+body.e008-review .e008-workshop :is(.e008-workshop-timeline,.e008-workshop-review,.e008-workshop-more,.e008-workshop-config>label,.e008-workshop-save>label,#e008WorkshopSaveNext,#e008WorkshopExport){display:none!important}
+body.e008-review .e008-workshop .e008-workshop-save-actions{display:flex!important;gap:5px!important;margin-top:6px!important}
+body.e008-review .e008-workshop .e008-workshop-save-actions button{flex:1!important;font-size:10px!important}
+body.e009-review .e009-workshop :is(.e009-workshop-timeline,.e009-workshop-review,.e009-workshop-more,.e009-workshop-config>label,.e009-workshop-save>label,#e009WorkshopSaveNext,#e009WorkshopExport){display:none!important}
+body.e009-review .e009-workshop .e009-workshop-save-actions{display:flex!important;gap:5px!important;margin-top:6px!important}
+body.e009-review .e009-workshop .e009-workshop-save-actions button{flex:1!important;font-size:10px!important}
+body.e016-review .e016-workshop :is(.e016-workshop-timeline,.e016-workshop-review,.e016-workshop-more,.e016-workshop-config>label,.e016-workshop-save>label,#e016WorkshopSaveNext,#e016WorkshopExport){display:none!important}
+body.e016-review .e016-workshop .e016-workshop-save-actions{display:flex!important;gap:5px!important;margin-top:6px!important}
+body.e016-review .e016-workshop .e016-workshop-save-actions button{flex:1!important;font-size:10px!important}
+body.e059-review .e059-workshop :is(.e059-workshop-timeline,.e059-workshop-review,.e059-workshop-more,.e059-workshop-config>label,.e059-workshop-save>label,#e059WorkshopSaveNext,#e059WorkshopExport){display:none!important}
+body.e059-review .e059-workshop .e059-workshop-save-actions{display:flex!important;gap:5px!important;margin-top:6px!important}
+body.e059-review .e059-workshop .e059-workshop-save-actions button{flex:1!important;font-size:10px!important}
+
+/* Keep the satellite identity dots beside the persistent pair names. */
+body[class*="-shared"] #ui .episode-pair-names{display:inline-flex!important;align-items:center;justify-content:center;gap:3px}
+body[class*="-shared"] #ui .episode-pair-dot{display:inline-block;flex:none;width:9px;height:9px;border:1px solid #565656;border-radius:50%;background:#eaaa00}
+body[class*="-shared"] #ui .episode-pair-dot-1{background:#aaa}
+/* The action treatment and playback spacing are shared by all full episodes. */
+body[class*="-shared"] #ui .episode-choose-icon{color:#777!important}
+body[class*="-shared"] #ui .episode-choose-icon svg{width:23px!important;height:23px!important}
+body[class*="-shared"] #ui .episode-choose-mark{position:relative;display:inline-flex;flex:none;overflow:hidden}
+body[class*="-shared"] #ui .episode-choose-mark::after{content:"";position:absolute;inset:-35% -45%;pointer-events:none;background:linear-gradient(115deg,transparent 36%,#ffffff2e 43%,#fffffff9 49%,#ffffff47 56%,transparent 64%);transform:translateX(-125%)}
+body[class*="-shared"] #ui .episode-focus-link:is(:hover,:focus-visible) .episode-choose-mark::after{animation:esplLogoGlint 1.25s ease-out forwards}
+@keyframes esplLogoGlint{to{transform:translateX(125%)}}
+@media(prefers-reduced-motion:reduce){body[class*="-shared"] #ui .episode-focus-link:is(:hover,:focus-visible) .episode-choose-mark::after{animation:none}}
+body[class*="-shared"] #playbackDock .playbackRow{grid-template-columns:23px 26px 23px minmax(0,1fr) max-content!important;column-gap:2px!important}
+body[class*="-shared"] #playbackDock :is(#timeDisplay,#sliderNow){min-width:0!important;width:max-content!important;max-width:none!important;margin-right:0!important;padding-right:0!important}

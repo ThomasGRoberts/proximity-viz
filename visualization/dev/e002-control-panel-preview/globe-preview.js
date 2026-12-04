@@ -1,3 +1,4 @@
+import { EPISODE_EARTH_COLOR } from "../../../shared/episode-earth.js";
 import * as THREE from "../../Viz/vendor/three/three.module.js";
 import { OrbitControls } from "../../Viz/vendor/three/addons/controls/OrbitControls.js";
 import { feature } from "../../Viz/vendor/topojson/topojson-client.js";
@@ -22,7 +23,7 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
   const camera = new THREE.PerspectiveCamera(35, 1, .001, 250);
   camera.up.set(0, 1, 0);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio || 1, 2), 2.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.domElement.setAttribute("aria-hidden", "true");
   mount.append(renderer.domElement);
@@ -35,10 +36,10 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
   const miniReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let miniHover = false;
   const earth = new THREE.Group(); scene.add(earth);
-  const earthSurface = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 160), new THREE.MeshBasicMaterial({ color: options.tableMini ? miniEarthRest : 0xf7f7f7 }));
+  const earthSurface = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 160), new THREE.MeshBasicMaterial({ color: options.tableMini ? miniEarthRest : EPISODE_EARTH_COLOR }));
   earth.add(earthSurface);
   const relativeEarth = new THREE.Group();
-  const relativeEarthSurface = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 160), new THREE.MeshBasicMaterial({ color: options.tableMini ? miniEarthRest : 0xffffff }));
+  const relativeEarthSurface = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 160), new THREE.MeshBasicMaterial({ color: options.tableMini ? miniEarthRest : EPISODE_EARTH_COLOR }));
   relativeEarth.add(relativeEarthSurface);
   relativeEarth.scale.setScalar(EARTH_KM / 1000);
   relativeEarth.visible = false;
@@ -112,7 +113,7 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
     const keyed = new Map(), timelines = new Map();
     for (const view of cameraViews) {
       if (!["relative", "eci"].includes(view.mode) || !Array.isArray(view.position) || !Array.isArray(view.target)) continue;
-      const routeKey = `${view.windowId}:${view.selected}`;
+      const routeKey = `${view.windowId}:${view.referenceMode === "target" ? "B" : view.selected}`;
       const poseKey = `${routeKey}:${view.mode}`;
       if (!timelines.has(routeKey)) timelines.set(routeKey, []);
       timelines.get(routeKey).push(view);
@@ -132,11 +133,11 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
   // Saved views are examples: use the nearest relevant one when entering a chapter,
   // then retain the current framing when the user changes a chaser or origin.
   const chapterCameraView = (windowId, ms, slot, kind) => cameraViews
-    .filter(view => view.windowId === windowId && view.selected === slot && view.mode === kind && Array.isArray(view.position) && Array.isArray(view.target))
+    .filter(view => view.windowId === windowId && (view.referenceMode === "target" ? "B" : view.selected) === (referenceMode === "target" ? "B" : slot) && view.mode === kind && Array.isArray(view.position) && Array.isArray(view.target))
     .map(view => ({ view, score: Math.abs(Date.parse(view.timeUtc) - ms) / 3600000 + (view.selected === slot ? 0 : 8) + (view.referenceMode === referenceMode ? 0 : 8) }))
     .sort((a, b) => a.score - b.score)[0]?.view;
   function learnedMode(windowId, ms, slot) {
-    const views = modeTimelineByKey.get(`${windowId}:${slot}`) || [];
+    const views = modeTimelineByKey.get(`${windowId}:${referenceMode === "target" ? "B" : slot}`) || [];
     if (!views.length) return "relative";
     let selectedMode = views[0].mode;
     for (const view of views) {
@@ -146,7 +147,7 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
     return selectedMode;
   }
   function learnedCameraPath(windowId, ms, slot, kind = mode) {
-    const exact = learnedViewsByKey.get(`${windowId}:${slot}:${kind}`) || [];
+    const exact = learnedViewsByKey.get(`${windowId}:${referenceMode === "target" ? "B" : slot}:${kind}`) || [];
     const fallback = exact.length || kind === "eci" ? null : chapterCameraView(windowId, ms, slot, kind);
     if (!exact.length && !fallback) return null;
     const first = exact[0] || fallback, last = exact.at(-1) || fallback;

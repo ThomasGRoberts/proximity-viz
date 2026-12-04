@@ -1,11 +1,11 @@
-/* The two editorial tabs are fetched on every page load. Orbital asset keys are
+/* The editorial tabs use normal HTTP caching so repeat episode visits avoid an uncached download. Orbital asset keys are
    resolved from spacecraft identities, independently of spreadsheet row IDs. */
 const SHEET_ID = "1IEQ3tmerXXxEty8BcZeaonWhQbHUfA2Z5b44IuCsQ8I";
 export const EPISODES_CSV = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=860337817`;
 export const RECORDS_CSV = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1572351989`;
 
 async function fetchCsv(primary) {
-  const request = url => fetch(`${url}&_=${Date.now()}`, { cache: "no-store", credentials: "omit" })
+  const request = url => fetch(url, { cache: "default", credentials: "omit" })
     .then(response => { if (!response.ok) throw new Error(`Sheet returned ${response.status}`); return response.text(); });
   return request(primary);
 }

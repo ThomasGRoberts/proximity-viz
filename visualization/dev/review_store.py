@@ -42,11 +42,11 @@ def camera_moments():
 
 
 def widest_camera_views(items, chapter_key):
-    """Keep one relative angle per chapter and selected object."""
+    """Keep one relative angle per chapter and centered object."""
     chapters = {}
     for item in items:
         chapter = item.get(chapter_key)
-        selected = item.get("selected", item.get("referenceSatellite"))
+        selected = item.get("referenceSlot") or item.get("referenceSatellite") or ("B" if item.get("referenceMode") == "target" else item.get("selected"))
         if not chapter or not selected:
             continue
         try:

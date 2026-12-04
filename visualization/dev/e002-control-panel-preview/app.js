@@ -1,12 +1,12 @@
 import { formatEpisodeTime } from "../../../shared/episode-time.js";
 import { wireTimelineHover } from "../../Viz/playback-shared.js?v=3";
-import { loadOrbitalPreview, preloadOrbitalElements, drawOrbitalChart, resetOrbitalChartScale } from "./orbital-preview.js?v=3";
-import { createGlobePreview } from "./globe-preview.js?v=13";
+import { loadOrbitalPreview, preloadOrbitalElements, drawOrbitalChart, resetOrbitalChartScale } from "./orbital-preview.js?v=4";
+import { createGlobePreview } from "./globe-preview.js?v=14";
 import { reviewHref } from "../review-shell.js?v=4";
-import { loadCurrentEpisodes, episodeChapters } from "../../../shared/episode-feed.js?v=7";
+import { loadCurrentEpisodes, episodeChapters } from "../../../shared/episode-feed.js?v=8";
 import { safeEpisodeName, episodeNameText } from "../../../shared/episode-name.js";
 import { installGlossary } from "./glossary.js?v=2";
-import { createCameraWorkshop } from "./camera-workshop.js";
+import { createCameraWorkshop } from "./camera-workshop.js?v=2";
 import { formatDwellDuration } from "../../../shared/format-duration.js";
 import { dwellElapsed } from "../../../shared/dwell-progress.js";
 import { installEpisodeNavigation } from "../../../shared/episode-navigation.js?v=10";
@@ -816,7 +816,7 @@ try {
     if (globe) finishEpisodeLoading();
     if (globe && !publishedMode) cameraWorkshop = createCameraWorkshop({
       windows: episodeConfig.windows, names: catalogNames,
-      reviewRoutes: episodeConfig.windows.flatMap(window => ["A", "C"].flatMap(slot => window.id === "dec30" && slot === "C" ? [] : ["target", "chaser"].map(reference => ({ window, slot, reference, viewMode: "relative" })))),
+      reviewRoutes: episodeConfig.windows.flatMap(window => [{ window, slot: "A", reference: "target", viewMode: "relative" }, { window, slot: "A", reference: "chaser", viewMode: "relative" }, ...(window.id === "dec30" ? [] : [{ window, slot: "C", reference: "chaser", viewMode: "relative" }])]),
       storageKey: "espl-e002-camera-workshop-v3",
       getMoments: () => moments,
       addMoment: async moment => { const response = await fetch("/api/camera-moments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "add", moment: { ...moment, surface: "E-002" } }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Could not save moment"); moments = payload.moments.filter(item => item.surface === "E-002"); return moments; },

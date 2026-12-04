@@ -44,48 +44,6 @@
       "chapterId": "chapter-1"
     },
     {
-      "id": "b00cc014bcfd4683b9a51b98ed2c0b59",
-      "createdAt": "2026-11-17T18:03:44+00:00",
-      "schema": "espl-proximity-camera-view-v1",
-      "simulationTimeUtc": "2017-11-22T09:29:00.000Z",
-      "cameraMode": "relative",
-      "referenceSatellite": "B",
-      "referenceFrame": "Three.js scene coordinates in Earth-radius units; ECI [x,y,z] maps to [x,z,-y]",
-      "geoReferenceLongitudeDeg": 38,
-      "position": [
-        0.1708956,
-        0.1084182,
-        0.8268956
-      ],
-      "target": [
-        0,
-        0,
-        0
-      ],
-      "quaternion": [
-        -0.0634768,
-        0.1015174,
-        0.0064908,
-        0.9927854
-      ],
-      "up": [
-        0,
-        1,
-        0
-      ],
-      "fieldOfViewDeg": 35,
-      "zoom": 1,
-      "near": 0.0425651,
-      "far": 1000,
-      "aspect": 1.4885057,
-      "viewport": {
-        "width": 1554,
-        "height": 1044
-      },
-      "note": "",
-      "chapterId": "chapter-2"
-    },
-    {
       "id": "4f97eab69bbd4ed2b0425f8920c56ee8",
       "createdAt": "2026-11-17T18:02:47+00:00",
       "schema": "espl-proximity-camera-view-v1",
@@ -165,6 +123,48 @@
       "viewport": {
         "width": 1554,
         "height": 1044
+      },
+      "note": "",
+      "chapterId": "chapter-2"
+    },
+    {
+      "id": "45638172f1ca4f42b12426a45331865a",
+      "createdAt": "2026-12-04T22:47:06+00:00",
+      "schema": "espl-proximity-camera-view-v1",
+      "simulationTimeUtc": "2017-11-20T15:29:00.000Z",
+      "cameraMode": "relative",
+      "referenceSatellite": "B",
+      "referenceFrame": "Three.js scene coordinates in Earth-radius units; ECI [x,y,z] maps to [x,z,-y]",
+      "geoReferenceLongitudeDeg": 38,
+      "position": [
+        2.0980885,
+        1.3310519,
+        10.1518124
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "quaternion": [
+        -0.0634768,
+        0.1015174,
+        0.0064908,
+        0.9927854
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "fieldOfViewDeg": 35,
+      "zoom": 1,
+      "near": 0.5225729,
+      "far": 1000,
+      "aspect": 1.8379254,
+      "viewport": {
+        "width": 1134,
+        "height": 617
       },
       "note": "",
       "chapterId": "chapter-2"

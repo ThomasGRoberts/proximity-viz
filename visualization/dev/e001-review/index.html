@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>E-001 full visualization · local review</title>
   <link rel="stylesheet" href="./review.css?v=2">
-  <link rel="stylesheet" href="../../../shared/episode-loading.css?v=5">
+  <link rel="stylesheet" href="../../../shared/episode-loading.css?v=6">
   <link rel="stylesheet" href="../review-nav.css">
-  <link rel="stylesheet" href="../review-workshop.css">
+  <link rel="stylesheet" href="../review-workshop.css?v=2">
   <script type="module" src="../review-shell.js?v=5"></script>
 </head>
 <body>
@@ -43,6 +43,7 @@
     <div class="workshop-head"><div><span class="workshop-kicker">GUIDED CAMERA REVIEW</span><h2>Camera path workshop</h2></div><div class="workshop-head-actions"><button id="workshopPeek" type="button" aria-pressed="false">Hide controls</button><button id="workshopClose" type="button" aria-label="Close camera workshop">×</button></div></div>
     <p class="workshop-intro">Choose one camera angle for each chapter and centered satellite. The trajectory covers the entire chapter as you scrub or play.</p>
     <div class="workshop-context"><strong id="workshopRoute">Loading chapters…</strong><span id="workshopTime">—</span><span id="workshopProgress">—</span></div>
+    <div class="workshop-compact-actions"><button id="workshopCycleCenter" type="button">Next center ↻</button><button id="workshopSaveAngle" type="button" class="primary">Save chapter angle</button></div>
     <label class="workshop-interval" for="workshopRouteSelect">Configuration <select id="workshopRouteSelect" aria-label="Review configuration"></select></label>
     <input id="workshopMinute" type="range" min="0" max="10080" step="1" value="0" aria-label="Review minute in current chapter">
     <label class="workshop-interval" for="workshopInterval">Review stops <select id="workshopInterval"><option value="key" selected>Short key moments</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="360">6 hours</option><option value="720">12 hours</option></select></label>
@@ -56,7 +57,7 @@
     <details class="saved-views"><summary>Saved camera views</summary><div id="cameraViewList"></div><button id="downloadViews" type="button">Download camera views JSON</button></details>
   </aside>
   <div id="chapterTransition" role="status" aria-live="polite" hidden><span class="transition-dots" aria-hidden="true"><i></i><i></i><i></i></span><strong id="transitionText">Moving through the episode</strong><span class="transition-dates"><span id="transitionFromDate"></span><span aria-hidden="true">→</span><span id="transitionToDate"></span></span></div>
-  <script type="module" src="./review.js?v=14"></script>
+  <script type="module" src="./review.js?v=15"></script>
   <script type="module" src="../../../shared/episode-loading.js?v=3"></script>
 </body>
 </html>

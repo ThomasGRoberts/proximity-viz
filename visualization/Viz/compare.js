@@ -1,3 +1,4 @@
+import { EPISODE_EARTH_COLOR } from "../../shared/episode-earth.js";
 import { formatEpisodeTime } from "../../shared/episode-time.js";
 // WORK IN PROGRESS: this is a working copy that is changing often. Expect unfinished features and breaking changes.
 // compare.js — shows TWO satellites around Earth, computed directly from their TLEs.
@@ -40,7 +41,7 @@ import { installReferenceOrbitHover } from "./reference-orbit-hover.js";
 import { DOT_SCREEN_SIZE, SATELLITE_STYLES, dotTexture, fadingTrailGeometry, fadingTrailMaterial, miniMarkerScale } from "./relative-rendering.js?v=4";
 import { applyMarkerCssVariables } from "../../shared/marker-spec.js?v=3";
 applyMarkerCssVariables();
-import { loadCurrentEpisodes, episodeUtcInterval, episodeChapters } from "../../shared/episode-feed.js?v=7";
+import { loadCurrentEpisodes, episodeUtcInterval, episodeChapters } from "../../shared/episode-feed.js?v=8";
 import { tleProvenance, spaceTrackHistoryUrl } from "../../shared/tle-provenance.js?v=4";
 import { renderEstimatedMinimum } from "./estimate-ui.js?v=2";
 import { updatePlaybackCounter, wireSpeedButtons, wireTimelineHover } from "./playback-shared.js?v=3";
@@ -309,7 +310,7 @@ camera.position.set(0, 4, 10);
 
 // The renderer turns the scene into pixels on a <canvas> element on the page.
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 3));
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 renderer.domElement.className = "sceneCanvas";
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.prepend(renderer.domElement);
@@ -351,7 +352,7 @@ const earthSurfaceMaterial = miniScene ? new THREE.ShaderMaterial({
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
-}) : new THREE.MeshBasicMaterial({ color: 0xeeeeee });
+}) : new THREE.MeshBasicMaterial({ color: EPISODE_EARTH_COLOR });
 const earthSurface = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 160), earthSurfaceMaterial);
 earthGroup.add(earthSurface);
 const borderGroup = new THREE.Group();

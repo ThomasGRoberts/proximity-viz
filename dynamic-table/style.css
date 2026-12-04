@@ -1200,3 +1200,11 @@ html.embedded-table .table-wrap .expanded-row .expanded-inner{max-height:none!im
   .table-wrap tr.episode-row .news-column{grid-column:2!important;grid-row:4!important}
   .table-wrap tr.episode-row .separation-column::before{content:"Minimum separation and speed at closest approach"!important}
 }
+
+/* Fit object names without taking space from episode titles. */
+@media(min-width:761px){.table-wrap th:nth-child(1){width:34%!important}.table-wrap th:nth-child(3){width:25%!important}.table-wrap th:nth-child(4){width:12%!important}.table-wrap th:nth-child(5){width:20%!important}.table-wrap th:nth-child(7){width:9%!important}}
+.table-wrap th:nth-child(5) .metric-heading{display:flex;flex-wrap:wrap;justify-content:center;gap:0 5px}
+.table-wrap th:nth-child(5) .metric-heading .table-glossary-label{white-space:nowrap}
+.table-wrap th:nth-child(5) .metric-heading small{width:100%}
+/* The descriptive second line matches the COSPAR ID metadata, without a glossary underline. */
+.table-wrap th:nth-child(5) .metric-heading small{color:#888!important;font-size:9px!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;text-decoration:none!important}

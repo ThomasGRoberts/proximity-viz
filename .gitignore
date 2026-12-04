@@ -12,8 +12,7 @@ private/
 dynamic-table/website-review/comments.json
 presentation/config.json
 presentation/comments.json
-# Local E-009 workshop state stays out of the published site.
+# Local E-009 workshop data stays out of the published site.
 visualization/dev/e009/
-visualization/Viz/e009-camera-workshop.js
 # Local student chapter tool archive is rebuilt from its source repository.
 visualization/dev/chapter-analysis/tle-data.json.gz

@@ -13,7 +13,7 @@ function updateSharedControls(ui, playback) {
   if (focus && !focus.querySelector(".episode-choose-icon")) {
     const choose = document.createElement("span");
     choose.className = "episode-choose-icon";
-    choose.innerHTML = `${tableIcon}<span>Choose another episode</span><span class="episode-choose-arrow" aria-hidden="true">→</span>`;
+    choose.innerHTML = `<span class="episode-choose-mark">${tableIcon}</span><span>Choose another episode</span><span class="episode-choose-arrow" aria-hidden="true">→</span>`;
     focus.append(choose);
   }
   const period = focus?.querySelector(".episode-focus-period");
@@ -42,7 +42,15 @@ function updateSharedControls(ui, playback) {
       let pair = sticky.querySelector(".episode-pair-names");
       if (!pair) { pair = document.createElement("span"); pair.className = "episode-pair-names"; sticky.append(pair); }
       const label = `${names[0]} + ${names.at(-1)}`;
-      if (pair.textContent !== label) pair.textContent = label;
+      if (pair.dataset.label !== label) {
+        pair.dataset.label = label;
+        pair.replaceChildren();
+        for (const [index, name] of [names[0], names.at(-1)].entries()) {
+          if (index) pair.append(document.createTextNode(" + "));
+          const dot = document.createElement("i"); dot.className = `episode-pair-dot episode-pair-dot-${index + 1}`; dot.setAttribute("aria-hidden", "true");
+          pair.append(dot, document.createTextNode(name));
+        }
+      }
     }
   }
 

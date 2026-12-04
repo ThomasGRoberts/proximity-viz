@@ -1,0 +1,65 @@
+{
+  "schema": "espl-shared-review-v1",
+  "comments": [
+    {
+      "id": "0072ca5a11394ecfbf88702ebd8a9b41",
+      "createdAt": "2026-12-04T22:45:47+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "pairSticky",
+      "label": "pair Sticky",
+      "x": 0.6811145510835913,
+      "y": 0.5882352941176471,
+      "text": "Keep the satellite dot indicator up here please.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "fae510952b6245d1a7ccbce9c6757349",
+      "createdAt": "2026-12-04T22:46:52+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "ui",
+      "label": "ui",
+      "x": 0.06769230769230769,
+      "y": 0.28451882845188287,
+      "text": "This hover interaction is not quite the same as it is on the version of this dynamic logo i am used to seeing on the lab website. \n\nPleaes make the icon bigger and change the \"Choose another episode text\" to the gray color I'm used to seeing that action link in.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "6f8463522a824bfdb53c2c8f44dcc7b2",
+      "createdAt": "2026-12-04T22:50:20+00:00",
+      "surface": "E-002",
+      "root": "panel",
+      "key": "timeDisplay",
+      "label": "Dec. 9, 2019 at 15:50",
+      "x": 0.4577101730386402,
+      "y": 0.6428571428571429,
+      "text": "Why is there space to the right of the time stamp ...? Slide this over all the way to the right so that the playbar can be as wide as possible. \n\nAlso shorten the gaps between the slow down and play/pause button and the play/plause button and speed up.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "8b03d26c25354dc190635a8837e7958a",
+      "createdAt": "2026-12-04T22:51:09+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "heading-4",
+      "label": "Column heading · Minimum separation distance",
+      "x": 0.07320923743437237,
+      "y": 0.5785310734463277,
+      "text": "The glossary treatment should only be on \"Min. Separation Distance\" the other text should get the same treatment as \"COSPAR ID\" from the previous column header.",
+      "appliesToAllEpisodes": false
+    },
+    {
+      "id": "5c6b2ba71fd34ff3b2da8c640b01733d",
+      "createdAt": "2026-12-04T22:51:41+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "heading-2",
+      "label": "Column heading · Space objects",
+      "x": 0.7687012391005048,
+      "y": 0.2686037126715093,
+      "text": "Please size this column such that its wide enough to accommodate the longest space object name and not much wider. I want most of the extra column width to go to the episode name instead.",
+      "appliesToAllEpisodes": false
+    }
+  ]
+}

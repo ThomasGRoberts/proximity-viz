@@ -1,3 +1,4 @@
+import { EPISODE_EARTH_COLOR } from "../../shared/episode-earth.js";
 import { formatEpisodeTime } from "../../shared/episode-time.js";
 import { dwellElapsed } from "../../shared/dwell-progress.js";
 import { placeEpisodeScreenLabels } from "./screen-label-layout.js?v=2";
@@ -12,7 +13,7 @@ import { renderSharedCommentList } from "../dev/review-shell.js?v=4";
 import * as THREE from "./vendor/three/three.module.js";
 import { OrbitControls } from "./vendor/three/addons/controls/OrbitControls.js";
 import { feature } from "./vendor/topojson/topojson-client.js";
-import { loadCurrentEpisodes, episodeChapters, plottedObjects } from "../../shared/episode-feed.js?v=7";
+import { loadCurrentEpisodes, episodeChapters, plottedObjects } from "../../shared/episode-feed.js?v=8";
 import { spaceTrackHistoryUrl } from "../../shared/tle-provenance.js";
 import { DOT_SCREEN_SIZE, dotTexture, fadingTrailGeometry, fadingTrailMaterial, miniMarkerScale } from "./relative-rendering.js?v=4";
 import { wireTimelineHover } from "./playback-shared.js?v=3";
@@ -60,7 +61,7 @@ async function start() {
       const ms = Date.parse(view.timeUtc);
       if (!Number.isFinite(ms) || !chapters.some(chapter => chapter.id === view.chapterId) || view.selected !== "B" || !["A", view.selected].includes(view.referenceSlot)) continue;
       if (![view.position, view.target, view.up].every(vector => Array.isArray(vector) && vector.length === 3 && vector.every(Number.isFinite))) continue;
-      const key = `${view.chapterId}:${view.selected}`;
+      const key = `${view.chapterId}:${view.referenceSlot}`;
       if (!grouped.has(key)) grouped.set(key, new Map());
       grouped.get(key).set(ms, { ms, view });
     }
@@ -71,7 +72,7 @@ async function start() {
   }
   setSavedCameraViews(cameraData.views);
   function learnedCameraAt(chapterId, ms, selected, referenceSlot) {
-    const views = learnedByRoute.get(`${chapterId}:${selected}`);
+    const views = learnedByRoute.get(`${chapterId}:${referenceSlot}`);
     if (!views?.length) return null;
     let index = 0;
     while (index < views.length && views[index].ms < ms) index++;
@@ -165,7 +166,7 @@ async function start() {
   controls.enableDamping = true; controls.dampingFactor = .08;
   controls.addEventListener("start", () => { autoCamera = false; });
   scene.add(new THREE.HemisphereLight(0xffffff, 0xeeeeee, 2.4));
-  const earthSurface = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 160), new THREE.MeshBasicMaterial({ color: miniScene ? 0xd8cbb9 : 0xd4d4d4 }));
+  const earthSurface = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 160), new THREE.MeshBasicMaterial({ color: miniScene ? 0xd8cbb9 : EPISODE_EARTH_COLOR }));
   const earth = new THREE.Group(); earth.add(earthSurface); scene.add(earth);
   const renderMiniEarth = miniScene ? miniCircularEarth(THREE, renderer, scene, earth, camera, sceneHost) : () => {};
   fetch("./vendor/countries-50m.json").then(r => r.json()).then(topology => {

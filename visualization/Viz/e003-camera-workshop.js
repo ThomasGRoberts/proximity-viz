@@ -18,7 +18,7 @@ export function mountE003CameraWorkshop(api) {
       <div class="e003-workshop-config"><div class="e003-workshop-head"><h2>Camera workshop</h2><button id="e003WorkshopClose" type="button" aria-label="Close camera workshop">×</button></div><label>Configuration<select id="e003WorkshopRoute"></select></label></div>
       <div class="e003-workshop-timeline"><strong id="e003WorkshopTime"></strong><input id="e003WorkshopSeek" type="range" min="0" step="1" aria-label="Scrub through this chapter"><div class="e003-workshop-row"><label>Review stops<select id="e003WorkshopStops"><option value="120">2 hours</option><option value="60">1 hour</option><option value="240">4 hours</option></select></label><label>Speed<select id="e003WorkshopSpeed"><option value="10">10 min/s</option><option value="20">20 min/s</option><option value="40" selected>40 min/s</option><option value="80">80 min/s</option><option value="120">120 min/s</option><option value="240">240 min/s</option></select></label></div></div>
       <div class="e003-workshop-review"><label>Key moment span<select id="e003WorkshopSpan"><option value="30">±15 min</option><option value="60">±30 min</option><option value="120" selected>±1 hour</option><option value="240">±2 hours</option><option value="480">±4 hours</option></select></label><div class="e003-workshop-actions"><button id="e003WorkshopPrevious" type="button">Previous</button><button id="e003WorkshopPlay" type="button">Play to next</button><button id="e003WorkshopNext" type="button">Next</button></div><p id="e003WorkshopPathKey">Entire chapter · dashed before playhead · solid after. Frame the full path.</p></div>
-      <div class="e003-workshop-save"><label>Camera note<textarea id="e003WorkshopNote" rows="1" maxlength="4000" placeholder="What should this view show?"></textarea></label><div class="e003-workshop-actions e003-workshop-save-actions"><button id="e003WorkshopSave" type="button">Save angle</button><button id="e003WorkshopSaveNext" type="button">Save & next</button><button id="e003WorkshopExport" type="button">Export</button></div></div>
+      <div class="e003-workshop-save"><label>Camera note<textarea id="e003WorkshopNote" rows="1" maxlength="4000" placeholder="What should this view show?"></textarea></label><div class="e003-workshop-actions e003-workshop-save-actions"><button id="e003WorkshopCycle" type="button">Next center ↻</button><button id="e003WorkshopSave" type="button">Save chapter angle</button><button id="e003WorkshopSaveNext" type="button">Save & next</button><button id="e003WorkshopExport" type="button">Export</button></div></div>
     </div>
     <details class="e003-workshop-more"><summary>Key moments and saved views</summary><div class="e003-workshop-row"><input id="e003WorkshopMomentName" maxlength="120" placeholder="Name a key moment"><button id="e003WorkshopAddMoment" type="button">Add here</button></div><div id="e003WorkshopMoments" class="e003-workshop-list"></div><strong id="e003WorkshopViewTitle">Saved camera views</strong><div id="e003WorkshopViews" class="e003-workshop-list"></div></details>
     <p id="e003WorkshopStatus" role="status"></p>`;
@@ -98,7 +98,7 @@ export function mountE003CameraWorkshop(api) {
     const signature = `${routeIndex}:${minute.toFixed(1)}:${$("e003WorkshopSpan").value}:${snapshot.position.map(value => value.toFixed(3))}:${snapshot.target.map(value => value.toFixed(3))}:${snapshot.zoom.toFixed(3)}`;
     if (signature === lastGuideSignature) return;
     lastGuideSignature = signature; overlay.replaceChildren();
-    const data = api.pathGuide(route(), time(), Number($("e003WorkshopSpan").value));
+    const data = api.pathGuide(route(), time(), length());
     if (!data) return;
     const rect = api.sceneRect(), width = rect.width, height = rect.height;
     overlay.style.left = `${rect.left}px`; overlay.style.top = `${rect.top}px`; overlay.style.width = `${width}px`; overlay.style.height = `${height}px`; overlay.setAttribute("viewBox", `0 0 ${width} ${height}`);
@@ -152,6 +152,12 @@ export function mountE003CameraWorkshop(api) {
       api.pause(); api.setRoute(route(), time(), api.captureCamera()); api.useLearnedPath();
       lastGuideSignature = ""; render(); status("Review the entire chapter path, adjust the camera, then save one angle for this object.");
     } else { stop(); overlay.replaceChildren(); lastGuideSignature = ""; }
+  });
+  $("e003WorkshopCycle").addEventListener("click", () => {
+    const chapter = route().chapter.id, centers = routes.map((candidate, index) => ({ candidate, index }))
+      .filter(item => item.candidate.chapter.id === chapter && routes.findIndex(other => other.chapter.id === chapter && other.referenceSlot === item.candidate.referenceSlot) === item.index);
+    const at = centers.findIndex(item => item.candidate.referenceSlot === route().referenceSlot);
+    if (centers.length) switchRoute(centers[(at + 1) % centers.length].index);
   });
   $("e003WorkshopClose").addEventListener("click", () => trigger.click());
   routeSelect.addEventListener("change", () => switchRoute(Number(routeSelect.value)));
