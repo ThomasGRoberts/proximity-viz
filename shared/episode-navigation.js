@@ -23,7 +23,7 @@ export function installEpisodeNavigation(focus, episodes, assetId, { review = fa
   } catch (error) { console.warn("Could not restore episode sort order", error); }
   const index = rows.findIndex(row => row.ID === assetId);
   if (index < 0 || !rows.length) return;
-  const chapters = episodeChapters(rows[index]);
+  const current = rows[index], chapters = episodeChapters(current);
   const libraryLink = focus.querySelector(".episode-focus-link");
   if (libraryLink) {
     const destination = new URL("https://espl.ae.gatech.edu/research/tables/proximity/");

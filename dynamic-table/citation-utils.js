@@ -4,7 +4,7 @@ const published = "November 23, 2026";
 const accessed = () => new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric" }).format(new Date());
 
 export const citationStyles = [
-  ["chicago", "Chicago"], ["apa", "APA"], ["mla", "MLA"], ["un", "UN Editorial Manual"],
+  ["chicago", "Chicago"], ["apa", "APA"], ["mla", "MLA"], ["un", "UN"],
 ];
 
 export function citationText(title, url, style) {

@@ -1,4 +1,5 @@
-import { citationMenu, copyText } from "./citation-utils.js?v=2";
+import { citationMenu, copyText } from "./citation-utils.js?v=3";
+import { reserveTallestCard } from "./record-carousel-height.js";
 import { emojiForOwner, flagsForOwner } from "./flag-icons.js";
 import { renderSatelliteShortcodes } from "./satellite-shortcodes.js";
 import { loadCurrentEpisodes, loadCurrentDescriptions, episodeUtcInterval, episodeChapters, cleanCospar, parseCsv } from "../shared/episode-feed.js?v=7";
@@ -398,7 +399,7 @@ function installHeaderGlossary() {
       tip.style.left = `${Math.max(10, Math.min(rect.left, innerWidth - tip.offsetWidth - 10))}px`;
       tip.style.top = `${rect.bottom + tip.offsetHeight + 8 > innerHeight ? Math.max(8, rect.top - tip.offsetHeight - 7) : rect.bottom + 7}px`;
     };
-    button.addEventListener("mouseenter", show); button.addEventListener("focus", show);
+    button.addEventListener("mouseenter", show); button.addEventListener("focus", show); button.addEventListener("click", show);
     button.addEventListener("mouseleave", () => { tip.hidden = true; });
     button.addEventListener("blur", () => { tip.hidden = true; });
   }
@@ -762,11 +763,17 @@ function expandedContent(row, data) {
         [...dots.children].forEach((dot, position) => { dot.classList.toggle("is-active", position === page * size); dot.setAttribute("aria-pressed", String(position === page * size)); });
         previous.disabled = page === 0; next.disabled = page === total - 1;
       };
+      let measureFrame = 0;
+      const scheduleMeasure = () => {
+        if (measureFrame) cancelAnimationFrame(measureFrame);
+        measureFrame = requestAnimationFrame(() => { measureFrame = 0; reserveTallestCard(grid, cards, blanks); });
+      };
       previous.addEventListener("click", () => { show(page - 1, true); restart(); });
       next.addEventListener("click", () => { show(page + 1, true); restart(); });
-      nav.append(previous, dots, next); evidence.append(nav); show(0); restart();
-      const onResize = () => show(Math.floor(currentStart / pageSize()));
-      window.addEventListener("resize", onResize); sourceCarouselCleanup = () => { window.removeEventListener("resize", onResize); clearInterval(advance); };
+      nav.append(previous, dots, next); evidence.append(nav); show(0); restart(); scheduleMeasure();
+      document.fonts?.ready.then(scheduleMeasure);
+      const onResize = () => { show(Math.floor(currentStart / pageSize())); scheduleMeasure(); };
+      window.addEventListener("resize", onResize); sourceCarouselCleanup = () => { window.removeEventListener("resize", onResize); clearInterval(advance); cancelAnimationFrame(measureFrame); };
     }
   }
   wrap.append(overview);

@@ -9,7 +9,7 @@ import { installGlossary } from "./glossary.js?v=2";
 import { createCameraWorkshop } from "./camera-workshop.js";
 import { formatDwellDuration } from "../../../shared/format-duration.js";
 import { dwellElapsed } from "../../../shared/dwell-progress.js";
-import { installEpisodeNavigation } from "../../../shared/episode-navigation.js?v=9";
+import { installEpisodeNavigation } from "../../../shared/episode-navigation.js?v=10";
 import { installPanelEnhancements, installEpisodeDescriptionToggle } from "../../Viz/panel-enhancements.js?v=16";
 import { supportedUsa245Chapters } from "../e002/chapter-support.js";
 

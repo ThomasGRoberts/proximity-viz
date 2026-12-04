@@ -1,4 +1,4 @@
-import { citationMenu, copyText } from "./citation-utils.js?v=2";
+import { citationMenu, copyText } from "./citation-utils.js?v=3";
 
 export function installWebsiteCitation(root = document) {
   const meta = root.querySelector(".espl-episodes-page .repo-meta");
