@@ -17,11 +17,11 @@ if (!episodeId) {
   }
 }
 const episodeModule = {
-  "E-001": "./compare.js?v=37", "E-002": "./episode-e002.js?v=22",
-  "E-005": "./episode-e005.js?v=26", "E-003": "./episode-e003.js?v=21",
-  "E-006": "./episode-e006.js?v=28", "E-008": "./episode-e008.js?v=20",
-  "E-016": "./episode-e016.js?v=18", "E-059": "./episode-e059.js?v=20",
-  "E-009": "./episode-e009.js?v=7",
+  "E-001": "./compare.js?v=38", "E-002": "./episode-e002.js?v=22",
+  "E-005": "./episode-e005.js?v=27", "E-003": "./episode-e003.js?v=22",
+  "E-006": "./episode-e006.js?v=29", "E-008": "./episode-e008.js?v=21",
+  "E-016": "./episode-e016.js?v=19", "E-059": "./episode-e059.js?v=21",
+  "E-009": "./episode-e009.js?v=8",
 }[episodeId];
 if (episodeModule) import(episodeModule).then(async () => {
   if (query.get("mini") === "1") return;

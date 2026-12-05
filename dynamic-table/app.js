@@ -655,7 +655,7 @@ function expandedContent(row, data) {
     const viz = el("section", "visual-block");
     const target = new URLSearchParams(location.search).get("embed") === "1" || location.hostname === "thomasgroberts.github.io"
       ? `https://espl.ae.gatech.edu/research/models/proximity/?episode=${encodeURIComponent(publicId)}`
-      : new URL(episodeId === "E-001" ? "../visualization/e001/?v=11" : episodeId === "E-002" ? "../visualization/e002/?build=7" : `../visualization/Viz/compare.html?${localE003Review ? "dev=1&" : ""}episode=${publicId}&build=8`, location.href).href;
+      : new URL(episodeId === "E-001" ? "../visualization/e001/?v=12" : episodeId === "E-002" ? "../visualization/e002/?build=8" : `../visualization/Viz/compare.html?${localE003Review ? "dev=1&" : ""}episode=${publicId}&build=9`, location.href).href;
     viz.setAttribute("aria-label", `${publicId} orbital visualization`);
     const label = `Explore the interactive model for ${title(row)}`;
     const sceneLink = visualizationLink(target, label), actionLink = visualizationActionLink(target, label);
@@ -1015,21 +1015,21 @@ function stageEpisodeAssets() {
   // Warm the exact full-page URLs and verified orbital files as soon as rows paint.
   // Network requests do not create hidden WebGL contexts or block interaction.
   const rows = state.live?.episodes || [];
-  const moduleVersions = { e003: 21, e005: 26, e006: 28, e008: 20, e009: 7, e016: 18, e059: 20 };
+  const moduleVersions = { e003: 22, e005: 27, e006: 29, e008: 21, e009: 8, e016: 19, e059: 21 };
   const assets = [
-    "../visualization/e001/?v=11", "../visualization/e002/?build=7",
-    "../visualization/Viz/compare.html?build=8", "../visualization/Viz/compare.html",
-    "../visualization/Viz/compare.html?published=1&embedded=1&episode=E-001&build=11",
-    "../visualization/Viz/episode-entry.js?v=50",
-    "../visualization/Viz/compare.js?v=37",
+    "../visualization/e001/?v=12", "../visualization/e002/?build=8",
+    "../visualization/Viz/compare.html?build=9", "../visualization/Viz/compare.html",
+    "../visualization/Viz/compare.html?published=1&embedded=1&episode=E-001&build=12",
+    "../visualization/Viz/episode-entry.js?v=51",
+    "../visualization/Viz/compare.js?v=38",
     "../visualization/Viz/vendor/three/three.module.js",
     "../visualization/Viz/vendor/countries-50m.json",
     "../visualization/Viz/data/cases.json", "../visualization/Viz/data/owners.json", "../visualization/Viz/data/satcat.json",
     "../visualization/Viz/data/tles_public/index.json",
     "../visualization/Viz/data/tles_public/40258.json",
     "../visualization/Viz/data/tles_public/39509.json",
-    "../visualization/dev/e002-control-panel-preview/app.js?v=29",
-    "../visualization/dev/e002-control-panel-preview/globe-preview.js?v=14",
+    "../visualization/dev/e002-control-panel-preview/app.js?v=30",
+    "../visualization/dev/e002-control-panel-preview/globe-preview.js?v=15",
     "../visualization/dev/e002-control-panel-preview/orbital-preview.js?v=4",
     "../visualization/dev/e002/episode.json",
     "../visualization/dev/e002-control-panel-preview/space-track-e002.json",
@@ -1039,7 +1039,7 @@ function stageEpisodeAssets() {
     ...Object.keys(moduleVersions).map(name => name === "e009" ? "../visualization/Viz/data/e009/data/provenance.json" : `../visualization/dev/${name}/data/provenance.json`),
     "../visualization/dev/e002/data/provenance.json",
     ...rows.filter(row => hasEpisodeVisual(field(row, "ID")) && !["E-001", "E-002"].includes(field(row, "ID")))
-      .map(row => `../visualization/Viz/compare.html?episode=${encodeURIComponent(publicEpisodeId(row))}&build=8`),
+      .map(row => `../visualization/Viz/compare.html?episode=${encodeURIComponent(publicEpisodeId(row))}&build=9`),
   ];
   const seen = new Set();
   const queue = assets.map(path => new URL(path, location.href));
@@ -1070,7 +1070,7 @@ function stageEpisodeAssets() {
     }
   };
   void Promise.allSettled(Array.from({ length: 4 }, worker));
-  for (const path of ["../visualization/Viz/episode-entry.js?v=50", "../visualization/e001/public.js?v=20", "../visualization/dev/e002-control-panel-preview/app.js?v=29"]) {
+  for (const path of ["../visualization/Viz/episode-entry.js?v=51", "../visualization/e001/public.js?v=21", "../visualization/dev/e002-control-panel-preview/app.js?v=30"]) {
     const link = document.createElement("link");
     link.rel = "modulepreload";
     link.href = new URL(path, location.href).href;

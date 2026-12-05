@@ -10,8 +10,8 @@ const utc = ms => new Intl.DateTimeFormat("en-US", {
 export function createCameraWorkshop({ windows, names, seekRoute, setMinute, pausePlayback, useLearnedPath, saveView, getViews, getPlaybackSpeed, getMode, saveSpeedNote, beforeOpen, getMoments = () => [], addMoment = null, deleteMoment = null, motionPreview = null, reviewRoutes = null, routeLabel = null, storageKey = STORAGE_KEY, defaultMotionSpanMinutes = 30, maxKeyRunMinutes = 360 }) {
   const routes = reviewRoutes || windows.flatMap(window => ["A", "C"].flatMap(slot => ["target", "chaser"].map(reference => ({ window, slot, reference }))));
   const centered = item => item.referenceSlot || item.referenceSatellite || (item.reference === "target" || item.referenceMode === "target" ? "B" : item.slot || item.selected);
-  const matchesRoute = (view, route) => view.windowId === route.window.id && centered(view) === centered(route) && (!route.viewMode || view.mode === route.viewMode);
-  const routeMoments = route => getMoments().filter(moment => matchesRoute(moment, route) && moment.referenceMode === route.reference);
+  const matchesRoute = (view, route) => centered(view) === centered(route) && (!route.viewMode || view.mode === route.viewMode);
+  const routeMoments = route => getMoments().filter(moment => moment.windowId === route.window.id && matchesRoute(moment, route) && moment.referenceMode === route.reference);
   const duration = route => Math.round((Date.parse(route.window.end) - Date.parse(route.window.start)) / 60000);
   const allowedIntervals = ["key", 30, 60, 120, 180, 360, 720];
   let interval = "key", cursor = { route: 0, minute: 0 }, active = false, busy = false, playing = false, frame = null;
@@ -126,7 +126,7 @@ export function createCameraWorkshop({ windows, names, seekRoute, setMinute, pau
     for (const series of preview.series) {
       const points = series.points.map(point => point && Number.isFinite(point.x) && Number.isFinite(point.y) ? point : null);
       if (series.primary && points.some(point => point && !point.inside)) outside++;
-      const middle = Math.max(0, Math.min(points.length - 1, Math.round(preview.progress * (points.length - 1)))), now = points[middle];
+      const middle = series.currentChapter === false ? 0 : Math.max(0, Math.min(points.length - 1, Math.round(preview.progress * (points.length - 1)))), now = series.currentChapter === false ? null : points[middle];
       for (const [segment, dash, opacity] of [[points.slice(0, middle + 1), "5 4", series.primary ? .74 : .3], [points.slice(middle), "", series.primary ? .88 : .36]]) {
         const data = path(segment);
         if (!data.includes("L")) continue;
@@ -145,11 +145,11 @@ export function createCameraWorkshop({ windows, names, seekRoute, setMinute, pau
         svg(point.inside ? "circle" : "rect", point.inside ? { cx: end.x, cy: end.y, r: series.primary ? 4.1 : 3, fill: "#fff", stroke: series.color, "stroke-width": 1.7, opacity: series.primary ? .9 : .5 } : { x: end.x - 4, y: end.y - 4, width: 8, height: 8, fill: "#fff", stroke: series.color, "stroke-width": 1.7 }, tracks);
         if (series.primary && series.slot === routes[cursor.route].slot && now && Math.hypot(end.x - now.x, end.y - now.y) > 45) {
           const label = svg("text", { x: end.x + (index ? -8 : 8), y: end.y - 8, fill: series.color, "font-size": 10, "font-weight": 700, "text-anchor": index ? "end" : "start" }, tracks);
-          label.textContent = `${index ? "End" : "Start"}${point.inside ? "" : " · edge"}`;
+          label.textContent = `${series.chapterLabel ? `${series.chapterLabel} · ` : ""}${index ? "End" : "Start"}${point.inside ? "" : " · edge"}`;
         }
       }
     }
-    $("workshopMotionStatus").textContent = `Entire chapter: ${utc(Date.parse(route.window.start))} → ${utc(Date.parse(route.window.end))}. Dashed = before playhead, solid = after.${outside ? ` ${outside} main ${outside === 1 ? "path leaves" : "paths leave"} the frame; widen the zoom or move the camera.` : ""}`;
+    $("workshopMotionStatus").textContent = `All chapter paths shown together. Current chapter: dashed before playhead, solid after.${outside ? ` ${outside} main ${outside === 1 ? "path leaves" : "paths leave"} the frame; widen the zoom or move the camera.` : ""}`;
   }
   function render() {
     const route = routes[cursor.route], end = duration(route);
@@ -158,7 +158,7 @@ export function createCameraWorkshop({ windows, names, seekRoute, setMinute, pau
     $("workshopTime").textContent = `${utc(Date.parse(route.window.start) + cursor.minute * 60000)} · ${Math.floor(cursor.minute)} of ${end} minutes`;
     const { covered, total } = { covered: 0, total: 0 };
     const adjusted = getViews().filter(view => view.auto === false).length;
-    $("workshopProgress").textContent = `${adjusted} saved chapter/object angles · entire chapter path shown`;
+    $("workshopProgress").textContent = `${adjusted} saved episode/object angles · all chapter paths shown`;
     $("workshopProgress").title = `${covered} of ${total} optional review points have a saved camera angle nearby`;
     $("workshopMinute").max = String(end);
     $("workshopMinute").value = String(Math.floor(cursor.minute));
@@ -261,7 +261,7 @@ export function createCameraWorkshop({ windows, names, seekRoute, setMinute, pau
   $("workshopSaveAngle").addEventListener("click", async () => {
     if (busy) return;
     const success = await saveView(false);
-    status(success ? `Saved one angle for ${centered(routes[cursor.route])} in this entire chapter.` : "Could not save this angle.");
+    status(success ? `Saved one angle for ${centered(routes[cursor.route])} across the entire episode.` : "Could not save this angle.");
     render();
   });
   $("workshopToggle").disabled = false;

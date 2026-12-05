@@ -1973,9 +1973,8 @@ let autoZoom = true;              // turned off when the user zooms by hand; Hom
 let cameraEditMode = false;        // development capture mode: suspend automatic camera following
 let publishedCameraViews = [], publishedCameraChapter = "", publishedCameraEnabled = true;
 function savedAngleForCurrentRoute() {
-  const route = publishedCameraViews.filter(item => item.chapterId === publishedCameraChapter && item.referenceSatellite === centre && item.cameraMode === "relative" && Number.isFinite(Date.parse(item.simulationTimeUtc)));
-  const span = item => Math.hypot(...item.position.map((value, axis) => value - item.target[axis])) / Math.max(.001, item.zoom || 1);
-  return route.reduce((widest, item) => !widest || span(item) > span(widest) ? item : widest, null);
+  const route = publishedCameraViews.filter(item => item.referenceSatellite === centre && item.cameraMode === "relative" && Number.isFinite(Date.parse(item.simulationTimeUtc)));
+  return route.reduce((latest, item) => !latest || Date.parse(item.createdAt || item.simulationTimeUtc) >= Date.parse(latest.createdAt || latest.simulationTimeUtc) ? item : latest, null);
 }
 function followPublishedCamera() {
   if (!publicChapterView || chapterMode.get("mini") === "1" || view !== "relative" || !publishedCameraEnabled || cameraEditMode || cameraTween) return false;
@@ -2303,7 +2302,7 @@ if (localChapterReview) {
     play() { if (!playing) $("playBtn").click(); },
     pause() { if (playing) $("playBtn").click(); },
     capture() { $("captureViewBtn").click(); return JSON.parse($("cameraCaptureOutput").value); },
-    motionPreview(timeUtc, spanMinutes) {
+    motionPreview(timeUtc, spanMinutes, windows = null) {
       const middle = Date.parse(timeUtc);
       const frameRect = window.frameElement?.getBoundingClientRect() || { left: 0, top: 0 };
       const canvasRect = renderer.domElement.getBoundingClientRect();
@@ -2313,9 +2312,11 @@ if (localChapterReview) {
         right: frameRect.left + canvasRect.right, bottom: frameRect.top + canvasRect.bottom };
       camera.updateMatrixWorld(true);
       const sampleCount = 97;
-      const series = ["A", "B"].map(slot => ({ slot, label: slotName(slot), color: slot === "A" ? "#b48700" : "#686868", primary: true,
+      const spans = windows?.length ? windows : [{ startMs, endMs, id: publishedCameraChapter }];
+      const series = spans.flatMap(window => ["A", "B"].map(slot => ({ slot, label: slotName(slot), color: slot === "A" ? "#b48700" : "#686868", primary: true,
+        chapterLabel: window.label || window.id, currentChapter: window.startMs === startMs,
         points: Array.from({ length: sampleCount }, (_, index) => {
-          const ms = startMs + (endMs - startMs) * index / (sampleCount - 1);
+          const ms = window.startMs + (window.endMs - window.startMs) * index / (sampleCount - 1);
           const state = view === "relative" ? null : stateAt(pair[slot], ms);
           const point = view === "relative" ? slot === centre ? new THREE.Vector3() : relativePointAt(ms) : state ? eciToScene(state.r) : null;
           if (!point) return null;
@@ -2324,7 +2325,7 @@ if (localChapterReview) {
           const y = bounds.top + (1 - projected.y) * canvasRect.height / 2;
           return { x, y, inside: x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom && projected.z >= -1 && projected.z <= 1,
             visibleDepth: projected.z >= -1 && projected.z <= 1 };
-        }) }));
+        }) })));
       return { bounds, series, progress: Math.max(0, Math.min(1, (middle - startMs) / (endMs - startMs))) };
     },
     applyCamera(viewConfig) {
@@ -2439,7 +2440,9 @@ $("captureViewBtn").addEventListener("click", async () => {
 function updateRendererLayout() {
   const desktop = innerWidth > 760;
   const panelHidden = document.body.classList.contains("ui-collapsed") || document.body.classList.contains("episode-panel-collapsed");
-  const panelEdge = chapterMode.get("mini") === "1" || panelHidden ? 0 : desktop ? Math.ceil($("ui").offsetLeft + $("ui").offsetWidth + 18) : 0;
+  const ui = $("ui"), transform = getComputedStyle(ui).transform;
+  const movedX = transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m41;
+  const panelEdge = chapterMode.get("mini") === "1" || panelHidden ? 0 : desktop ? Math.ceil(ui.getBoundingClientRect().right - movedX + 18) : 0;
   // Render underneath the panel instead of ending the orbit at the canvas edge.
   // Offset the optical center so the visible scene keeps its previous framing.
   renderer.domElement.style.left = "0px";

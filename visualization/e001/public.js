@@ -13,6 +13,12 @@ let savedCameraViews = [];
 
 function syncClock() {
   if (!api() || !chapters.length) return;
+  const collapsed = doc().body.classList.contains("episode-panel-collapsed") || doc().body.classList.contains("ui-collapsed");
+  const panel = doc().getElementById("ui");
+  document.body.classList.toggle("episode-panel-collapsed", collapsed);
+  const transform = panel && getComputedStyle(panel).transform;
+  const movedX = transform && transform !== "none" ? new DOMMatrixReadOnly(transform).m41 : 0;
+  document.body.style.setProperty("--episode-panel-edge", `${collapsed || innerWidth <= 760 || !panel ? 0 : Math.ceil(panel.getBoundingClientRect().right - movedX + 18)}px`);
   doc().querySelectorAll(".e001-chapters button").forEach((button, index) => {
     button.classList.toggle("active", index === selected);
     button.setAttribute("aria-pressed", String(index === selected));

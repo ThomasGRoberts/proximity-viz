@@ -1,5 +1,5 @@
 import { loadCurrentEpisodes, episodeChapters } from "../../../shared/episode-feed.js?v=9";
-import { createCameraWorkshop } from "../e002-control-panel-preview/camera-workshop.js?v=2";
+import { createCameraWorkshop } from "../e002-control-panel-preview/camera-workshop.js?v=3";
 import { installGlossary } from "../e002-control-panel-preview/glossary.js";
 import { installChapterButtons } from "./panel-layout.js?v=16";
 import { reviewHref } from "../review-shell.js?v=6";
@@ -97,6 +97,12 @@ function renderViews() {
 }
 function syncClock() {
   const state = api()?.state, chapter = chapters[selected]; if (!state || !chapter) return;
+  const collapsed = doc().body.classList.contains("episode-panel-collapsed") || doc().body.classList.contains("ui-collapsed");
+  const panel = doc().getElementById("ui");
+  document.body.classList.toggle("episode-panel-collapsed", collapsed);
+  const transform = panel && getComputedStyle(panel).transform;
+  const movedX = transform && transform !== "none" ? new DOMMatrixReadOnly(transform).m41 : 0;
+  document.body.style.setProperty("--episode-panel-edge", `${collapsed || innerWidth <= 760 || !panel ? 0 : Math.ceil(panel.getBoundingClientRect().right - movedX + 18)}px`);
   const minute = Math.max(0, Math.min(Math.round((state.time - chapter.startMs) / 60000), chapter.widthHours * 60));
   $("legacyWorkshopTime").value = String(minute);
   $("workshopClock").textContent = dateLabel(state.time);
@@ -225,7 +231,7 @@ async function init() {
   const first = chapters[0];
   api().setWindow(first.start, first.end);
   api().setTime(first.start);
-  const openingView = views.filter(view => view.chapterId === first.id && view.cameraMode === "relative" && view.referenceSatellite === "B" && Date.parse(view.simulationTimeUtc) <= first.centerMs)
+  const openingView = views.filter(view => view.cameraMode === "relative" && view.referenceSatellite === "B")
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
   if (openingView) {
     api().setMode("relative");
@@ -248,7 +254,7 @@ async function init() {
     getMoments: () => moments,
     addMoment: async moment => { moments = (await request("/api/camera-moments", { action: "add", moment: { ...moment, surface: "E-001" } })).moments.filter(item => item.surface === "E-001"); return moments; },
     deleteMoment: async id => { moments = (await request("/api/camera-moments", { action: "delete", id })).moments.filter(item => item.surface === "E-001"); return moments; },
-    motionPreview: (route, minute, spanMinutes) => api().motionPreview(new Date(Date.parse(route.window.start) + minute * 60000).toISOString(), spanMinutes),
+    motionPreview: (route, minute, spanMinutes) => api().motionPreview(new Date(Date.parse(route.window.start) + minute * 60000).toISOString(), spanMinutes, chapters),
     beforeOpen: () => { $("reviewRail").hidden = true; },
     seekRoute: async (route, minute) => {
       const index = chapters.findIndex(chapter => chapter.id === route.window.id);
@@ -258,7 +264,7 @@ async function init() {
       else api().setTime(time);
       api().setReference(route.reference === "target" ? "B" : "A");
       api().setMode(route.viewMode === "eci" ? "earth" : "relative");
-      const savedAngle = views.find(view => view.chapterId === route.window.id && view.referenceSatellite === (route.reference === "target" ? "B" : "A") && view.cameraMode === "relative");
+      const savedAngle = views.find(view => view.referenceSatellite === (route.reference === "target" ? "B" : "A") && view.cameraMode === "relative");
       if (savedAngle) api().applyFraming(savedAngle, true);
       const preference = preferenceFor(route);
       if (preference) api().setSpeed(preference.minutesPerSecond * 60);
@@ -269,7 +275,7 @@ async function init() {
       if (chapter) { api().setTime(new Date(chapter.startMs + minute * 60000).toISOString()); syncClock(); }
     },
     pausePlayback: () => { workshopPlaying = false; api().pause(); },
-    useLearnedPath: () => { const savedAngle = views.find(view => view.chapterId === chapters[selected]?.id && view.referenceSatellite === api().state.referenceSatellite && view.cameraMode === "relative"); if (savedAngle) api().applyFraming(savedAngle, true); else api().hold(false); },
+    useLearnedPath: () => { const savedAngle = views.find(view => view.referenceSatellite === api().state.referenceSatellite && view.cameraMode === "relative"); if (savedAngle) api().applyFraming(savedAngle, true); else api().hold(false); },
     saveView: () => saveGuidedView(false),
     getViews: () => views.map(view => ({
       windowId: view.chapterId, selected: view.referenceSatellite, referenceMode: view.referenceSatellite === "B" ? "target" : "chaser",

@@ -1,12 +1,12 @@
 import { formatEpisodeTime } from "../../../shared/episode-time.js";
 import { wireTimelineHover } from "../../Viz/playback-shared.js?v=3";
 import { loadOrbitalPreview, preloadOrbitalElements, drawOrbitalChart, resetOrbitalChartScale } from "./orbital-preview.js?v=4";
-import { createGlobePreview } from "./globe-preview.js?v=14";
+import { createGlobePreview } from "./globe-preview.js?v=15";
 import { reviewHref } from "../review-shell.js?v=6";
 import { loadCurrentEpisodes, episodeChapters } from "../../../shared/episode-feed.js?v=9";
 import { safeEpisodeName, episodeNameText } from "../../../shared/episode-name.js";
 import { installGlossary } from "./glossary.js?v=2";
-import { createCameraWorkshop } from "./camera-workshop.js?v=2";
+import { createCameraWorkshop } from "./camera-workshop.js?v=3";
 import { formatDwellDuration } from "../../../shared/format-duration.js";
 import { dwellElapsed } from "../../../shared/dwell-progress.js";
 import { installEpisodeNavigation } from "../../../shared/episode-navigation.js?v=11";
@@ -821,7 +821,16 @@ try {
       getMoments: () => moments,
       addMoment: async moment => { const response = await fetch("/api/camera-moments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "add", moment: { ...moment, surface: "E-002" } }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Could not save moment"); moments = payload.moments.filter(item => item.surface === "E-002"); return moments; },
       deleteMoment: async id => { const response = await fetch("/api/camera-moments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete", id }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Could not remove moment"); moments = payload.moments.filter(item => item.surface === "E-002"); return moments; },
-      motionPreview: (route, minute, spanMinutes) => globe?.motionPreview(route.window, Date.parse(route.window.start) + minute * 60000, route.slot, spanMinutes),
+      motionPreview: (route, minute, spanMinutes) => {
+        const currentMs = Date.parse(route.window.start) + minute * 60000;
+        const previews = episodeConfig.windows.map(window => {
+          const preview = globe?.motionPreview(window, currentMs, route.slot, spanMinutes);
+          return preview && { ...preview, windowId: window.id, chapterLabel: window.chapterShort || window.id };
+        }).filter(Boolean);
+        const active = previews.find(item => item.windowId === route.window.id) || previews[0];
+        return active && { bounds: active.bounds, progress: active.progress,
+          series: previews.flatMap(preview => preview.series.map(series => ({ ...series, currentChapter: preview.windowId === route.window.id, progress: preview.progress, chapterLabel: preview.chapterLabel }))) };
+      },
       beforeOpen: () => setFeedbackOpen(false),
       getViews: () => savedCameraViews,
       getMode: () => globe.getMode(),

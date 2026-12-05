@@ -23,7 +23,7 @@ import { installGlossary } from "../dev/e002-control-panel-preview/glossary.js?v
 import { formatDwellDuration } from "../../shared/format-duration.js";
 import { launchSiteWithFlags } from "../../shared/launch-site-flags.js";
 import { safeEpisodeName } from "../../shared/episode-name.js";
-import { offsetCameraForPanel, watchEpisodePanelLayout } from "./episode-scene-layout.js";
+import { offsetCameraForPanel, watchEpisodePanelLayout } from "./episode-scene-layout.js?v=2";
 
 const $ = id => document.getElementById(id);
 const panelPreview = new URLSearchParams(location.search).get("panelPreview") === "1";
@@ -61,18 +61,17 @@ async function start() {
       const ms = Date.parse(view.timeUtc);
       if (!Number.isFinite(ms) || !chapters.some(chapter => chapter.id === view.chapterId) || view.selected !== "B" || !["A", view.selected].includes(view.referenceSlot)) continue;
       if (![view.position, view.target, view.up].every(vector => Array.isArray(vector) && vector.length === 3 && vector.every(Number.isFinite))) continue;
-      const key = `${view.chapterId}:${view.referenceSlot}`;
+      const key = `${view.selected}:${view.referenceSlot}`;
       if (!grouped.has(key)) grouped.set(key, new Map());
       grouped.get(key).set(ms, { ms, view });
     }
     learnedByRoute = new Map([...grouped].map(([key, timed]) => [key, [[...timed.values()].reduce((widest, candidate) => {
-      const span = item => Math.hypot(...item.view.position.map((value, axis) => value - item.view.target[axis])) / Math.max(.001, item.view.zoom || 1);
-      return !widest || span(candidate) > span(widest) ? candidate : widest;
+      return !widest || Date.parse(candidate.view.createdAt || candidate.view.timeUtc) >= Date.parse(widest.view.createdAt || widest.view.timeUtc) ? candidate : widest;
     }, null)]]));
   }
   setSavedCameraViews(cameraData.views);
   function learnedCameraAt(chapterId, ms, selected, referenceSlot) {
-    const views = learnedByRoute.get(`${chapterId}:${referenceSlot}`);
+    const views = learnedByRoute.get(`${selected}:${referenceSlot}`);
     if (!views?.length) return null;
     let index = 0;
     while (index < views.length && views[index].ms < ms) index++;
@@ -753,7 +752,7 @@ async function start() {
         return paths;
       },
     };
-    import("./e003-camera-workshop.js").then(({ mountE003CameraWorkshop }) => mountE003CameraWorkshop(workshopApi)).catch(error => console.error("E-003 workshop", error));
+    import("./e003-camera-workshop.js?v=2").then(({ mountE003CameraWorkshop }) => mountE003CameraWorkshop(workshopApi)).catch(error => console.error("E-003 workshop", error));
   }
 }
 

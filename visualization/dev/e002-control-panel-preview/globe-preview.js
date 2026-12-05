@@ -113,10 +113,11 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
     const keyed = new Map(), timelines = new Map();
     for (const view of cameraViews) {
       if (!["relative", "eci"].includes(view.mode) || !Array.isArray(view.position) || !Array.isArray(view.target)) continue;
-      const routeKey = `${view.windowId}:${view.referenceMode === "target" ? "B" : view.selected}`;
+      const routeKey = `${view.referenceMode === "target" ? "B" : view.selected}`;
       const poseKey = `${routeKey}:${view.mode}`;
-      if (!timelines.has(routeKey)) timelines.set(routeKey, []);
-      timelines.get(routeKey).push(view);
+      const timelineKey = `${view.windowId}:${routeKey}`;
+      if (!timelines.has(timelineKey)) timelines.set(timelineKey, []);
+      timelines.get(timelineKey).push(view);
       if (!keyed.has(poseKey)) keyed.set(poseKey, new Map());
       const previous = keyed.get(poseKey).get(view.timeUtc);
       if (!previous || view.auto === false || previous.auto !== false) keyed.get(poseKey).set(view.timeUtc, view);
@@ -124,8 +125,7 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
     learnedViewsByKey = new Map([...keyed].map(([key, timed]) => {
       const views = [...timed.values()].filter(view => view.auto === false);
       const candidates = views.length ? views : [...timed.values()];
-      const span = view => Math.hypot(...view.position.map((value, axis) => value - view.target[axis])) / Math.max(.001, view.zoom || 1);
-      return [key, [candidates.reduce((widest, view) => !widest || span(view) > span(widest) ? view : widest, null)]];
+      return [key, [candidates.reduce((latest, view) => !latest || Date.parse(view.createdAt || view.timeUtc) >= Date.parse(latest.createdAt || latest.timeUtc) ? view : latest, null)]];
     }));
     modeTimelineByKey = new Map([...timelines].map(([key, views]) => [key, views.sort((a, b) => Date.parse(a.timeUtc) - Date.parse(b.timeUtc))]));
   }
@@ -133,7 +133,7 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
   // Saved views are examples: use the nearest relevant one when entering a chapter,
   // then retain the current framing when the user changes a chaser or origin.
   const chapterCameraView = (windowId, ms, slot, kind) => cameraViews
-    .filter(view => view.windowId === windowId && (view.referenceMode === "target" ? "B" : view.selected) === (referenceMode === "target" ? "B" : slot) && view.mode === kind && Array.isArray(view.position) && Array.isArray(view.target))
+    .filter(view => (view.referenceMode === "target" ? "B" : view.selected) === (referenceMode === "target" ? "B" : slot) && view.mode === kind && Array.isArray(view.position) && Array.isArray(view.target))
     .map(view => ({ view, score: Math.abs(Date.parse(view.timeUtc) - ms) / 3600000 + (view.selected === slot ? 0 : 8) + (view.referenceMode === referenceMode ? 0 : 8) }))
     .sort((a, b) => a.score - b.score)[0]?.view;
   function learnedMode(windowId, ms, slot) {
@@ -147,7 +147,7 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
     return selectedMode;
   }
   function learnedCameraPath(windowId, ms, slot, kind = mode) {
-    const exact = learnedViewsByKey.get(`${windowId}:${referenceMode === "target" ? "B" : slot}:${kind}`) || [];
+    const exact = learnedViewsByKey.get(`${referenceMode === "target" ? "B" : slot}:${kind}`) || [];
     const fallback = exact.length || kind === "eci" ? null : chapterCameraView(windowId, ms, slot, kind);
     if (!exact.length && !fallback) return null;
     const first = exact[0] || fallback, last = exact.at(-1) || fallback;
@@ -191,8 +191,10 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
     camera.aspect = width / height;
     const panelVisible = !document.body.classList.contains("ui-collapsed") && !document.body.classList.contains("episode-panel-collapsed");
     const panel = document.getElementById("ui");
+    const transform = panel && getComputedStyle(panel).transform;
+    const movedX = transform && transform !== "none" ? new DOMMatrixReadOnly(transform).m41 : 0;
     const panelEdge = width > 620 && panelVisible && panel
-      ? Math.max(0, panel.getBoundingClientRect().right - mount.getBoundingClientRect().left + 18) : 0;
+      ? Math.max(0, panel.getBoundingClientRect().right - movedX - mount.getBoundingClientRect().left + 18) : 0;
     if (options.tableMini || panelEdge) camera.setViewOffset(width, height, -panelEdge / 2,
       options.tableMini ? Math.max(0, height / 2 - Math.min(240, height * .36)) : 0, width, height);
     else camera.clearViewOffset();

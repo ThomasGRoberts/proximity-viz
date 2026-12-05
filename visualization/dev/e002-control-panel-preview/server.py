@@ -70,7 +70,7 @@ def write_comments(comments):
 def read_camera_views():
     if not CAMERA_VIEWS.exists():
         return []
-    return json.loads(CAMERA_VIEWS.read_text(encoding="utf-8")).get("views", [])
+    return widest_camera_views(json.loads(CAMERA_VIEWS.read_text(encoding="utf-8")).get("views", []), "windowId")
 
 
 def write_camera_views(views):

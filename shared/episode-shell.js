@@ -9,6 +9,11 @@ let frame = 0;
 
 
 function updateSharedControls(ui, playback) {
+  const collapsed = document.body.classList.contains("ui-collapsed") || document.body.classList.contains("episode-panel-collapsed");
+  const transform = getComputedStyle(ui).transform;
+  const movedX = transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m41;
+  const panelEdge = collapsed || innerWidth <= 760 ? 0 : Math.max(0, Math.ceil(ui.getBoundingClientRect().right - movedX + 18));
+  document.body.style.setProperty("--episode-panel-edge", `${panelEdge}px`);
   const focus = ui.querySelector(".episode-focus-link");
   if (focus) {
     let choose = ui.querySelector(".episode-choose-link");

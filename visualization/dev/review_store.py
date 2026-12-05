@@ -42,31 +42,26 @@ def camera_moments():
 
 
 def widest_camera_views(items, chapter_key):
-    """Keep one relative angle per chapter and centered object."""
-    chapters = {}
+    """Keep the latest chosen angle for each object and frame across the episode."""
+    episode_views = {}
     for item in items:
-        chapter = item.get(chapter_key)
         selected = item.get("referenceSlot") or item.get("referenceSatellite") or ("B" if item.get("referenceMode") == "target" else item.get("selected"))
-        if not chapter or not selected:
+        if not item.get(chapter_key) or not selected:
             continue
         try:
-            eye = math.dist(item["position"], item["target"])
-            zoom = max(0.001, float(item.get("zoom", 1)))
-            fov = float(item.get("fov", item.get("fieldOfViewDeg", 35)))
-            score = eye / zoom * math.tan(math.radians(fov) / 2)
-        except (KeyError, TypeError, ValueError):
+            created = datetime.fromisoformat(str(item.get("createdAt", item.get("timeUtc", ""))).replace("Z", "+00:00"))
+        except (TypeError, ValueError):
             continue
-        relative = item.get("mode", item.get("cameraMode", "relative")) == "relative"
-        rank = (relative, score)
-        key = (chapter, selected)
-        if key not in chapters or rank > chapters[key][0]:
-            chapters[key] = (rank, item)
-    winners = {id(value[1]) for value in chapters.values()}
+        mode = item.get("mode", item.get("cameraMode", "relative"))
+        key = (mode, item.get("selected"), selected)
+        if key not in episode_views or created >= episode_views[key][0]:
+            episode_views[key] = (created, item)
+    winners = {id(value[1]) for value in episode_views.values()}
     return [item for item in items if id(item) in winners]
 
 
 def e005_views():
-    return read(E005_VIEWS, "views")
+    return widest_camera_views(read(E005_VIEWS, "views"), "chapterId")
 
 
 def change_e005_view(request):
@@ -110,7 +105,7 @@ def change_e005_view(request):
 
 
 def e006_views():
-    return read(E006_VIEWS, "views")
+    return widest_camera_views(read(E006_VIEWS, "views"), "chapterId")
 
 
 def change_e006_view(request):
@@ -154,7 +149,7 @@ def change_e006_view(request):
 
 
 def e003_views():
-    return read(E003_VIEWS, "views")
+    return widest_camera_views(read(E003_VIEWS, "views"), "chapterId")
 
 
 def change_e003_view(request):
@@ -198,27 +193,27 @@ def change_e003_view(request):
 
 
 def e016_views():
-    return read(E016_VIEWS, "views")
+    return widest_camera_views(read(E016_VIEWS, "views"), "chapterId")
 
 def change_e016_view(request):
     return change_two_object_view(request, E016_VIEWS, "E-016")
 
 
 def e059_views():
-    return read(E059_VIEWS, "views")
+    return widest_camera_views(read(E059_VIEWS, "views"), "chapterId")
 
 
 def change_e059_view(request):
     return change_two_object_view(request, E059_VIEWS, "E-059")
 
 def e009_views():
-    return read(E009_VIEWS, "views")
+    return widest_camera_views(read(E009_VIEWS, "views"), "chapterId")
 
 def change_e009_view(request):
     return change_two_object_view(request, E009_VIEWS, "E-009")
 
 def e008_views():
-    return read(E008_VIEWS, "views")
+    return widest_camera_views(read(E008_VIEWS, "views"), "chapterId")
 
 
 def change_e008_view(request):
@@ -266,7 +261,7 @@ def change_two_object_view(request, path, episode_id):
 
 
 def e001_views():
-    return read(E001_VIEWS, "views")
+    return widest_camera_views(read(E001_VIEWS, "views"), "chapterId")
 
 
 def e001_speeds():
