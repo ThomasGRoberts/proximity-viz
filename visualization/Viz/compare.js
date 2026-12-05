@@ -87,7 +87,7 @@ const $ = id => document.getElementById(id);
 const chapterMode = new URLSearchParams(location.search);
 const publicChapterView = chapterMode.get("published") === "1" || chapterMode.get("mini") === "1";
 const localChapterReview = publicChapterView || (chapterMode.get("dev") === "1" && ["localhost", "127.0.0.1"].includes(location.hostname));
-const localChartModule = localChapterReview ? await import("../dev/e002-control-panel-preview/orbital-preview.js") : null;
+const localChartModule = localChapterReview ? await import("../dev/e002-control-panel-preview/orbital-preview.js?v=5") : null;
 
 
 
@@ -891,9 +891,6 @@ function prepareAnalysis() {
   $("thresholdRangeNote").textContent = changes.join("; ");
   updateThresholds();
 }
-function displaySatelliteName(value) {
-  return value === value.toUpperCase() ? value.toLowerCase().replace(/\b[a-z]/g, letter => letter.toUpperCase()) : value;
-}
 let singleThresholdIntervals = [], distanceOnlyIntervals = [], speedOnlyIntervals = [];
 function updateThresholds() {
   if (!analysisSamples.length) return;
@@ -924,7 +921,7 @@ function updateThresholds() {
       gold, " markings on horizontal axes indicate dwell periods, while ", gray, " ones indicate periods in which one threshold is met, but not the other.");
   }
   renderDwellSegments();
-  $("timelineSlider").dataset.dwellMessage = `${slotName("A")} is dwelling next to ${slotName("B")}.`;
+  $("timelineSlider").dataset.dwellMessage = `${dwellSatelliteName(slotName("A"))} is dwelling next to ${dwellSatelliteName(slotName("B"))}.`;
   const minimum = (id, item, unit, metric) => {
     renderEstimatedMinimum($(id), { episodeId: "E-001", metric, value: item?.value, unit, ms: item?.ms, onJump(ms) {
       const slider = $("timelineSlider");
@@ -970,7 +967,7 @@ function drawEpisodeCharts() {
         markedMs: (metric === "distanceKm" && focusedMinimumMetric === "separationKm" || metric === "speedMs" && focusedMinimumMetric === "relativeSpeedMps") ? focusedMinimumMs : null, speedUnit: "m/s", connectSwitches: true
       });
       chartGeometry.set(canvas, { top: scale.top, bottom: scale.bottom, left: scale.left, right: scale.right,
-        yMax: scale.max, thresholdY: scale.thresholdY });
+        yMax: scale.max, thresholdY: scale.thresholdY, yForValue: scale.yForValue, valueAtY: scale.valueAtY });
     }
     chartDirty = false;
     return;
@@ -1050,7 +1047,8 @@ function drawFixedChart(canvasId, key, yMax, threshold, unit) {
   const windowStart = localChapterReview ? startMs : focusedMinimumMs === null ? currentMs - windowMs : focusedMinimumMs - windowMs / 2;
   const windowEnd = windowStart + windowMs;
   const x = ms => pad.left + (ms - windowStart) / windowMs * (right - pad.left);
-  const y = value => bottom - Math.min(1, Math.max(0, value / yMax)) * (bottom - pad.top);
+  const y = value => bottom - Math.log1p(Math.min(yMax, Math.max(0, value))) / Math.log1p(yMax) * (bottom - pad.top);
+  const valueAtY = pixel => Math.expm1(Math.max(0, Math.min(1, (bottom - pixel) / (bottom - pad.top))) * Math.log1p(yMax));
   const cue = thresholdCueOffset(canvas), thresholdY = y(threshold) + cue;
   canvas.dataset.thresholdCueOffset = cue.toFixed(2);
   canvas.dataset.chartTop = String(pad.top);
@@ -1059,7 +1057,7 @@ function drawFixedChart(canvasId, key, yMax, threshold, unit) {
   canvas.dataset.chartFactor = "1";
   canvas.dataset.bandY = String(bottom + 3);
   canvas.dataset.bandEndY = String(bottom + 6);
-  chartGeometry.set(canvas, { top: pad.top, bottom, left: pad.left, right, yMax, thresholdY });
+  chartGeometry.set(canvas, { top: pad.top, bottom, left: pad.left, right, yMax, thresholdY, yForValue: y, valueAtY });
   const edge = canvas.parentElement.querySelector(".thresholdEdge");
   if (edge) {
     edge.style.top = `${canvas.offsetTop + Math.max(pad.top + 5, Math.min(bottom - 5, thresholdY))}px`;
@@ -1090,9 +1088,12 @@ function drawFixedChart(canvasId, key, yMax, threshold, unit) {
     }
   }
   ctx.lineWidth = 1;
-  for (let i = 0; i <= 4; i++) {
-    const value = yMax * i / 4, py = y(value);
-    if (i < 4) { ctx.strokeStyle = "#e2e2e2"; ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(right, py); ctx.stroke(); }
+  const axisTicks = [0];
+  if (yMax <= 1) for (let i = 1; i <= 4; i++) axisTicks.push(yMax * i / 4);
+  else for (let value = 1; value <= yMax; value *= 10) axisTicks.push(value);
+  for (const value of axisTicks) {
+    const py = y(value);
+    if (value !== yMax) { ctx.strokeStyle = "#e2e2e2"; ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(right, py); ctx.stroke(); }
     ctx.fillStyle = "#777"; ctx.textAlign = "right"; ctx.fillText(Number.isInteger(value) ? value.toLocaleString() : value.toFixed(1), pad.left - 5, py + 3);
   }
   ctx.strokeStyle = hoveredChartLines.has(canvas) ? "#898989" : "#b8b8b8"; ctx.lineWidth = hoveredChartLines.has(canvas) ? 1.35 : 1;
@@ -2230,7 +2231,7 @@ for (const [canvasId, inputId, increment] of [["separationChart", "distanceThres
   };
   const setFromPointer = event => {
     const chart = chartGeometry.get(canvas); if (!chart) return;
-    choose(dragStartValue + (dragStartY - local(event).y) / (chart.bottom - chart.top) * chart.yMax);
+    choose(chart.valueAtY(chart.yForValue(dragStartValue) + local(event).y - dragStartY));
   };
   for (const target of [canvas, edge]) {
     target.addEventListener("pointermove", event => { if (dragging) setFromPointer(event); else setHover(target === edge || nearLine(event)); });

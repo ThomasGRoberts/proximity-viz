@@ -21,10 +21,12 @@ function updateSharedControls(ui, playback) {
       choose = document.createElement("a");
       choose.className = "episode-choose-icon episode-choose-link";
       choose.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m0 0 6-6m-6 6 6 6"/></svg><span>Choose another episode</span>';
-      focus.before(choose);
+      (ui.querySelector(".episodeHeader h1") || focus).before(choose);
     }
     if (choose.href !== focus.href) choose.href = focus.href;
     if (focus.target && choose.target !== focus.target) choose.target = focus.target;
+    const heading = ui.querySelector(".episodeHeader h1");
+    if (heading && choose.nextElementSibling !== heading) heading.before(choose);
   }
   const period = focus?.querySelector(".episode-focus-period");
   const title = focus?.querySelector(".titleEpisode");
@@ -56,7 +58,12 @@ function updateSharedControls(ui, playback) {
         pair.dataset.label = label;
         pair.replaceChildren();
         for (const [index, name] of [names[0], names.at(-1)].entries()) {
-          if (index) pair.append(document.createTextNode(" + "));
+          if (index) {
+            const plus = document.createElement("span");
+            plus.className = "episode-pair-plus";
+            plus.textContent = "+";
+            pair.append(plus);
+          }
           const dot = document.createElement("i"); dot.className = `episode-pair-dot episode-pair-dot-${index + 1}`; dot.setAttribute("aria-hidden", "true");
           pair.append(dot, document.createTextNode(name));
         }

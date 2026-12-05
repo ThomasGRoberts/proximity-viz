@@ -1,0 +1,113 @@
+{
+  "schema": "espl-shared-review-v1",
+  "comments": [
+    {
+      "id": "df878725adfd4e2a868cd41e56f7a56a",
+      "createdAt": "2026-12-04T23:35:39+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "ui",
+      "label": "ui",
+      "x": 0.2953846153846154,
+      "y": 0.21548117154811716,
+      "text": "I want this \"Choose another episode\" button to be _above_ the \"Visualizing Proximity in the Space Domain\" title, not below.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "c004a39e783b4ba190979333ec847d98",
+      "createdAt": "2026-12-04T23:36:42+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "pairSticky",
+      "label": "pair Sticky",
+      "x": 0.8823529411764706,
+      "y": 0.23529411764705882,
+      "text": "Please add some breathing room before and after the \"+\"",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "45274c5dd5ac45169650bcf1a341c38b",
+      "createdAt": "2026-12-04T23:38:03+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "speedChart",
+      "label": "speed Chart",
+      "x": 0.25418060200668896,
+      "y": 0.8429435483870967,
+      "text": "We don't need \"00:00\" over every x-axis tick on every dynamic chart if that's always the time. Remove that in those cases.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "14cc2ebde6694995bf66c8ee3684ed09",
+      "createdAt": "2026-12-04T23:38:17+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "speedChart",
+      "label": "speed Chart",
+      "x": 0.1505016722408027,
+      "y": 0.2945564516129032,
+      "text": "I want to see the y-axis for both dynamic charts in logarithmic scale.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "6a67b0cc200c4b859c6125f842616fe2",
+      "createdAt": "2026-12-04T23:40:07+00:00",
+      "surface": "E-005",
+      "root": "panel",
+      "key": "scene",
+      "label": "3D globe",
+      "x": 0.6058201058201058,
+      "y": 0.5006821282401092,
+      "text": "Please allow slightly different satellite label overlap rules for the faded-out, not-selected satellites: those can just be overlapped by others that pass near it.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "966a0569d8a54ae1b9661eb58f87a392",
+      "createdAt": "2026-12-04T23:41:00+00:00",
+      "surface": "E-005",
+      "root": "panel",
+      "key": "pairSticky",
+      "label": "pairSticky",
+      "x": 0.24148606811145512,
+      "y": 0.4411764705882353,
+      "text": "There should not be a leading \"+\" in the sticky headers.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "e907bd335bf24ba88e3616f0fb74af3c",
+      "createdAt": "2026-12-04T23:45:05+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "E-006-cell-0",
+      "label": "E-005 · Episode",
+      "x": 0.718499940284247,
+      "y": 0.4752475247524752,
+      "text": "Please allow the title to take the full width; treat the GEO/LEO tile as something that can just go in line with the title and come directly after the last word.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "22fd6ca44c734f518c2aeb672dd0cec4",
+      "createdAt": "2026-12-04T23:46:23+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "E-006-cell-4",
+      "label": "E-005 · Minimum separation distance",
+      "x": 0.9630956646363311,
+      "y": 0.523167332178106,
+      "text": "This field's titling should match the way it looks on the desktop version (where there's that metadata-looking smaller title).",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "53c3ba3ffcdf42cda4f6e0b8131412c8",
+      "createdAt": "2026-12-04T23:47:01+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "E-006-cell-3",
+      "label": "E-005 · Period",
+      "x": 0.1323911162388232,
+      "y": 0.5492537313432836,
+      "text": "Ideally, these four fields: space objects, period, separation distance, and records, all look like they're sitting in quadrants.",
+      "appliesToAllEpisodes": false
+    }
+  ]
+}

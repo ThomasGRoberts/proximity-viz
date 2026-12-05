@@ -164,12 +164,16 @@ function drawChart(id, key, threshold, current) {
   canvas.dataset.bandEndY = String(bottom + 3 + comparisons.length * 6);
   const start = Date.parse(model.window.start), end = Date.parse(model.window.end);
   const x = ms => left + (ms - start) / (end - start) * (right - left);
-  const y = value => bottom - Math.min(1, Math.max(0, value / max)) * (bottom - top);
-  chartScales.set(id, { max, top, bottom });
+  const y = value => bottom - Math.log1p(Math.min(max, Math.max(0, value))) / Math.log1p(max) * (bottom - top);
+  const valueAtY = pixel => Math.expm1(Math.max(0, Math.min(1, (bottom - pixel) / (bottom - top))) * Math.log1p(max));
+  chartScales.set(id, { max, top, bottom, valueAtY });
   context.fillStyle = CHART_COLOR.thresholdBand; context.fillRect(left, y(threshold), right - left, bottom - y(threshold));
-  for (let index = 0; index <= 4; index++) {
-    const value = max * index / 4, py = y(value);
-    if (index < 4) { context.strokeStyle = CHART_COLOR.grid; context.beginPath(); context.moveTo(left, py); context.lineTo(right, py); context.stroke(); }
+  const ticks = [0];
+  if (max <= 1) for (let index = 1; index <= 4; index++) ticks.push(max * index / 4);
+  else for (let value = 1; value <= max; value *= 10) ticks.push(value);
+  for (const value of ticks) {
+    const py = y(value);
+    if (value !== max) { context.strokeStyle = CHART_COLOR.grid; context.beginPath(); context.moveTo(left, py); context.lineTo(right, py); context.stroke(); }
     context.fillStyle = CHART_COLOR.text; context.textAlign = "right"; context.fillText(Math.round(value).toLocaleString(), left - 5, py + 3);
   }
   context.strokeStyle = CHART_COLOR.threshold; context.lineWidth = 1; context.beginPath(); context.moveTo(left, y(threshold)); context.lineTo(width - 56, y(threshold)); context.stroke();
@@ -297,7 +301,7 @@ for (const [groupId, chartId, sliderId] of [["distanceChartGroup", "separationCh
   const change = clientY => {
     const scale = chartScales.get(chartId); if (!scale) return;
     const y = clientY - chart.getBoundingClientRect().top;
-    const value = (scale.bottom - y) / (scale.bottom - scale.top) * scale.max;
+    const value = scale.valueAtY(y);
     const step = Number(slider.step) || 1;
     slider.value = String(Math.round(Math.max(Number(slider.min), Math.min(Number(slider.max), value)) / step) * step);
     updateCharts();

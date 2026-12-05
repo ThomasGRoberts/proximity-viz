@@ -165,19 +165,23 @@ export function drawOrbitalChart(canvas, samples, metric, { window, currentMs, t
   canvas.dataset.chartFactor = String(speedScale);
   chartScaleState.set(canvas, { windowId: window.id, currentMs, now, max });
   const tickStep = roundTickStep(max, minimumStep);
-  const speedDecimals = tickStep >= 1 ? 0 : Number.isInteger(tickStep * 10) ? 1 : 2;
+  const speedDecimals = tickStep >= 1 ? 0 : Math.min(4, Math.max(2, Math.ceil(-Math.log10(tickStep)) + 1));
   const tickLabel = value => metric === "speedMs" && speedUnit !== "m/s" ? value.toFixed(speedDecimals).replace(/\.0+$/, "") : Math.round(value).toLocaleString();
+  const ticks = [0];
+  if (max <= 1) for (let index = 1; index <= 4; index++) ticks.push(max * index / 4);
+  else for (let value = 1; value <= max; value *= 10) ticks.push(value);
   context.font = '9px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-  const longestTick = Math.max(...Array.from({ length: Math.ceil(max / tickStep) + 1 }, (_, index) => context.measureText(tickLabel(index * tickStep)).width));
+  const longestTick = Math.max(...ticks.map(value => context.measureText(tickLabel(value)).width));
   left = Math.max(left, Math.ceil(longestTick + 30));
   canvas.dataset.axisMax = max.toFixed(1);
   canvas.dataset.axisTarget = String(targetMax);
   const x = ms => left + (ms - viewStart) / viewSpan * (right - left);
-  const y = value => bottom - Math.max(0, Math.min(1, value / max)) * (bottom - top);
+  const y = value => bottom - Math.log1p(Math.max(0, Math.min(max, value))) / Math.log1p(max) * (bottom - top);
+  const valueAtY = pixel => Math.expm1(Math.max(0, Math.min(1, (bottom - pixel) / (bottom - top))) * Math.log1p(max));
   context.fillStyle = CHART_COLOR.thresholdBand;
   context.fillRect(left, y(visibleThreshold), right - left, bottom - y(visibleThreshold));
   context.font = '9px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-  for (let value = 0; value <= max + tickStep / 2; value += tickStep) {
+  for (const value of ticks) {
     const py = y(value);
     context.strokeStyle = CHART_COLOR.grid; context.beginPath(); context.moveTo(left, py); context.lineTo(right, py); context.stroke();
     context.fillStyle = CHART_COLOR.text; context.textAlign = "right";
@@ -216,12 +220,15 @@ export function drawOrbitalChart(canvas, samples, metric, { window, currentMs, t
   }
   trace(samples, currentMs, "#6f6f6f", 1.4);
   canvas.dataset.drawnUntilUtc = new Date(currentMs).toISOString();
-  for (let ms = Math.ceil(viewStart / tickMs) * tickMs; ms <= viewEnd; ms += tickMs) {
+  const timeTicks = [];
+  for (let ms = Math.ceil(viewStart / tickMs) * tickMs; ms <= viewEnd; ms += tickMs) timeTicks.push(ms);
+  const showTime = timeOnly || timeTicks.some(ms => new Date(ms).getUTCHours() !== 0 || new Date(ms).getUTCMinutes() !== 0);
+  for (const ms of timeTicks) {
     const px = x(ms);
     context.strokeStyle = "#aaa"; context.beginPath(); context.moveTo(px, bottom); context.lineTo(px, bottom + 4); context.stroke();
     context.fillStyle = CHART_COLOR.text; context.textAlign = "center"; context.font = '9px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    context.fillText(axisTime(ms), px, timeOnly ? height - 12 : height - 20);
-    if (!timeOnly) context.fillText(shortDate(ms).replace(/,\s*\d{4}$/, ""), px, height - 9);
+    if (showTime) context.fillText(axisTime(ms), px, timeOnly ? height - 12 : height - 20);
+    if (!timeOnly) context.fillText(shortDate(ms).replace(/,\s*\d{4}$/, ""), px, showTime ? height - 9 : height - 12);
   }
   const oneThreshold = metric === "distanceKm" ? qualifications?.distanceOnly : qualifications?.speedOnly;
   for (const [intervals, color] of [[oneThreshold || qualifications?.single || [], "#a9a9a9"], [qualifications?.both.intervals || [], "#eaaa00"]]) {
@@ -251,5 +258,5 @@ export function drawOrbitalChart(canvas, samples, metric, { window, currentMs, t
     context.fillStyle = "#777"; context.textAlign = "center";
     context.fillText(contextSamples ? "No recent TLE samples" : "No supported one-minute samples", (left + right) / 2, (top + bottom) / 2);
   }
-  return { top, bottom, left, right, max, unit, thresholdY: y(visibleThreshold), viewStart, viewEnd };
+  return { top, bottom, left, right, max, unit, thresholdY: y(visibleThreshold), yForValue: y, valueAtY, viewStart, viewEnd };
 }

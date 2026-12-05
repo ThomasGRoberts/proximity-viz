@@ -1,7 +1,8 @@
+import { dwellSatelliteName } from "../../shared/dwell-name.js";
 import { EPISODE_EARTH_COLOR } from "../../shared/episode-earth.js";
 import { formatEpisodeTime } from "../../shared/episode-time.js";
 import { dwellElapsed } from "../../shared/dwell-progress.js";
-import { placeEpisodeScreenLabels } from "./screen-label-layout.js?v=2";
+import { placeEpisodeScreenLabels } from "./screen-label-layout.js?v=3";
 import { installReferenceOrbitHover } from "./reference-orbit-hover.js";
 import { orientEarth } from "./earth-frame.js";
 import { eciRateForState } from "./orbital-playback.js";
@@ -18,7 +19,7 @@ import { spaceTrackHistoryUrl } from "../../shared/tle-provenance.js";
 import { DOT_SCREEN_SIZE, dotTexture, fadingTrailGeometry, fadingTrailMaterial, miniMarkerScale } from "./relative-rendering.js?v=4";
 import { wireTimelineHover } from "./playback-shared.js?v=3";
 import { analyzeEpisode, exclusiveQualificationIntervals } from "./e001-analysis.js";
-import { drawOrbitalChart } from "../dev/e002-control-panel-preview/orbital-preview.js";
+import { drawOrbitalChart } from "../dev/e002-control-panel-preview/orbital-preview.js?v=5";
 import { installGlossary } from "../dev/e002-control-panel-preview/glossary.js?v=2";
 import { formatDwellDuration } from "../../shared/format-duration.js";
 import { launchSiteWithFlags } from "../../shared/launch-site-flags.js";
@@ -238,7 +239,7 @@ async function start() {
   stickyChaser.innerHTML = "<i></i><b></b>"; stickyChaser.querySelector("b").textContent = participants[0].name;
   const stickyTarget = document.createElement("span"); stickyTarget.className = "e059-pair-target";
   stickyTarget.innerHTML = "<i></i><b></b>"; stickyTarget.querySelector("b").textContent = participants[1].name;
-  sticky.append(stickyIntro, stickyChaser, document.createTextNode("+"), stickyTarget); $("ui").prepend(sticky);
+  sticky.append(stickyIntro, stickyChaser, stickyTarget); $("ui").prepend(sticky);
   function updateSticky() {
     sticky.hidden = selector.getBoundingClientRect().bottom > $("ui").getBoundingClientRect().top + 38;
   }
@@ -407,7 +408,7 @@ async function start() {
         gold, " markings on horizontal axes indicate dwell periods, while ", gray, " ones indicate periods in which one threshold is met, but not the other.");
       dwellKey.dataset.explained = "1";
     }
-    $("timelineSlider").dataset.dwellMessage = `${participants.find(item => item.slot === "A").name} is dwelling next to ${participants.find(item => item.slot === selected).name}.`;
+    $("timelineSlider").dataset.dwellMessage = `${dwellSatelliteName(participants.find(item => item.slot === "A").name)} is dwelling next to ${dwellSatelliteName(participants.find(item => item.slot === selected).name)}.`;
     const bands = $("dwellSegments"); bands.replaceChildren();
     const span = chapter.endMs - chapter.startMs;
     for (const [kind, intervals] of [["single", qualifications.single], ["both", qualifications.both.intervals]]) {
@@ -626,7 +627,7 @@ async function start() {
       const change = clientY => {
         const scale = chartScales.get(groupId); if (!scale) return;
         const y = clientY - $(id).getBoundingClientRect().top;
-        const chartValue = (scale.bottom - y) / (scale.bottom - scale.top) * scale.max;
+        const chartValue = scale.valueAtY(y);
         const value = Math.max(0, Math.min(Number(input.max), chartValue * (groupId === "speedChartGroup" && scale.unit === "km/s" ? 1000 : 1)));
         const step = Number(input.step) || 1;
         input.value = String(Math.round(value / step) * step);

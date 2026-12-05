@@ -1,6 +1,7 @@
+import { dwellSatelliteName } from "../../../shared/dwell-name.js";
 import { formatEpisodeTime } from "../../../shared/episode-time.js";
 import { wireTimelineHover } from "../../Viz/playback-shared.js?v=3";
-import { loadOrbitalPreview, preloadOrbitalElements, drawOrbitalChart, resetOrbitalChartScale } from "./orbital-preview.js?v=4";
+import { loadOrbitalPreview, preloadOrbitalElements, drawOrbitalChart, resetOrbitalChartScale } from "./orbital-preview.js?v=5";
 import { createGlobePreview } from "./globe-preview.js?v=15";
 import { reviewHref } from "../review-shell.js?v=6";
 import { loadCurrentEpisodes, episodeChapters } from "../../../shared/episode-feed.js?v=9";
@@ -406,7 +407,7 @@ function renderOrbitalPanel() {
   const speed = thresholdValue("speedThresholdSlider", "speed");
   const qualifications = orbitalModel.qualifications(currentWindow, slot, distance, speed);
   renderTimeBands(currentWindow, slot, distance, speed, qualifications);
-  $("timelineSlider").dataset.dwellMessage = `${chaser} is dwelling next to ${catalogNames.B || "USA 245"}.`;
+  $("timelineSlider").dataset.dwellMessage = `${dwellSatelliteName(chaser)} is dwelling next to ${dwellSatelliteName(catalogNames.B || "USA 245")}.`;
   $("rangeStat").textContent = Number.isFinite(current?.distanceKm) ? `${roundedFive(current.distanceKm).toLocaleString()} km` : "—";
   $("speedStat").textContent = Number.isFinite(current?.speedMs) ? compactSpeed(current.speedMs) : "—";
   const minimumWithinChapter = key => {
@@ -442,7 +443,7 @@ function wireChartThreshold(groupId, chartId, sliderId) {
   const change = clientY => {
     const scale = chartScales.get(groupId); if (!scale) return;
     const y = clientY - chart.getBoundingClientRect().top;
-    const value = (scale.bottom - y) / (scale.bottom - scale.top) * scale.max;
+    const value = scale.valueAtY(y);
     const step = Number(slider.step) || 1;
     slider.value = String(Math.round(Math.max(Number(slider.min), Math.min(Number(slider.max), value)) / step) * step);
     updateThresholds($("ui"));
@@ -670,7 +671,7 @@ async function buildPanel() {
   const stickyIntro = document.createElement("span"); stickyIntro.className = "pair-sticky-intro"; stickyIntro.textContent = "Current Episode:";
   sticky.append(stickyIntro, stickyChoices);
   const stickyTarget = document.createElement("span"); stickyTarget.className = "pair-sticky-target"; stickyTarget.innerHTML = "<i></i><b></b>"; stickyTarget.querySelector("b").textContent = catalogNames.B;
-  sticky.append("+", stickyTarget);
+  sticky.append(stickyTarget);
   ui.prepend(sticky);
   const measure = document.createElement("canvas").getContext("2d");
   measure.font = getComputedStyle(stickyToggle.querySelector("b")).font;
