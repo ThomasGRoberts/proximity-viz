@@ -11,6 +11,28 @@ const key = name => name.normalize("NFKD").replace(/\p{M}/gu, "").trim().toLower
 const tablePages = [...document.querySelectorAll("[data-espl-episodes-page]")];
 for (const previous of tablePages.slice(0, -1)) previous.remove();
 
+// Older WordPress blocks have empty header markup and hide it until Sheets replies.
+// Fill those blocks from the verified published draft while the live refresh runs.
+const emptyPages = tablePages.filter(page => page.isConnected && !page.querySelector("[data-espl-introduction]")?.textContent.trim());
+if (emptyPages.length) {
+  void fetch(new URL("./website-embed-snippet.html", import.meta.url), { cache: "default", signal: AbortSignal.timeout(8000) })
+    .then(response => { if (!response.ok) throw new Error(`Header snapshot returned ${response.status}`); return response.text(); })
+    .then(html => {
+      const snapshot = new DOMParser().parseFromString(html, "text/html").querySelector("[data-espl-episodes-page]");
+      if (!snapshot?.querySelector("[data-espl-introduction]")?.textContent.trim()) throw new Error("Header snapshot is empty");
+      for (const page of emptyPages) {
+        if (!page.isConnected || page.querySelector("[data-espl-introduction]")?.textContent.trim()) continue;
+        for (const selector of ["[data-espl-title]", "[data-espl-introduction]", "[data-espl-contributors]", "[data-espl-contributor-names]"]) {
+          const source = snapshot.querySelector(selector), target = page.querySelector(selector);
+          if (source && target) target.replaceChildren(...[...source.childNodes].map(node => node.cloneNode(true)));
+        }
+        page.dataset.languageSource = "snapshot";
+        const intro = page.querySelector(".intro-inner");
+        if (intro) intro.style.visibility = "visible";
+      }
+    }).catch(error => console.warn("Published header snapshot unavailable.", error));
+}
+
 // Preserve the selected episode when returning from a full visualization.
 const pageParams = new URLSearchParams(location.search);
 const requestedEpisode = pageParams.get("episode") || pageParams.get("review");
