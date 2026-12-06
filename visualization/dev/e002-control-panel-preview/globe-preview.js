@@ -657,6 +657,16 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
       }
       candidates.sort((a, b) => a.score - b.score);
       const chosen = candidates[0];
+      if (slot !== "B" && slot !== focus) {
+        const box = chosen.box;
+        const overlapsLabel = placed.some(other => box.left < other.right + 5 && box.right > other.left - 5 && box.top < other.bottom + 5 && box.bottom > other.top - 5);
+        const overlapsDot = Object.entries(screen).some(([otherSlot, other]) => rendered.includes(otherSlot) && otherSlot !== slot && other.x > box.left - 8 && other.x < box.right + 8 && other.y > box.top - 7 && other.y < box.bottom + 7);
+        const overlapsPanel = box.left < panelRight + 8 && box.bottom > panelRect.top - stageRect.top && box.top < panelRect.bottom - stageRect.top;
+        if (overlapsLabel || overlapsDot || overlapsPanel || box.left < 8 || box.right > width - 8 || box.top < 8 || box.bottom > height - 8) {
+          label.style.visibility = "hidden";
+          continue;
+        }
+      }
       label.style.left = `${chosen.box.left}px`; label.style.top = `${(chosen.box.top + chosen.box.bottom) / 2}px`;
       label.style.transform = "translateY(-50%)"; label.dataset.side = chosen.side;
       labelPlacement[slot] = { side: chosen.side, dy: chosen.dy };

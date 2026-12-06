@@ -23,8 +23,18 @@ function updateSharedControls(ui, playback) {
       choose.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m0 0 6-6m-6 6 6 6"/></svg><span>Choose another episode</span>';
       (ui.querySelector(".episodeHeader h1") || focus).before(choose);
     }
-    if (choose.href !== focus.href) choose.href = focus.href;
-    if (focus.target && choose.target !== focus.target) choose.target = focus.target;
+    // Navigation owns the return link. The title card is only a heading.
+    if (focus.hasAttribute("href")) {
+      const destination = new URL(focus.href);
+      const episode = new URLSearchParams(location.search).get("episode");
+      if (episode && !destination.searchParams.has("episode")) destination.searchParams.set("episode", episode);
+      if (choose.href !== destination.href) choose.href = destination.href;
+      choose.target = focus.target || "_top";
+      focus.removeAttribute("href");
+      focus.removeAttribute("target");
+      focus.removeAttribute("aria-label");
+      focus.tabIndex = -1;
+    }
     const heading = ui.querySelector(".episodeHeader h1");
     if (heading && choose.nextElementSibling !== heading) heading.before(choose);
   }
@@ -48,16 +58,17 @@ function updateSharedControls(ui, playback) {
 
   const sticky = ui.querySelector("#pairSticky, #e001PairSticky");
   if (sticky) {
-    const names = [...sticky.querySelectorAll("b")].filter(node => !node.closest("[hidden]"))
-      .map(node => node.textContent.trim()).filter(Boolean);
-    if (names.length >= 2) {
+    const chaser = sticky.querySelector(".pair-sticky-choices b, [class$='-pair-chaser'] b");
+    const target = sticky.querySelector(".pair-sticky-target b, [class$='-pair-target'] b, [class$='-pair-toggle'] b");
+    const names = [chaser?.textContent.trim(), target?.textContent.trim()];
+    if (names.every(Boolean)) {
       let pair = sticky.querySelector(".episode-pair-names");
       if (!pair) { pair = document.createElement("span"); pair.className = "episode-pair-names"; sticky.append(pair); }
-      const label = `${names[0]} + ${names.at(-1)}`;
+      const label = `${names[0]} + ${names[1]}`;
       if (pair.dataset.label !== label) {
         pair.dataset.label = label;
         pair.replaceChildren();
-        for (const [index, name] of [names[0], names.at(-1)].entries()) {
+        for (const [index, name] of names.entries()) {
           if (index) {
             const plus = document.createElement("span");
             plus.className = "episode-pair-plus";

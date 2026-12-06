@@ -2,7 +2,7 @@ import { dwellSatelliteName } from "../../shared/dwell-name.js";
 import { EPISODE_EARTH_COLOR } from "../../shared/episode-earth.js";
 import { formatEpisodeTime } from "../../shared/episode-time.js";
 import { dwellElapsed } from "../../shared/dwell-progress.js";
-import { placeEpisodeScreenLabels } from "./screen-label-layout.js?v=3";
+import { placeEpisodeScreenLabels } from "./screen-label-layout.js?v=4";
 import { installReferenceOrbitHover } from "./reference-orbit-hover.js";
 import { orientEarth } from "./earth-frame.js";
 import { eciRateForState } from "./orbital-playback.js";

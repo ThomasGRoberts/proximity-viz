@@ -35,7 +35,6 @@ export function placeEpisodeScreenLabels({ camera, sceneHost, participants, mark
       if (last) { if (side !== last.side) score += 10; if (dy !== last.dy) score += 4; }
       if (box.left < 8 || box.right > width - 8 || box.top < 8 || box.bottom > height - 8) score += 1000;
       if (panel && box.left < panel.right - stage.left + 8 && box.right > panel.left - stage.left && box.bottom > panel.top - stage.top && box.top < panel.bottom - stage.top) score += 400;
-      // Muted alternatives can sit behind passing labels; keep the selected pair legible.
       if (item.slot === "A" || item.slot === selected)
         for (const other of occupied) if (box.left < other.right + 5 && box.right > other.left - 5 && box.top < other.bottom + 5 && box.bottom > other.top - 5) score += 200;
       if (item.slot === "A" || item.slot === selected)
@@ -44,9 +43,18 @@ export function placeEpisodeScreenLabels({ camera, sceneHost, participants, mark
     }
     candidates.sort((a, b) => a.score - b.score);
     const chosen = candidates[0];
+    const muted = item.slot !== "A" && item.slot !== selected;
+    if (muted) {
+      const box = chosen.box;
+      const overlapsLabel = occupied.some(other => box.left < other.right + 5 && box.right > other.left - 5 && box.top < other.bottom + 5 && box.bottom > other.top - 5);
+      const overlapsDot = Object.entries(dots).some(([slot, other]) => slot !== item.slot && other.x > box.left - 8 && other.x < box.right + 8 && other.y > box.top - 7 && other.y < box.bottom + 7);
+      const overlapsPanel = panel && box.left < panel.right - stage.left + 8 && box.right > panel.left - stage.left && box.bottom > panel.top - stage.top && box.top < panel.bottom - stage.top;
+      label.hidden = !!(overlapsLabel || overlapsDot || overlapsPanel || box.left < 8 || box.right > width - 8 || box.top < 8 || box.bottom > height - 8);
+      if (label.hidden) continue;
+    }
     label.style.left = `${chosen.box.left}px`;
     label.style.top = `${(chosen.box.top + chosen.box.bottom) / 2}px`;
-    label.classList.toggle("is-muted", item.slot !== "A" && item.slot !== selected);
+    label.classList.toggle("is-muted", muted);
     previous.set(label, { side: chosen.side, dy: chosen.dy });
     occupied.push(chosen.box);
   }

@@ -1,0 +1,65 @@
+{
+  "schema": "espl-shared-review-v1",
+  "comments": [
+    {
+      "id": "227f3fd83f1a4cd293c005cbbb187167",
+      "createdAt": "2026-12-06T22:57:47+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "E-006-cell-0",
+      "label": "E-005 · Episode",
+      "x": 0.6639344262295082,
+      "y": 0.8295454545454546,
+      "text": "When a row is expanded, I still want to see those line separators in the original row area. Right now, only one separator remains upon expansion (the vertical one separating the Space Objects and Min Separation Distance area from the Period and Records area); I want all of them to stay.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "12807f3697c14043a30bc4ab250ced1b",
+      "createdAt": "2026-12-06T22:58:38+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "episodeTitle",
+      "label": "episode Title",
+      "x": 0.36082474226804123,
+      "y": 0.8950201884253028,
+      "text": "This episode title shouldn't have a glimmer effect on hover. It should have no effect on hover because clicking it should have no effect.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "083c21d9108d46d999a839391d4ae77b",
+      "createdAt": "2026-12-06T22:59:11+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "ui",
+      "label": "ui",
+      "x": 0.3507692307692308,
+      "y": 0.06302521008403361,
+      "text": "Clicking this \"Choose another episode\" button should go back to the table, but it should go back to the table with the most recently viewed episode expanded.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "672d7506e170499f8c7d1ff67a8b0e7e",
+      "createdAt": "2026-12-06T23:02:22+00:00",
+      "surface": "E-005",
+      "root": "panel",
+      "key": "scene",
+      "label": "3D globe",
+      "x": 0.6481481481481481,
+      "y": 0.5430916552667578,
+      "text": "Earlier, I made a comment saying that the unselected satellite (whether that's the unselected chaser or the unselected target, depending on the episode) should not have the same label overlap sequence. \n\nI actually want you to just go ahead and _remove_ the unselected label _when it overlaps with anything else_ (instead of just allowing the other thing to overlap it).",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "6f0c5aac791340de91ec7a930b900edb",
+      "createdAt": "2026-12-06T23:03:03+00:00",
+      "surface": "E-005",
+      "root": "panel",
+      "key": "pairSticky",
+      "label": "pairSticky",
+      "x": 0.8452012383900929,
+      "y": 0.38235294117647056,
+      "text": "This sticky header needs to preserve  the colors of the objects its describing. Always name the chaser first (with the yellow satellite dot inidcator) and then the target (always with the gray indicator).",
+      "appliesToAllEpisodes": true
+    }
+  ]
+}

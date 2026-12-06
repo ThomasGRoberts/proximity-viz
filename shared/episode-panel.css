@@ -134,15 +134,13 @@ body.e059-review .e059-workshop .e059-workshop-save-actions button{flex:1!import
 /* Keep the satellite identity dots beside the persistent pair names. */
 body[class*="-shared"] #ui .episode-pair-names{display:inline-flex!important;align-items:center;justify-content:center;gap:3px}
 body[class*="-shared"] #ui .episode-pair-dot{display:inline-block;flex:none;width:9px;height:9px;border:1px solid #565656;border-radius:50%;background:#eaaa00}
-body[class*="-shared"] #ui .episode-pair-dot-1{background:#aaa}
+body[class*="-shared"] #ui .episode-pair-dot-2{background:#aaa}
 body[class*="-shared"] #ui .episode-pair-plus{display:inline-block;margin:0 5px;color:#665d4d}
-/* The episode name uses the same quiet outlined card and hover shimmer everywhere. */
-body[class*="-shared"] #ui .episode-focus{position:relative;box-sizing:border-box;margin-top:10px!important;padding:8px 10px!important;border:1px solid #e2ded5!important;border-radius:9px!important;background:#fff!important;overflow:hidden!important;transition:border-color .18s ease,box-shadow .18s ease}
-body[class*="-shared"] #ui .episode-focus:hover,body[class*="-shared"] #ui .episode-focus:focus-within{border-color:#cfc6b5!important;box-shadow:0 2px 8px #0000000d!important}
-body[class*="-shared"] #ui .episode-focus::after{content:"";position:absolute;z-index:2;inset:-45% -80%;display:block!important;background:linear-gradient(115deg,transparent 39%,#ffffff00 44%,#ffffffc9 50%,#ffffff00 56%,transparent 61%);transform:translateX(-120%);pointer-events:none}
-body[class*="-shared"] #ui .episode-focus:is(:hover,:focus-within)::after{animation:episode-shared-card-shimmer .95s ease-out both}
-@keyframes episode-shared-card-shimmer{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
-@media(prefers-reduced-motion:reduce){body[class*="-shared"] #ui .episode-focus:is(:hover,:focus-within)::after{animation:none}}
+/* Episode titles are informational; the separate action above them navigates. */
+body[class*="-shared"] #ui .episode-focus{position:relative;box-sizing:border-box;margin-top:10px!important;padding:8px 10px!important;border:1px solid #e2ded5!important;border-radius:9px!important;background:#fff!important;overflow:hidden!important}
+body[class*="-shared"] #ui .episode-focus::after{display:none!important}
+body[class*="-shared"] #ui .episode-focus-link{cursor:default!important}
+body[class*="-shared"] #ui .episode-focus .titleEpisode{animation:none!important;transition:none!important;transform:none!important;background:none!important}
 /* The action treatment and playback spacing are shared by all full episodes. */
 body[class*="-shared"] #ui .episode-choose-icon{color:#777!important}
 body[class*="-shared"] #ui .episode-choose-icon svg{width:23px!important;height:23px!important}
