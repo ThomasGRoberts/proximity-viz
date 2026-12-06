@@ -233,11 +233,12 @@ async function loadPreview() {
     $("pageHost").replaceChildren(sourcePage);
     (await import(`../website-citation.js?website-review=${Date.now()}`)).installWebsiteCitation();
     annotate(); renderComments(); drawPins();
-    await import(`../website-language.js?website-review=${Date.now()}`);
+    const { languageReady } = await import(`../website-language.js?website-review=${Date.now()}`);
+    await languageReady;
     if (activePane !== pane) return;
     status(sourcePage.dataset.languageSource === "live"
       ? "Preview uses the current Website Language sheet. Spot comments save in this pane only."
-      : "Website Language sheet unavailable; showing the draft's fallback text. Spot comments still save locally.");
+      : "Website Language sheet unavailable; showing the last verified published text. Spot comments still save locally.");
   } catch (error) { status(`Could not load website page preview: ${error.message}`); }
 }
 

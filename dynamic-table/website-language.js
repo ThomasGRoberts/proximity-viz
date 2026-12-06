@@ -116,7 +116,7 @@ function csvRows(text) {
 async function loadStudentContributors() {
   const base = "https://docs.google.com/spreadsheets/d/e/2PACX-1vREf4bo6ZknVw_ITND5Rtfe8RJufodwkihs9GZBf5p_7tlE5wwgDPcPd9jFjFa2wF4WJP296jhPuApz/pub?output=csv";
   await Promise.all(["", "&gid=466308581&single=true"].map(async suffix => {
-    const response = await fetch(`${base}${suffix}&refresh=${Date.now()}`, {cache: "no-store", credentials: "omit"});
+    const response = await fetch(`${base}${suffix}`, { cache: "default", credentials: "omit", signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error(`ESPL Students returned ${response.status}`);
     const [headers, ...rows] = csvRows(await response.text());
     const field = (row, name) => String(row[headers.indexOf(name)] || "").trim();
@@ -179,7 +179,8 @@ function renderContributors(host, cell) {
     }
     item.append(link); list.append(item);
   }
-  host.replaceChildren(list);
+  const nextList = document.createElement("ul"); nextList.append(list);
+  if (host.innerHTML !== nextList.innerHTML) host.replaceChildren(...nextList.childNodes);
   const namesLine = host.closest(".contributors")?.querySelector("[data-espl-contributor-names]");
   if (namesLine) {
     const parts = document.createDocumentFragment();
@@ -191,40 +192,54 @@ function renderContributors(host, cell) {
       link.textContent = name;
       parts.append(link);
     });
-    namesLine.replaceChildren(parts);
+    const nextNames = document.createElement("span"); nextNames.append(parts);
+    if (namesLine.innerHTML !== nextNames.innerHTML) namesLine.replaceChildren(...nextNames.childNodes);
   }
 }
 
-try {
-  const response = await fetch(`${LANGUAGE_CSV}&refresh=${Date.now()}`, { cache: "no-store", credentials: "omit" });
-  if (!response.ok) throw new Error(`Website Language tab returned ${response.status}`);
-  const rows = csvRows(await response.text());
-  if (rows[0]?.[0]?.replace(/^\uFEFF/, "").trim() !== "Introduction HTML" || rows[0]?.[1]?.trim() !== "Contributors")
-    throw new Error("Website Language headers changed");
-  const [introduction = "", contributors = ""] = rows[1] || [];
-  if (!introduction.trim()) throw new Error("Website Language A2 is empty");
-  for (const page of document.querySelectorAll("[data-espl-episodes-page]")) {
-    page.querySelector("[data-espl-title]")?.replaceChildren(PAGE_TITLE);
-    page.querySelector("[data-espl-introduction]")?.replaceChildren(safeIntroduction(introduction));
-    page.dataset.languageSource = "live";
+async function refreshLanguage() {
+  try {
+    const response = await fetch(LANGUAGE_CSV, { cache: "default", credentials: "omit", signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error(`Website Language tab returned ${response.status}`);
+    const rows = csvRows(await response.text());
+    if (rows[0]?.[0]?.replace(/^\uFEFF/, "").trim() !== "Introduction HTML" || rows[0]?.[1]?.trim() !== "Contributors")
+      throw new Error("Website Language headers changed");
+    const [introduction = ""] = rows[1] || [];
+    if (!introduction.trim()) throw new Error("Website Language A2 is empty");
+    for (const page of document.querySelectorAll("[data-espl-episodes-page]")) {
+      page.querySelector("[data-espl-title]")?.replaceChildren(PAGE_TITLE);
+      const host = page.querySelector("[data-espl-introduction]");
+      if (host) {
+        const next = document.createElement("div"); next.append(safeIntroduction(introduction));
+        if (host.innerHTML !== next.innerHTML) host.replaceChildren(...next.childNodes);
+      }
+      page.dataset.languageSource = "live";
+    }
+  } catch (error) {
+    console.warn("Website language unavailable; showing the last verified published introduction.", error);
   }
-} catch (error) {
-  console.warn("Website language unavailable; the introductory panel is awaiting live text.", error);
 }
 
 // The table's publication record is the authority for its contributor roster.
-try {
-  const url = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRN6Pc85vfaqu_XEU4MQC9HTGckmU9k5AXtSXuy8iOp5uPUcOrbJdI1Lmklqtqp4IpAdQoO3TtrEZuR/pub?output=csv";
-  const response = await fetch(`${url}&refresh=${Date.now()}`, {cache: "no-store", credentials: "omit"});
-  if (!response.ok) throw new Error(`Publications sheet returned ${response.status}`);
-  const [headers, ...rows] = csvRows(await response.text());
-  const titleIndex = headers.indexOf("Title"), authorsIndex = headers.indexOf("Authors");
-  if (titleIndex < 0 || authorsIndex < 0) throw new Error("Publications headers changed");
-  const record = rows.find(row => row[titleIndex]?.trim() === PAGE_TITLE);
-  if (!record?.[authorsIndex]) throw new Error("Table publication record unavailable");
-  await loadStudentContributors();
-  for (const page of document.querySelectorAll("[data-espl-episodes-page]")) {
-    const people = page.querySelector("[data-espl-contributors]");
-    if (people) renderContributors(people, record[authorsIndex]);
-  }
-} catch (error) { console.warn("Table publication contributors unavailable.", error); }
+async function refreshContributors() {
+  try {
+    const url = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRN6Pc85vfaqu_XEU4MQC9HTGckmU9k5AXtSXuy8iOp5uPUcOrbJdI1Lmklqtqp4IpAdQoO3TtrEZuR/pub?output=csv";
+    const [response] = await Promise.all([
+      fetch(url, { cache: "default", credentials: "omit", signal: AbortSignal.timeout(10000) }),
+      loadStudentContributors(),
+    ]);
+    if (!response.ok) throw new Error(`Publications sheet returned ${response.status}`);
+    const [headers, ...rows] = csvRows(await response.text());
+    const titleIndex = headers.indexOf("Title"), authorsIndex = headers.indexOf("Authors");
+    if (titleIndex < 0 || authorsIndex < 0) throw new Error("Publications headers changed");
+    const record = rows.find(row => row[titleIndex]?.trim() === PAGE_TITLE);
+    if (!record?.[authorsIndex]) throw new Error("Table publication record unavailable");
+    for (const page of document.querySelectorAll("[data-espl-episodes-page]")) {
+      const people = page.querySelector("[data-espl-contributors]");
+      if (people) renderContributors(people, record[authorsIndex]);
+    }
+  } catch (error) { console.warn("Table publication contributors unavailable; showing the last verified roster.", error); }
+}
+
+export const languageReady = refreshLanguage();
+void refreshContributors();
