@@ -1,0 +1,15 @@
+{
+  "schema": "espl-website-review-v1",
+  "comments": [
+    {
+      "id": "ee314327fb2b4f8792bae6fd4088fc03",
+      "surface": "Website Page",
+      "spot": "repo-meta",
+      "x": 0.6015614140890108,
+      "y": 0.3861083364932105,
+      "text": "In the various citation styles, I notice that the name of this page (\"Episodes of Concerning Satellite Proximity\") appears twice; it should not.",
+      "createdAt": "2026-12-06T15:58:56+00:00",
+      "updatedAt": "2026-12-06T15:59:35+00:00"
+    }
+  ]
+}

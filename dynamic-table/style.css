@@ -1210,20 +1210,23 @@ html.embedded-table .table-wrap .expanded-row .expanded-inner{max-height:none!im
 .table-wrap th:nth-child(5) .metric-heading small{color:#888!important;font-size:9px!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;text-decoration:none!important}
 
 .table-wrap th:nth-child(5) .metric-heading small .table-glossary-label{text-decoration:underline dotted #cfc4aa!important;text-underline-offset:2px;cursor:help}
+.mobile-separation-heading{display:none}
 
 /* Mobile cards use the entire title line, followed by four equal metadata cells. */
 @media(max-width:760px){
-  .table-wrap tr.episode-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch}
+  .table-wrap tr.episode-row{grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important;align-items:stretch}
   .table-wrap tr.episode-row .episode-cell{grid-column:1/-1!important;grid-row:1!important;padding:13px 14px 11px!important}
   .table-wrap tr.episode-row .episode-heading{min-height:0;padding-right:0}
   .table-wrap tr.episode-row .episode-heading .episode-title{display:inline!important}
-  .table-wrap tr.episode-row .episode-heading .orbit-tag{position:static;display:inline-flex;margin:0 0 0 5px!important;transform:none;vertical-align:baseline;white-space:nowrap}
+  .table-wrap tr.episode-row .episode-heading .orbit-tag{position:static;display:inline-flex;margin:0 0 0 5px!important;transform:none;vertical-align:2px;white-space:nowrap}
   .table-wrap tr.episode-row .object-cell{grid-column:1!important;grid-row:2!important;padding:11px 10px 12px 14px!important;border-right:1px solid #e7e2d8!important}
   .table-wrap tr.episode-row .period-cell{grid-column:2!important;grid-row:2!important;min-height:0;padding:11px 14px 12px 10px!important;border-bottom:1px solid #e7e2d8!important}
   .table-wrap tr.episode-row .separation-column{grid-column:1!important;grid-row:3!important;padding:10px 10px 13px 14px!important;border-right:1px solid #e7e2d8!important}
   .table-wrap tr.episode-row .news-column{grid-column:2!important;grid-row:3!important;padding:10px 14px 13px 10px!important}
   .table-wrap tr.episode-row .object-cell::before,.table-wrap tr.episode-row .period-cell::before,
   .table-wrap tr.episode-row .separation-column::before,.table-wrap tr.episode-row .news-column::before{position:static!important;display:block!important;height:auto!important;min-height:0!important;margin:0 0 7px!important;color:#777;font:700 9px/1.25 Roboto,Arial,sans-serif!important;letter-spacing:.045em;text-align:center!important;text-transform:uppercase;white-space:normal!important;transform:none!important}
-  .table-wrap tr.episode-row .separation-column::before{content:"Min. separation distance"!important}
-  .table-wrap tr.episode-row .news-column::before{content:"Records"!important}
+  .table-wrap tr.episode-row .separation-column::before{content:none!important}
+  .table-wrap tr.episode-row .separation-column .mobile-separation-heading{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 7px;color:#777;font:700 9px/1.25 Roboto,Arial,sans-serif;letter-spacing:.045em;text-align:center;text-transform:uppercase}
+  .table-wrap tr.episode-row .separation-column .mobile-separation-heading small{color:#888;font:400 9px/1.2 Roboto,Arial,sans-serif;letter-spacing:0;text-transform:none}
+  .table-wrap tr.episode-row .news-column::before{content:"Tagged Records"!important}
 }

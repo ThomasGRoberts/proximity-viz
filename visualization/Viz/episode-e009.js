@@ -18,7 +18,7 @@ import { spaceTrackHistoryUrl } from "../../shared/tle-provenance.js";
 import { DOT_SCREEN_SIZE, dotTexture, fadingTrailGeometry, fadingTrailMaterial, miniMarkerScale } from "./relative-rendering.js?v=4";
 import { wireTimelineHover } from "./playback-shared.js?v=3";
 import { analyzeEpisode, exclusiveQualificationIntervals } from "./e001-analysis.js";
-import { drawOrbitalChart } from "../dev/e002-control-panel-preview/orbital-preview.js?v=5";
+import { drawOrbitalChart } from "../dev/e002-control-panel-preview/orbital-preview.js?v=6";
 import { installGlossary } from "../dev/e002-control-panel-preview/glossary.js?v=2";
 import { formatDwellDuration } from "../../shared/format-duration.js";
 import { launchSiteWithFlags } from "../../shared/launch-site-flags.js";

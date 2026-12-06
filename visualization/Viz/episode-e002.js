@@ -5,7 +5,7 @@ import { loadCurrentEpisodes, plottedObjects } from "../../shared/episode-feed.j
 import { safeEpisodeName } from "../../shared/episode-name.js";
 import { renderEstimatedMinimum } from "./estimate-ui.js?v=2";
 import { updatePlaybackCounter, wireSpeedButtons, wireTimelineHover } from "./playback-shared.js?v=3";
-import { CHART_PADDING, CHART_COLOR } from "./chart-style.js";
+import { CHART_PADDING, CHART_COLOR } from "./chart-style.js?v=2";
 import { formatDwellDuration } from "../../shared/format-duration.js";
 
 const $ = id => document.getElementById(id);

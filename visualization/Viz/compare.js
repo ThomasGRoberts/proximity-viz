@@ -45,7 +45,7 @@ import { loadCurrentEpisodes, episodeUtcInterval, episodeChapters } from "../../
 import { tleProvenance, spaceTrackHistoryUrl } from "../../shared/tle-provenance.js?v=4";
 import { renderEstimatedMinimum } from "./estimate-ui.js?v=2";
 import { updatePlaybackCounter, wireSpeedButtons, wireTimelineHover } from "./playback-shared.js?v=3";
-import { CHART_PADDING } from "./chart-style.js";
+import { CHART_PADDING } from "./chart-style.js?v=2";
 import { formatDwellDuration } from "../../shared/format-duration.js";
 import { miniLandTexture } from "./mini-scene-style.js?v=2";
 import { dwellSatelliteName } from "../../shared/dwell-name.js";
@@ -87,7 +87,7 @@ const $ = id => document.getElementById(id);
 const chapterMode = new URLSearchParams(location.search);
 const publicChapterView = chapterMode.get("published") === "1" || chapterMode.get("mini") === "1";
 const localChapterReview = publicChapterView || (chapterMode.get("dev") === "1" && ["localhost", "127.0.0.1"].includes(location.hostname));
-const localChartModule = localChapterReview ? await import("../dev/e002-control-panel-preview/orbital-preview.js?v=5") : null;
+const localChartModule = localChapterReview ? await import("../dev/e002-control-panel-preview/orbital-preview.js?v=6") : null;
 
 
 

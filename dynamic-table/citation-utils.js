@@ -9,10 +9,11 @@ export const citationStyles = [
 
 export function citationText(title, url, style) {
   const date = accessed();
-  if (style === "apa") return `${author}. (2026, November 23). ${title}. ${series}. Retrieved ${date}, from ${url}`;
-  if (style === "mla") return `${author}. “${title}.” ${series}, Georgia Institute of Technology, 23 Nov. 2026, ${url}. Accessed ${date}.`;
-  if (style === "un") return `${author}, “${title}”, ${series} (Atlanta, Georgia, Georgia Institute of Technology, 23 November 2026). Available at ${url} (accessed ${date}).`;
-  return `${author}, “${title},” ${series}, published ${published}, accessed ${date}, ${url}.`;
+  const sameAsSeries = title.trim().replace(/\s+/g, " ").toLowerCase() === series.toLowerCase();
+  if (style === "apa") return `${author}. (2026, November 23). ${title}.${sameAsSeries ? "" : ` ${series}.`} Retrieved ${date}, from ${url}`;
+  if (style === "mla") return `${author}. “${title}.” ${sameAsSeries ? "" : `${series}, `}Georgia Institute of Technology, 23 Nov. 2026, ${url}. Accessed ${date}.`;
+  if (style === "un") return `${author}, “${title}”${sameAsSeries ? "" : `, ${series}`} (Atlanta, Georgia, Georgia Institute of Technology, 23 November 2026). Available at ${url} (accessed ${date}).`;
+  return `${author}, “${title},”${sameAsSeries ? "" : ` ${series},`} published ${published}, accessed ${date}, ${url}.`;
 }
 
 // Synchronous fallback matters inside the lab site's cross-origin iframe.

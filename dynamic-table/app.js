@@ -1,4 +1,4 @@
-import { citationMenu, copyText } from "./citation-utils.js?v=3";
+import { citationMenu, copyText } from "./citation-utils.js?v=4";
 import { reserveTallestCard } from "./record-carousel-height.js";
 import { emojiForOwner, flagsForOwner } from "./flag-icons.js";
 import { renderSatelliteShortcodes } from "./satellite-shortcodes.js";
@@ -655,7 +655,7 @@ function expandedContent(row, data) {
     const viz = el("section", "visual-block");
     const target = new URLSearchParams(location.search).get("embed") === "1" || location.hostname === "thomasgroberts.github.io"
       ? `https://espl.ae.gatech.edu/research/models/proximity/?episode=${encodeURIComponent(publicId)}`
-      : new URL(episodeId === "E-001" ? "../visualization/e001/?v=13" : episodeId === "E-002" ? "../visualization/e002/?build=9" : `../visualization/Viz/compare.html?${localE003Review ? "dev=1&" : ""}episode=${publicId}&build=10`, location.href).href;
+      : new URL(episodeId === "E-001" ? "../visualization/e001/?v=14" : episodeId === "E-002" ? "../visualization/e002/?build=10" : `../visualization/Viz/compare.html?${localE003Review ? "dev=1&" : ""}episode=${publicId}&build=11`, location.href).href;
     viz.setAttribute("aria-label", `${publicId} orbital visualization`);
     const label = `Explore the interactive model for ${title(row)}`;
     const sceneLink = visualizationLink(target, label), actionLink = visualizationActionLink(target, label);
@@ -841,6 +841,12 @@ async function toggleRow(row) {
   window.scrollTo({ top: destination, behavior: reducedMotion.matches ? "instant" : "smooth" });
 }
 function periodNode(row) { const node = el("span", "period-label", periodInfo(row).label); const chapters = episodeChapters(row); node.title = chapters.length ? chapters.map(item => `${item.center} · ${item.widthHours} hours`).join("\n") : [fullDate(field(row, "Start Date", "Date")), fullDate(field(row, "End Date"))].filter(Boolean).join(" to "); return node; }
+function updateProximityCell(cell, row, key) {
+  if (key !== "distance") { cell.replaceChildren(proximityNode(row, key)); return; }
+  const heading = el("div", "mobile-separation-heading");
+  heading.append(el("span", "", "Min. Separation Distance"), el("small", "", "and relative speed at that time"));
+  cell.replaceChildren(heading, proximityNode(row, key));
+}
 function proximityNode(row, key) {
   const cell = el("div", "proximity-cell");
   const id = field(row, "ID"), metric = rowMetric(row, key);
@@ -1015,22 +1021,22 @@ function stageEpisodeAssets() {
   // Warm the exact full-page URLs and verified orbital files as soon as rows paint.
   // Network requests do not create hidden WebGL contexts or block interaction.
   const rows = state.live?.episodes || [];
-  const moduleVersions = { e003: 23, e005: 28, e006: 30, e008: 22, e009: 9, e016: 20, e059: 22 };
+  const moduleVersions = { e003: 24, e005: 29, e006: 31, e008: 23, e009: 10, e016: 21, e059: 23 };
   const assets = [
-    "../visualization/e001/?v=13", "../visualization/e002/?build=9",
-    "../visualization/Viz/compare.html?build=10", "../visualization/Viz/compare.html",
-    "../visualization/Viz/compare.html?published=1&embedded=1&episode=E-001&build=13",
-    "../visualization/Viz/episode-entry.js?v=52",
-    "../visualization/Viz/compare.js?v=39",
+    "../visualization/e001/?v=14", "../visualization/e002/?build=10",
+    "../visualization/Viz/compare.html?build=11", "../visualization/Viz/compare.html",
+    "../visualization/Viz/compare.html?published=1&embedded=1&episode=E-001&build=14",
+    "../visualization/Viz/episode-entry.js?v=53",
+    "../visualization/Viz/compare.js?v=40",
     "../visualization/Viz/vendor/three/three.module.js",
     "../visualization/Viz/vendor/countries-50m.json",
     "../visualization/Viz/data/cases.json", "../visualization/Viz/data/owners.json", "../visualization/Viz/data/satcat.json",
     "../visualization/Viz/data/tles_public/index.json",
     "../visualization/Viz/data/tles_public/40258.json",
     "../visualization/Viz/data/tles_public/39509.json",
-    "../visualization/dev/e002-control-panel-preview/app.js?v=31",
+    "../visualization/dev/e002-control-panel-preview/app.js?v=32",
     "../visualization/dev/e002-control-panel-preview/globe-preview.js?v=15",
-    "../visualization/dev/e002-control-panel-preview/orbital-preview.js?v=5",
+    "../visualization/dev/e002-control-panel-preview/orbital-preview.js?v=6",
     "../visualization/dev/e002/episode.json",
     "../visualization/dev/e002-control-panel-preview/space-track-e002.json",
     "../visualization/dev/e002-control-panel-preview/saved-camera-views.json",
@@ -1039,7 +1045,7 @@ function stageEpisodeAssets() {
     ...Object.keys(moduleVersions).map(name => name === "e009" ? "../visualization/Viz/data/e009/data/provenance.json" : `../visualization/dev/${name}/data/provenance.json`),
     "../visualization/dev/e002/data/provenance.json",
     ...rows.filter(row => hasEpisodeVisual(field(row, "ID")) && !["E-001", "E-002"].includes(field(row, "ID")))
-      .map(row => `../visualization/Viz/compare.html?episode=${encodeURIComponent(publicEpisodeId(row))}&build=10`),
+      .map(row => `../visualization/Viz/compare.html?episode=${encodeURIComponent(publicEpisodeId(row))}&build=11`),
   ];
   const seen = new Set();
   const queue = assets.map(path => new URL(path, location.href));
@@ -1409,7 +1415,7 @@ function render() {
     const orbitCell = el("td", "orbit-cell"); tr.append(orbitCell);
     const objectCell = el("td", "object-cell"); objectCell.append(objects(row, data)); tr.append(objectCell);
     const periodCell = el("td", "period-cell"); periodCell.append(periodNode(row)); tr.append(periodCell);
-    const separation = el("td", "separation-column"); separation.append(proximityNode(row, "distance")); tr.append(separation);
+    const separation = el("td", "separation-column"); updateProximityCell(separation, row, "distance"); tr.append(separation);
     const speed = el("td", "speed-column"); speed.append(proximityNode(row, "speed")); tr.append(speed);
     const newsCell = el("td", "news-column"); newsCell.append(newsIndicator(row, linkedDescriptions(row, data).length)); tr.append(newsCell, cue);
     tr.addEventListener("click", event => { if (matchMedia("(max-width:760px)").matches || !event.target.closest("button, a, input, select, .gterm")) toggleRow(row); });
@@ -1501,13 +1507,13 @@ async function init() {
       metrics.minimumDistance.speedMps = speed;
       const row = state.live.episodes?.find(item => item.ID === "E-002");
       const cell = document.querySelector('.episode-row[data-episode-id="E-002"] .separation-column');
-      if (row && cell) cell.replaceChildren(proximityNode(row, "distance"));
+      if (row && cell) updateProximityCell(cell, row, "distance");
     }).catch(error => console.warn("E-002 speed at closest approach unavailable", error));
     for (const catalog of [e003, e016, e059]) if (catalog?.records && state.live?.spaceTrack?.records) Object.assign(state.live.spaceTrack.records, catalog.records);
     for (const key of ["distance", "speed"]) {
       const cell = document.querySelector(`.episode-row[data-episode-id="E-002"] .${key === "distance" ? "separation-column" : "speed-column"}`);
       const row = state.live.episodes?.find(item => item.ID === "E-002");
-      if (cell && row) cell.replaceChildren(proximityNode(row, key));
+      if (cell && row) updateProximityCell(cell, row, key);
     }
     if (state.sort.key === "distance" || state.sort.key === "speed") render();
   });
@@ -1520,7 +1526,7 @@ async function init() {
       for (const key of ["distance", "speed"]) {
         const metric = metrics[key === "distance" ? "minimumDistance" : "minimumSpeed"];
         const cell = document.querySelector(`.episode-row[data-episode-id="${id}"] .${key === "distance" ? "separation-column" : "speed-column"}`);
-        if (metric && cell) cell.replaceChildren(proximityNode(row, key));
+        if (metric && cell) updateProximityCell(cell, row, key);
       }
       if (state.sort.key === "distance" || state.sort.key === "speed") render();
     }).catch(error => {

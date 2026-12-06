@@ -1,4 +1,4 @@
-import { CHART_COLOR } from "../../Viz/chart-style.js";
+import { CHART_COLOR } from "../../Viz/chart-style.js?v=2";
 import { analyzeEpisode, exclusiveQualificationIntervals } from "../../Viz/e001-analysis.js";
 
 const sgp4 = window.satellite;
@@ -141,7 +141,7 @@ export function drawOrbitalChart(canvas, samples, metric, { window, currentMs, t
   canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio); context.setTransform(ratio, 0, 0, ratio, 0, 0);
   context.clearRect(0, 0, width, height);
   let left = 52;
-  const right = width - 122, top = 11, bottom = height - 38;
+  const top = 11, bottom = height - 38;
   canvas.dataset.chartTop = String(top);
   canvas.dataset.chartBottom = String(bottom);
   canvas.dataset.bandY = String(bottom + 5);
@@ -173,6 +173,10 @@ export function drawOrbitalChart(canvas, samples, metric, { window, currentMs, t
   context.font = '9px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   const longestTick = Math.max(...ticks.map(value => context.measureText(tickLabel(value)).width));
   left = Math.max(left, Math.ceil(longestTick + 30));
+  const currentLabel = canvas.parentElement?.querySelector(".currentValue");
+  const labelStyle = currentLabel && getComputedStyle(currentLabel);
+  const labelGutter = labelStyle ? Number.parseFloat(labelStyle.right) + Number.parseFloat(labelStyle.width) : NaN;
+  const right = Math.max(left + 45, width - (Number.isFinite(labelGutter) ? labelGutter : 104));
   canvas.dataset.axisMax = max.toFixed(1);
   canvas.dataset.axisTarget = String(targetMax);
   const x = ms => left + (ms - viewStart) / viewSpan * (right - left);
@@ -191,7 +195,7 @@ export function drawOrbitalChart(canvas, samples, metric, { window, currentMs, t
   context.fillStyle = "#555"; context.font = '9px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'; context.textAlign = "center";
   context.fillText(title, 0, 0); context.restore();
   context.strokeStyle = CHART_COLOR.threshold; context.lineWidth = 1;
-  context.beginPath(); context.moveTo(left, y(visibleThreshold)); context.lineTo(right + 69, y(visibleThreshold)); context.stroke();
+  context.beginPath(); context.moveTo(left, y(visibleThreshold)); context.lineTo(width - 53, y(visibleThreshold)); context.stroke();
   if (Number.isFinite(markedMs) && markedMs >= viewStart && markedMs <= Math.min(viewEnd, currentMs)) {
     context.setLineDash([2, 3]); context.strokeStyle = "#8b806a"; context.lineWidth = 1;
     context.beginPath(); context.moveTo(x(markedMs), top); context.lineTo(x(markedMs), bottom); context.stroke(); context.setLineDash([]);

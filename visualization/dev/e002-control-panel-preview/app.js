@@ -1,7 +1,7 @@
 import { dwellSatelliteName } from "../../../shared/dwell-name.js";
 import { formatEpisodeTime } from "../../../shared/episode-time.js";
 import { wireTimelineHover } from "../../Viz/playback-shared.js?v=3";
-import { loadOrbitalPreview, preloadOrbitalElements, drawOrbitalChart, resetOrbitalChartScale } from "./orbital-preview.js?v=5";
+import { loadOrbitalPreview, preloadOrbitalElements, drawOrbitalChart, resetOrbitalChartScale } from "./orbital-preview.js?v=6";
 import { createGlobePreview } from "./globe-preview.js?v=15";
 import { reviewHref } from "../review-shell.js?v=6";
 import { loadCurrentEpisodes, episodeChapters } from "../../../shared/episode-feed.js?v=9";
@@ -11,7 +11,7 @@ import { createCameraWorkshop } from "./camera-workshop.js?v=3";
 import { formatDwellDuration } from "../../../shared/format-duration.js";
 import { dwellElapsed } from "../../../shared/dwell-progress.js";
 import { installEpisodeNavigation } from "../../../shared/episode-navigation.js?v=11";
-import { installPanelEnhancements, installEpisodeDescriptionToggle } from "../../Viz/panel-enhancements.js?v=16";
+import { installPanelEnhancements, installEpisodeDescriptionToggle } from "../../Viz/panel-enhancements.js?v=17";
 import { supportedUsa245Chapters } from "../e002/chapter-support.js";
 
 const $ = id => document.getElementById(id);

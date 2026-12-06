@@ -64,7 +64,9 @@ function installThresholdEditor(group) {
     const source = thresholdSource(group), top = Number(chart.dataset.chartTop), bottom = Number(chart.dataset.chartBottom);
     const max = Number(chart.dataset.chartMax), factor = Number(chart.dataset.chartFactor || 1);
     if (!source || !(bottom > top) || !(max > 0)) return;
-    const raw = gesture.value + (gesture.y - event.clientY) / (bottom - top) * max * factor;
+    const startFraction = Math.log1p(Math.max(0, gesture.value / factor)) / Math.log1p(max);
+    const fraction = Math.max(0, Math.min(1, startFraction + (gesture.y - event.clientY) / (bottom - top)));
+    const raw = Math.expm1(fraction * Math.log1p(max)) * factor;
     const step = isDistance(group) ? 1 : 1;
     const value = Math.max(0, Math.min(Number(source.max) || max * factor, Math.round(raw / step) * step));
     if (Number(source.value) !== value) {

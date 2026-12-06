@@ -1,0 +1,89 @@
+{
+  "schema": "espl-shared-review-v1",
+  "comments": [
+    {
+      "id": "582a592448444e8597c0d3037f2086e5",
+      "createdAt": "2026-12-06T15:53:09+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "E-006-cell-2",
+      "label": "E-005 · Space objects",
+      "x": 0.8633879781420765,
+      "y": 0.22459893048128343,
+      "text": "I see the four-square look here, and while I like it, I see that the Space Objects quadrant it not big enough to house the longer-named objects and their COSPAR IDs all on one line. So please make the left two squares of the quadrant wider: try 2/3 width (leaving 1/3 width to the time period and the records).",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "82660fd146604622b941ab70bfcb5c1a",
+      "createdAt": "2026-12-06T15:54:07+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "heading-4",
+      "label": "Column heading · Minimum separation distance",
+      "x": 0.04501229944560708,
+      "y": 0.4665610142630745,
+      "text": "Subtitle should read \"and relative speed at that time\"",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "4efbfe6265164baeb94e10b55849a318",
+      "createdAt": "2026-12-06T15:54:21+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "E-006-cell-4",
+      "label": "E-005 · Minimum separation distance",
+      "x": 0.7431693989071039,
+      "y": 0.5270509746690295,
+      "text": "You're missing the \"and relative speed at that time\" subtitle. Please add that.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "d563ac2828f149a597120826aadf268b",
+      "createdAt": "2026-12-06T15:54:33+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "E-006-cell-6",
+      "label": "E-005 · Records",
+      "x": 0.825136612021858,
+      "y": 0.35359116022099446,
+      "text": "Title here should read \"Tagged Records\"",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "b9094c25409a460abb8cbd4871569c0d",
+      "createdAt": "2026-12-06T15:55:29+00:00",
+      "surface": "Library",
+      "root": "table",
+      "key": "E-001-cell-0",
+      "label": "E-001 · Episode",
+      "x": 0.5409836065573771,
+      "y": 0.6621968283582089,
+      "text": "I notice that the GEO/LEO chip appears a bit lower relative to its own baseline than it should: raise that up a bit here on mobile",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "6c31b5d868244a62a5a522f27daa7301",
+      "createdAt": "2026-12-06T15:56:26+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "speedChartGroup",
+      "label": "speed Chart Group",
+      "x": 0.8996655518394648,
+      "y": 0.42997685185185186,
+      "text": "When I click to edit the separation distance or relative speed thresholds, the textbox that appears to type in a new value is way too wide (extending too far to the left); please shrink it down. It only needs to fit like four digits or so.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "3d848aa1cb2b405aae845d008457e83b",
+      "createdAt": "2026-12-06T15:57:23+00:00",
+      "surface": "E-001",
+      "root": "panel",
+      "key": "speedChart",
+      "label": "speed Chart",
+      "x": 0.5384615384615384,
+      "y": 0.5397177419354838,
+      "text": "Both the separation distance and relative speed charts can be wider: I see a gap between their rightmost edge and the left edge of their data label.",
+      "appliesToAllEpisodes": true
+    }
+  ]
+}
