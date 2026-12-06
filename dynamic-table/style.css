@@ -1102,6 +1102,12 @@ html.mobile-review-frame .table-comment-drawer{top:54px}
 .episode-utilities{position:absolute;z-index:35;top:14px;right:14px;display:flex;align-items:center;gap:13px;padding:0;border:0;background:transparent;box-shadow:none;backdrop-filter:none}
 .episode-utility{appearance:none;display:inline-flex;align-items:center;gap:4px;padding:3px 0;border:0;background:transparent;color:#665c4a;font:400 11px/1.2 Roboto,Arial,sans-serif;text-decoration:none;text-shadow:0 0 5px #fffcf6,0 0 9px #fffcf6;white-space:nowrap;cursor:pointer}
 .episode-utility svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #fffcf6)}
+.episode-utility-copy{gap:.35rem;padding:.3rem .4rem;color:#555;font:400 .75rem/1 Roboto,Arial,sans-serif;text-shadow:none}
+.episode-utility-copy svg{width:1rem;height:1rem;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;filter:none}
+.episode-utility-copy .copy-icon{display:inline-flex}
+.episode-utility-copy .check-icon{display:none}
+.episode-utility-copy.copied .copy-icon{display:none}
+.episode-utility-copy.copied .check-icon{display:inline-flex}
 .episode-utility-close{appearance:none;display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid #665c4a;border-radius:50%;background:transparent;color:#665c4a;cursor:pointer}
 .episode-utility-close svg{display:block;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .episode-utility-close:hover{background:#665c4a;color:#fff;text-shadow:none}

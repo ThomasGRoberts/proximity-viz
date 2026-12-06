@@ -1,0 +1,14 @@
+{
+  "schema": "espl-website-review-v1",
+  "comments": [
+    {
+      "id": "50db922105014cbcb8d1c067dc63b587",
+      "surface": "Website Page",
+      "spot": "table",
+      "x": 0.860655737704918,
+      "y": 0.1552610941940005,
+      "text": "Does the copy link icon look exactly the like the one in the upper right corner of the biocards on the People page? I don't think so; please correct.",
+      "createdAt": "2026-12-06T23:32:18+00:00"
+    }
+  ]
+}

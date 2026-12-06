@@ -679,15 +679,24 @@ function expandedContent(row, data) {
     const canonicalUrl = `https://espl.ae.gatech.edu/research/tables/proximity/?episode=${encodeURIComponent(publicId)}`;
     const copy = async value => {
       manualCopy.hidden = true;
-      if (await copyText(value)) return;
+      if (await copyText(value)) return true;
       manualCopy.value = value;
       manualCopy.hidden = false;
       manualCopy.focus(); manualCopy.select();
+      return false;
     };
-    const share = el("button", "episode-utility");
-    share.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2 2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy link</span>';
+    const share = el("button", "episode-utility episode-utility-copy");
+    share.innerHTML = '<span class="copy-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect height="13" rx="2" ry="2" width="13" x="9" y="9"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></span><span class="check-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span class="copy-text">Copy link</span>';
     share.type = "button";
-    share.addEventListener("click", () => copy(canonicalUrl));
+    share.setAttribute("aria-label", "Copy episode link");
+    let copyReset;
+    share.addEventListener("click", async () => {
+      if (!await copy(canonicalUrl)) { clearTimeout(copyReset); share.classList.remove("copied"); share.setAttribute("aria-label", "Copy episode link"); return; }
+      share.classList.add("copied");
+      share.setAttribute("aria-label", "Episode link copied");
+      clearTimeout(copyReset);
+      copyReset = setTimeout(() => { share.classList.remove("copied"); share.setAttribute("aria-label", "Copy episode link"); }, 1800);
+    });
     const cite = citationMenu({ title: title(row), url: canonicalUrl, onCopy: copy });
     const close = el("button", "episode-utility-close");
     close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg>';
