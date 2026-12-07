@@ -25,7 +25,8 @@ export function placeEpisodeScreenLabels({ camera, sceneHost, participants, mark
     const occluded = fromEarth.addScaledVector(ray, fraction).length() < 1 && fraction < .99;
     const visible = projected.z < 1 && x > 8 && x < width - 8 && y > 8 && y < height - 8 && !occluded;
     marker.visible = visible; label.hidden = !visible || (item.slot !== "A" && item.slot !== selected);
-    if (visible) dots[item.slot] = { x, y };
+    // Unlabeled background objects must not move the two active labels.
+    if (visible && !label.hidden) dots[item.slot] = { x, y };
   }
   for (const item of ordered) {
     const dot = dots[item.slot], label = labels[item.slot];

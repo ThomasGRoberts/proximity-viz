@@ -1,0 +1,29 @@
+{
+  "schema": "espl-shared-review-v1",
+  "comments": [
+    {
+      "id": "896f61c329ba4689ad15ccd43238fbea",
+      "createdAt": "2026-12-07T11:43:10+00:00",
+      "surface": "E-006",
+      "root": "panel",
+      "key": "scene",
+      "label": "3D globe",
+      "x": 0.6587301587301587,
+      "y": 0.5745554035567716,
+      "text": "Even though you've removed the label on the unselected third satellite (good! thank you!), I see that third object's movement is still moving around the other labels. Please stop it from doing that.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "dfc5253026af4caf8167d9b5e654c92c",
+      "createdAt": "2026-12-07T11:44:42+00:00",
+      "surface": "E-006",
+      "root": "panel",
+      "key": "projectLink",
+      "label": "projectLink",
+      "x": 0.5434782608695652,
+      "y": 0.4782608695652174,
+      "text": "The \"About this project\" link sometimes lives right on top of the gray Earth. In those cases, you can't read the text. Can you add a white background cast to that text? It should be unnoticeable in cases when that texdt is over a white background, but then would come in handy when it happens to unfurl over the gray Earth.",
+      "appliesToAllEpisodes": true
+    }
+  ]
+}

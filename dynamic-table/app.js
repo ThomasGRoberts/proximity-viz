@@ -655,7 +655,7 @@ function expandedContent(row, data) {
     const viz = el("section", "visual-block");
     const target = new URLSearchParams(location.search).get("embed") === "1" || location.hostname === "thomasgroberts.github.io"
       ? `https://espl.ae.gatech.edu/research/models/proximity/?episode=${encodeURIComponent(publicId)}`
-      : new URL(episodeId === "E-001" ? "../visualization/e001/?v=14" : episodeId === "E-002" ? "../visualization/e002/?build=10" : `../visualization/Viz/compare.html?${localE003Review ? "dev=1&" : ""}episode=${publicId}&build=11`, location.href).href;
+      : new URL(episodeId === "E-001" ? "../visualization/e001/?v=15" : episodeId === "E-002" ? "../visualization/e002/?build=11" : `../visualization/Viz/compare.html?${localE003Review ? "dev=1&" : ""}episode=${publicId}&build=12`, location.href).href;
     viz.setAttribute("aria-label", `${publicId} orbital visualization`);
     const label = `Explore the interactive model for ${title(row)}`;
     const sceneLink = visualizationLink(target, label), actionLink = visualizationActionLink(target, label);
@@ -982,7 +982,7 @@ function prewarmE001() {
   warmedE001Frame = el("iframe", "e001-mini");
   warmedE001Frame.dataset.miniBaseHeight = "450";
   revealMiniAsOneScene(warmedE001Frame);
-  warmedE001Frame.src = new URL("../visualization/Viz/compare.html?mini=1&episode=E-001&table=33", location.href).href;
+  warmedE001Frame.src = new URL("../visualization/Viz/compare.html?mini=1&episode=E-001&table=34", location.href).href;
   warmedE001Frame.title = "Animated E-001 satellite-centered orbital reconstruction";
   warmedE001Frame.tabIndex = -1; warmedE001Frame.setAttribute("aria-hidden", "true");
   warmedE001Host.append(warmedE001Frame); table.append(warmedE001Host);
@@ -1016,7 +1016,7 @@ function prewarmE005() {
   warmedE005Host = el("div", "orbital-preview e005-prewarm");
   warmedE005Frame = el("iframe", "e005-mini");
   revealMiniAsOneScene(warmedE005Frame);
-  warmedE005Frame.src = new URL("../visualization/Viz/compare.html?mini=1&asset=E-005&table=34", location.href).href;
+  warmedE005Frame.src = new URL("../visualization/Viz/compare.html?mini=1&asset=E-005&table=35", location.href).href;
   warmedE005Frame.title = `Animated ${state.live?.episodes?.find(row => row.ID === "E-005")?.["Episode ID"] || "E-004"} miniature orbital reconstruction`;
   warmedE005Frame.tabIndex = -1; warmedE005Frame.setAttribute("aria-hidden", "true");
   warmedE005Host.append(warmedE005Frame); table.append(warmedE005Host);
@@ -1030,21 +1030,21 @@ function stageEpisodeAssets() {
   // Warm the exact full-page URLs and verified orbital files as soon as rows paint.
   // Network requests do not create hidden WebGL contexts or block interaction.
   const rows = state.live?.episodes || [];
-  const moduleVersions = { e003: 24, e005: 29, e006: 31, e008: 23, e009: 10, e016: 21, e059: 23 };
+  const moduleVersions = { e003: 27, e005: 32, e006: 34, e008: 26, e009: 13, e016: 24, e059: 26 };
   const assets = [
-    "../visualization/e001/?v=14", "../visualization/e002/?build=10",
-    "../visualization/Viz/compare.html?build=11", "../visualization/Viz/compare.html",
-    "../visualization/Viz/compare.html?published=1&embedded=1&episode=E-001&build=14",
-    "../visualization/Viz/episode-entry.js?v=55",
-    "../visualization/Viz/compare.js?v=40",
+    "../visualization/e001/?v=15", "../visualization/e002/?build=11",
+    "../visualization/Viz/compare.html?build=12", "../visualization/Viz/compare.html",
+    "../visualization/Viz/compare.html?published=1&embedded=1&episode=E-001&build=15",
+    "../visualization/Viz/episode-entry.js?v=56",
+    "../visualization/Viz/compare.js?v=41",
     "../visualization/Viz/vendor/three/three.module.js",
     "../visualization/Viz/vendor/countries-50m.json",
     "../visualization/Viz/data/cases.json", "../visualization/Viz/data/owners.json", "../visualization/Viz/data/satcat.json",
     "../visualization/Viz/data/tles_public/index.json",
     "../visualization/Viz/data/tles_public/40258.json",
     "../visualization/Viz/data/tles_public/39509.json",
-    "../visualization/dev/e002-control-panel-preview/app.js?v=34",
-    "../visualization/dev/e002-control-panel-preview/globe-preview.js?v=15",
+    "../visualization/dev/e002-control-panel-preview/app.js?v=35",
+    "../visualization/dev/e002-control-panel-preview/globe-preview.js?v=18",
     "../visualization/dev/e002-control-panel-preview/orbital-preview.js?v=6",
     "../visualization/dev/e002/episode.json",
     "../visualization/dev/e002-control-panel-preview/space-track-e002.json",
@@ -1054,7 +1054,7 @@ function stageEpisodeAssets() {
     ...Object.keys(moduleVersions).map(name => name === "e009" ? "../visualization/Viz/data/e009/data/provenance.json" : `../visualization/dev/${name}/data/provenance.json`),
     "../visualization/dev/e002/data/provenance.json",
     ...rows.filter(row => hasEpisodeVisual(field(row, "ID")) && !["E-001", "E-002"].includes(field(row, "ID")))
-      .map(row => `../visualization/Viz/compare.html?episode=${encodeURIComponent(publicEpisodeId(row))}&build=11`),
+      .map(row => `../visualization/Viz/compare.html?episode=${encodeURIComponent(publicEpisodeId(row))}&build=12`),
   ];
   const seen = new Set();
   const queue = assets.map(path => new URL(path, location.href));
@@ -1085,7 +1085,7 @@ function stageEpisodeAssets() {
     }
   };
   void Promise.allSettled(Array.from({ length: 4 }, worker));
-  for (const path of ["../visualization/Viz/episode-entry.js?v=55", "../visualization/e001/public.js?v=21", "../visualization/dev/e002-control-panel-preview/app.js?v=34"]) {
+  for (const path of ["../visualization/Viz/episode-entry.js?v=56", "../visualization/e001/public.js?v=21", "../visualization/dev/e002-control-panel-preview/app.js?v=35"]) {
     const link = document.createElement("link");
     link.rel = "modulepreload";
     link.href = new URL(path, location.href).href;
@@ -1261,8 +1261,8 @@ function startPreview(row) {
     frame.tabIndex = -1; frame.setAttribute("aria-hidden", "true");
     frame.src = new URL(episodeId === "E-002"
       ? "../visualization/dev/e002-control-panel-preview/table-mini.html?table=36"
-      : episodeId === "E-001" ? "../visualization/Viz/compare.html?mini=1&episode=E-001&table=33"
-      : `../visualization/Viz/compare.html?mini=1&asset=${episodeId}&table=34`, location.href).href;
+      : episodeId === "E-001" ? "../visualization/Viz/compare.html?mini=1&episode=E-001&table=34"
+      : `../visualization/Viz/compare.html?mini=1&asset=${episodeId}&table=35`, location.href).href;
     host.replaceChildren(frame);
     miniFrame = frame; miniBackdropHost = host;
     revealMiniAsOneScene(frame);
@@ -1326,7 +1326,7 @@ function startPreview(row) {
   if (["E-003", "E-005", "E-006", "E-008", "E-016", "E-059", "E-009"].includes(episodeId)) {
     const frame = el("iframe", `e${episodeId.slice(2)}-mini`);
     revealMiniAsOneScene(frame);
-    frame.src = new URL(`../visualization/Viz/compare.html?mini=1&asset=${episodeId}&table=34`, location.href).href;
+    frame.src = new URL(`../visualization/Viz/compare.html?mini=1&asset=${episodeId}&table=35`, location.href).href;
     frame.title = `Animated ${publicEpisodeId(row)} miniature orbital reconstruction`;
     frame.tabIndex = -1; frame.setAttribute("aria-hidden", "true");
     host.replaceChildren(frame);

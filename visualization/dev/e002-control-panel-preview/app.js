@@ -2,7 +2,7 @@ import { dwellSatelliteName } from "../../../shared/dwell-name.js";
 import { formatEpisodeTime } from "../../../shared/episode-time.js";
 import { wireTimelineHover } from "../../Viz/playback-shared.js?v=3";
 import { loadOrbitalPreview, preloadOrbitalElements, drawOrbitalChart, resetOrbitalChartScale } from "./orbital-preview.js?v=6";
-import { createGlobePreview } from "./globe-preview.js?v=17";
+import { createGlobePreview } from "./globe-preview.js?v=18";
 import { reviewHref } from "../review-shell.js?v=6";
 import { loadCurrentEpisodes, episodeChapters } from "../../../shared/episode-feed.js?v=9";
 import { safeEpisodeName, episodeNameText } from "../../../shared/episode-name.js";

@@ -13,7 +13,7 @@
   <script type="importmap">{"imports":{"three":"../../Viz/vendor/three/three.module.js","three/addons/":"../../Viz/vendor/three/addons/"}}</script>
   <script src="../../Viz/vendor/satellite/satellite.min.js"></script>
 <link rel="stylesheet" href="../../../shared/episode-loading.css?v=11">
-<link rel="stylesheet" href="../../../shared/episode-panel.css?v=19">
+<link rel="stylesheet" href="../../../shared/episode-panel.css?v=20">
   <style>#episodeLoading{background:#fff}</style>
   <link rel="stylesheet" href="../../../shared/episode-description.css">
   <link rel="stylesheet" href="../../Viz/panel-enhancements.css?v=12">
@@ -29,7 +29,7 @@
       <div id="scene"></div><div id="satelliteScreenLabels"></div>
       <div id="chapterTransition" class="chapter-transition" role="status" aria-live="polite" hidden><div class="chapter-transition-dots" aria-hidden="true"><i></i><i></i><i></i></div><strong id="chapterTransitionMessage">Moving through the episode</strong><span id="chapterTransitionDates"><span id="chapterFromDate"></span><span class="chapter-date-arrow" aria-hidden="true">→</span><span id="chapterToDate"></span></span></div>
       <div id="cameraControls" aria-label="3D view controls" hidden>
-        <a id="projectLink" data-spot-key="projectLink" href="https://espl.ae.gatech.edu/research/projects/proximity/" target="_top" aria-label="About this project" title="About this project"><span class="projectLinkIcon" aria-hidden="true"><canvas id="projectFlourishCanvas" width="116" height="116"></canvas></span><span class="projectLinkLabel">About this project<svg class="projectLinkArrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-2"/></svg></span></a>
+        <a id="projectLink" data-spot-key="projectLink" href="https://espl.ae.gatech.edu/research/projects/proximity/" target="_top" aria-label="About this project" title="About this project"><span class="projectLinkIcon" aria-hidden="true"><canvas id="projectFlourishCanvas" width="116" height="116"></canvas></span><span class="projectLinkLabel"><span class="projectLinkText">About this project</span><svg class="projectLinkArrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-2"/></svg></span></a>
         <button id="zoomInBtn" data-spot-key="zoomInBtn" class="cameraBtn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
         <button id="zoomOutBtn" data-spot-key="zoomOutBtn" class="cameraBtn" type="button" title="Zoom out" aria-label="Zoom out">−</button>
         <button id="modeBtn" data-spot-key="modeBtn" class="cameraBtn modeBtn" type="button" title="Switch to ECI view" aria-label="Switch to ECI view"></button>
@@ -77,7 +77,7 @@
     </aside>
   </main>
   <a id="gtLogo" data-spot-key="gtLogo" href="https://espl.ae.gatech.edu/" target="_top" aria-label="Engineering Space Policy Laboratory home"><img src="../../Viz/assets/ESPL.png" alt=""></a>
-  <script type="module" src="app.js?v=34"></script>
+  <script type="module" src="app.js?v=35"></script>
   <script type="module" src="../../Viz/mode-button-icon.js?v=3"></script>
   <script type="module" src="../../Viz/project-flourish.js"></script>
   <script type="module" src="../../../shared/episode-loading.js?v=3"></script>

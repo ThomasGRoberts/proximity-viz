@@ -651,7 +651,7 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
         if (box.left < 8 || box.right > width - 8 || box.top < 8 || box.bottom > height - 8) score += 1000;
         if (box.left < panelRight + 8 && box.bottom > panelRect.top - stageRect.top && box.top < panelRect.bottom - stageRect.top) score += 400;
         for (const other of placed) if (box.left < other.right + 5 && box.right > other.left - 5 && box.top < other.bottom + 5 && box.bottom > other.top - 5) score += 200;
-        for (const [otherSlot, otherDot] of Object.entries(screen)) if (otherSlot !== slot && otherDot.x > box.left - 8 && otherDot.x < box.right + 8 && otherDot.y > box.top - 7 && otherDot.y < box.bottom + 7) score += 30;
+        for (const [otherSlot, otherDot] of Object.entries(screen)) if (otherSlot !== slot && labels[otherSlot].style.visibility === "visible" && otherDot.x > box.left - 8 && otherDot.x < box.right + 8 && otherDot.y > box.top - 7 && otherDot.y < box.bottom + 7) score += 30;
         candidates.push({ side, dy, box, score });
       }
       candidates.sort((a, b) => a.score - b.score);

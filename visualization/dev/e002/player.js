@@ -493,9 +493,10 @@ function animate(now) {
     if (labels.A) labels.A.textContent = 'Kosmos 2542';
     if (labels.B) labels.B.textContent = 'USA 245';
     if (labels.C) labels.C.textContent = 'Kosmos 2543';
-    const abCollide = screen.A && screen.B && Math.abs(screen.A.y - screen.B.y) < 22 && Math.abs(screen.B.x - screen.A.x) < 110;
-    if (labels.A) labels.A.style.transform = abCollide ? 'translateY(calc(-100% - 7px))' : 'translateY(-50%)';
-    if (labels.B) labels.B.style.transform = abCollide ? 'translateY(6px)' : 'translateY(-50%)';
+    const moving = screen[data.nearer];
+    const pairCollides = labels[data.nearer]?.style.visibility === 'visible' && labels.B?.style.visibility === 'visible' && moving && screen.B && Math.abs(moving.y - screen.B.y) < 22 && Math.abs(screen.B.x - moving.x) < 110;
+    for (const slot of ['A', 'C']) if (labels[slot]) labels[slot].style.transform = slot === data.nearer && pairCollides ? 'translateY(calc(-100% - 7px))' : 'translateY(-50%)';
+    if (labels.B) labels.B.style.transform = pairCollides ? 'translateY(6px)' : 'translateY(-50%)';
   }
   renderer.render(scene, camera);
 }
