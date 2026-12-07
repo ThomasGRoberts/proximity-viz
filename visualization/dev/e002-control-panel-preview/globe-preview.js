@@ -294,6 +294,7 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
   }
   const earthOccludes = (point, eye) => earthClearance(point, eye) < 0;
   renderer.domElement.addEventListener("pointermove", event => {
+    if (mode !== "relative") { orbitTooltip.hidden = true; return; }
     const geometry = referenceOrbit.geometry.getAttribute("position");
     if (!referenceOrbit.visible || !geometry || geometry.count < 2) { orbitTooltip.hidden = true; return; }
     const rect = renderer.domElement.getBoundingClientRect();
@@ -521,6 +522,7 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
   }
   function syncModeButton() {
     const button = document.getElementById("modeBtn"), relative = mode === "relative";
+    if (!relative) orbitTooltip.hidden = true;
     const locked = fullEarthEci(currentWindow?.id, focus);
     button.disabled = locked;
     button.title = locked ? "Full Earth ECI view for this pair and chapter" : relative ? "Switch to ECI view" : "Switch to relative motion";

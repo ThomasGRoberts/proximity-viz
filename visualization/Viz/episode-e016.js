@@ -3,7 +3,7 @@ import { EPISODE_EARTH_COLOR } from "../../shared/episode-earth.js";
 import { formatEpisodeTime } from "../../shared/episode-time.js";
 import { dwellElapsed } from "../../shared/dwell-progress.js";
 import { placeEpisodeScreenLabels } from "./screen-label-layout.js?v=6";
-import { installReferenceOrbitHover } from "./reference-orbit-hover.js";
+import { installReferenceOrbitHover } from "./reference-orbit-hover.js?v=2";
 import { orientEarth } from "./earth-frame.js";
 import { eciRateForState } from "./orbital-playback.js";
 import { miniLandTexture } from "./mini-scene-style.js?v=2";
@@ -196,6 +196,7 @@ async function start() {
   referenceOrbit.renderOrder = 2; referenceOrbit.frustumCulled = false; scene.add(referenceOrbit);
   if (!miniScene && !panelPreview) installReferenceOrbitHover({
     canvas: renderer.domElement, camera, orbit: referenceOrbit, earth,
+    enabled: () => mode === "relative",
     description: () => {
       const reference = participants.find(item => item.slot === referenceSlot);
       const moving = participants.find(item => item.slot === (referenceSlot === "A" ? selected : "A"));

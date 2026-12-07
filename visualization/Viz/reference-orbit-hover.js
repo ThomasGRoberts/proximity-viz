@@ -1,6 +1,6 @@
 // Screen-space picking keeps a thin reference orbit easy to discover without
 // making the rest of the globe canvas an oversized hover target.
-export function installReferenceOrbitHover({ canvas, camera, orbit, earth, description }) {
+export function installReferenceOrbitHover({ canvas, camera, orbit, earth, description, enabled = () => true }) {
   const tooltip = document.createElement("div");
   tooltip.className = "reference-orbit-tooltip";
   tooltip.hidden = true;
@@ -12,8 +12,15 @@ export function installReferenceOrbitHover({ canvas, camera, orbit, earth, descr
   const a = { x: 0, y: 0 }, b = { x: 0, y: 0 };
   let last = null;
   const hide = () => { tooltip.hidden = true; canvas.style.cursor = ""; };
+  let monitoring = false;
+  const monitorMode = () => {
+    if (tooltip.hidden) { monitoring = false; return; }
+    if (!enabled()) { hide(); monitoring = false; return; }
+    requestAnimationFrame(monitorMode);
+  };
   canvas.addEventListener("pointerleave", hide);
   canvas.addEventListener("pointermove", event => {
+    if (!enabled()) { hide(); return; }
     const line = typeof orbit === "function" ? orbit() : orbit;
     const position = line?.geometry?.getAttribute("position");
     if (!line?.visible || !position || position.count < 2) { hide(); return; }
@@ -65,6 +72,7 @@ export function installReferenceOrbitHover({ canvas, camera, orbit, earth, descr
       tooltip.append(document.createTextNode(label.slice(start))); last = label;
     }
     tooltip.hidden = false;
+    if (!monitoring) { monitoring = true; requestAnimationFrame(monitorMode); }
     tooltip.style.left = `${Math.min(innerWidth - tooltip.offsetWidth - 12, event.clientX + 14)}px`;
     tooltip.style.top = `${Math.min(innerHeight - tooltip.offsetHeight - 12, event.clientY + 16)}px`;
     canvas.style.cursor = "help";

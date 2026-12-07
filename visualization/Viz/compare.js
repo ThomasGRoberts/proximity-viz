@@ -37,7 +37,7 @@ import { sampleEpisode, analyzeEpisode, exclusiveQualificationIntervals } from "
 import { dwellElapsed } from "../../shared/dwell-progress.js";
 import { safeEpisodeName, episodeNameText } from "../../shared/episode-name.js";
 import { relativeCameraFrame, relativeFitDistance } from "./relative-camera.js";
-import { installReferenceOrbitHover } from "./reference-orbit-hover.js";
+import { installReferenceOrbitHover } from "./reference-orbit-hover.js?v=2";
 import { FULL_MARKER_DIAMETER_PX, SATELLITE_STYLES, dotTexture, fadingTrailGeometry, fadingTrailMaterial, fullMarkerScale, miniMarkerScale } from "./relative-rendering.js?v=5";
 import { applyMarkerCssVariables } from "../../shared/marker-spec.js?v=3";
 applyMarkerCssVariables();
@@ -1723,6 +1723,7 @@ localReferenceOrbit.renderOrder = 2;
 scene.add(localReferenceOrbit);
 if (localChapterReview && !miniScene) installReferenceOrbitHover({
   canvas: renderer.domElement, camera, orbit: localReferenceOrbit, earth: earthGroup,
+  enabled: () => view === "relative",
   description: () => {
     const moving = centre === "A" ? "B" : "A";
     return `This reference orbit describes ${slotName(centre)}'s trajectory around the Earth. The motion of ${slotName(moving)} is shown relative to ${slotName(centre)} in ${moving === "A" ? "gold" : "gray"}.`;

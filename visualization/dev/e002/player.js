@@ -5,7 +5,7 @@ import { DOT_SCREEN_SIZE, FULL_MARKER_DIAMETER_PX, dotTexture, fullMarkerScale, 
 import { MARKER } from "../../../shared/marker-spec.js?v=3";
 import { spaceTrackHistoryUrl } from "../../../shared/tle-provenance.js?v=2";
 import { loadCurrentEpisodes, episodeChapters, plottedObjects } from "../../../shared/episode-feed.js?v=9";
-import { installReferenceOrbitHover } from "../../Viz/reference-orbit-hover.js";
+import { installReferenceOrbitHover } from "../../Viz/reference-orbit-hover.js?v=2";
 import { eciRateForState } from "../../Viz/orbital-playback.js";
 import { supportedUsa245Chapters } from "./chapter-support.js";
 
@@ -66,6 +66,7 @@ const referenceOrbit = new THREE.Line(new THREE.BufferGeometry(),
 referenceOrbit.visible = false; scene.add(referenceOrbit);
 if (!mini) installReferenceOrbitHover({
   canvas: renderer.domElement, camera, orbit: referenceOrbit, earth: earth,
+  enabled: () => data.frameMode === "relative",
   description: () => {
     const reference = craft.find(item => item.slot === "B")?.name || "USA 245";
     const moving = craft.find(item => item.slot === data.nearer) || craft.find(item => item.slot === "A");
