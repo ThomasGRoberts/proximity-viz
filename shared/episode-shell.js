@@ -87,6 +87,7 @@ function updateSharedControls(ui, playback) {
     toggle = document.createElement("button");
     toggle.id = "episodePanelToggle";
     toggle.type = "button";
+    toggle.textContent = document.body.classList.contains("episode-panel-collapsed") ? "›" : "‹";
     toggle.addEventListener("click", () => {
       const collapsed = document.body.classList.toggle("episode-panel-collapsed");
       toggle.setAttribute("aria-expanded", String(!collapsed));
@@ -98,6 +99,7 @@ function updateSharedControls(ui, playback) {
   }
   if (toggle.id === "episodePanelToggle") {
     const collapsed = document.body.classList.contains("episode-panel-collapsed");
+    toggle.textContent = collapsed ? "›" : "‹";
     toggle.setAttribute("aria-expanded", String(!collapsed));
     toggle.setAttribute("aria-label", collapsed ? "Show control panel" : "Hide control panel");
     toggle.style.top = `${Math.max(12, ui.offsetTop + 32)}px`;

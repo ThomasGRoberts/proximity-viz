@@ -2,7 +2,7 @@ import { EPISODE_EARTH_COLOR } from "../../../shared/episode-earth.js";
 import * as THREE from "../../Viz/vendor/three/three.module.js";
 import { OrbitControls } from "../../Viz/vendor/three/addons/controls/OrbitControls.js";
 import { feature } from "../../Viz/vendor/topojson/topojson-client.js";
-import { DOT_SCREEN_SIZE, dotTexture, fadingTrailGeometry, fadingTrailMaterial, miniMarkerScale } from "../../Viz/relative-rendering.js?v=5";
+import { FULL_MARKER_DIAMETER_PX, dotTexture, fadingTrailGeometry, fadingTrailMaterial, fullMarkerScale, miniMarkerScale } from "../../Viz/relative-rendering.js?v=5";
 import { MARKER } from "../../../shared/marker-spec.js";
 import { miniLandTexture, miniMutedDotTexture, miniMutedColors, opaqueMutedDotTexture } from "../../Viz/mini-scene-style.js?v=2";
 
@@ -201,9 +201,7 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
     for (const trail of Object.values(trails)) trail.material.uniforms.uResolution.value.set(width, height);
-    markerScale = options.tableMini
-      ? miniMarkerScale(camera, height)
-      : DOT_SCREEN_SIZE * 2.85 * 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 275 / height * MARKER.diameterPx / 12;
+    markerScale = options.tableMini ? miniMarkerScale(camera, height) : fullMarkerScale(camera, height);
     for (const marker of Object.values(markers)) marker.scale.set(markerScale, markerScale, 1);
   }
   new ResizeObserver(resize).observe(mount);
@@ -624,7 +622,7 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
       const inside = x >= 8 && x <= width - 8 && y >= 8 && y <= height - 8 && projected.z < 1;
       const occluded = earthOccludes(point, camera.position);
       label.classList.toggle("is-occluded", occluded);
-      label.style.visibility = inside && !occluded ? "visible" : "hidden";
+      label.style.visibility = inside && !occluded && (item.slot === "B" || item.slot === focus) ? "visible" : "hidden";
       markers[item.slot].visible = inside && !occluded;
       markers[item.slot].material.map = item.slot !== "B" && item.slot !== focus ? markerTextures[item.slot].muted : markerTextures[item.slot].normal;
       markers[item.slot].material.opacity = 1;
@@ -641,7 +639,8 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
       const labelWidth = label.offsetWidth || 90, labelHeight = label.offsetHeight || 14;
       const candidates = [];
       for (const side of ["right", "left"]) for (const dy of [0, -18, 18]) {
-        const left = side === "right" ? dot.x + 10 : dot.x - labelWidth - 10;
+        const offset = options.tableMini ? 10 : FULL_MARKER_DIAMETER_PX / 2 + 10;
+        const left = side === "right" ? dot.x + offset : dot.x - labelWidth - offset;
         const top = dot.y + dy - labelHeight / 2;
         const box = { left, right: left + labelWidth, top, bottom: top + labelHeight };
         let score = Math.abs(dy) * .15;
@@ -672,7 +671,9 @@ export function createGlobePreview(model, episode, names, initialCameraViews = [
       labelPlacement[slot] = { side: chosen.side, dy: chosen.dy };
       placed.push(chosen.box);
     }
-    const pairOverlap = screen.A && screen.C && Math.hypot(screen.A.x - screen.C.x, screen.A.y - screen.C.y) < 22;
+    if (!options.tableMini) markerScale = fullMarkerScale(camera, height);
+    for (const marker of Object.values(markers)) marker.scale.setScalar(markerScale);
+    const pairOverlap = screen.A && screen.C && Math.hypot(screen.A.x - screen.C.x, screen.A.y - screen.C.y) < FULL_MARKER_DIAMETER_PX + 4;
     for (const slot of ["A", "C"]) {
       const inactive = slot !== focus;
       markers[slot].scale.setScalar(markerScale);

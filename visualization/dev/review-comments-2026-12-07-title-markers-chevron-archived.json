@@ -1,0 +1,41 @@
+{
+  "schema": "espl-shared-review-v1",
+  "comments": [
+    {
+      "id": "e87def9cee51408aaa33a82318e9d569",
+      "createdAt": "2026-12-07T00:22:55+00:00",
+      "surface": "E-002",
+      "root": "panel",
+      "key": "episodeFocus",
+      "label": "Current episodeChoose a different episodeA pair of Russian milita",
+      "x": 0.7731958762886598,
+      "y": 0.8909697556775374,
+      "text": "I don't want the episode title being in a box. It also shouldn't have bold treatment.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "b04f24b32e3b4661b7524c6eb0cdf5f0",
+      "createdAt": "2026-12-07T00:24:19+00:00",
+      "surface": "E-006",
+      "root": "panel",
+      "key": "scene",
+      "label": "3D globe",
+      "x": 0.7081128747795414,
+      "y": 0.5663474692202463,
+      "text": "On all episodes, the dots representing satellites should be the same size. They're bigger on E-005 than others. Please make them consistently only 1.5x the size of the dots we see in the satellite details panes. \n\nAlso, the labels for satellites are too close to their dots.\n\nWhen there's a third faded object, please do not show it's label.",
+      "appliesToAllEpisodes": true
+    },
+    {
+      "id": "75a2832147e34ddc81deec45db7636eb",
+      "createdAt": "2026-12-07T00:25:05+00:00",
+      "surface": "E-006",
+      "root": "panel",
+      "key": "episodePanelToggle",
+      "label": "episodePanelToggle",
+      "x": 0.3125,
+      "y": 0.575,
+      "text": "The chevron symbol is missing from the control panel. Please put it back!",
+      "appliesToAllEpisodes": true
+    }
+  ]
+}

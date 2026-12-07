@@ -2,7 +2,7 @@ import { dwellSatelliteName } from "../../shared/dwell-name.js";
 import { EPISODE_EARTH_COLOR } from "../../shared/episode-earth.js";
 import { formatEpisodeTime } from "../../shared/episode-time.js";
 import { dwellElapsed } from "../../shared/dwell-progress.js";
-import { placeEpisodeScreenLabels } from "./screen-label-layout.js?v=4";
+import { placeEpisodeScreenLabels } from "./screen-label-layout.js?v=5";
 import { installReferenceOrbitHover } from "./reference-orbit-hover.js";
 import { orientEarth } from "./earth-frame.js";
 import { eciRateForState } from "./orbital-playback.js";
@@ -16,7 +16,7 @@ import { OrbitControls } from "./vendor/three/addons/controls/OrbitControls.js";
 import { feature } from "./vendor/topojson/topojson-client.js";
 import { loadCurrentEpisodes, episodeChapters, plottedObjects } from "../../shared/episode-feed.js?v=9";
 import { spaceTrackHistoryUrl } from "../../shared/tle-provenance.js";
-import { DOT_SCREEN_SIZE, dotTexture, fadingTrailGeometry, fadingTrailMaterial, miniMarkerScale } from "./relative-rendering.js";
+import { dotTexture, fadingTrailGeometry, fadingTrailMaterial, fullMarkerScale, miniMarkerScale } from "./relative-rendering.js?v=5";
 import { wireTimelineHover } from "./playback-shared.js?v=3";
 import { analyzeEpisode, exclusiveQualificationIntervals } from "./e001-analysis.js";
 import { drawOrbitalChart } from "../dev/e002-control-panel-preview/orbital-preview.js?v=6";
@@ -205,7 +205,7 @@ async function start() {
       ? miniMutedDotTexture(THREE, item.color)
       : opaqueMutedDotTexture(THREE, item.color, "#ffffff", .58) };
     const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: normal, sizeAttenuation: false, transparent: true, depthTest: true, depthWrite: false }));
-    const dotSize = miniScene ? miniMarkerScale(camera, sceneHost.clientHeight) : DOT_SCREEN_SIZE;
+    const dotSize = miniScene ? miniMarkerScale(camera, sceneHost.clientHeight) : fullMarkerScale(camera, sceneHost.clientHeight);
     marker.scale.set(dotSize, dotSize, 1); marker.renderOrder = 10; scene.add(marker); markers[item.slot] = marker;
     const trail = new THREE.Mesh(fadingTrailGeometry([]), fadingTrailMaterial(item.slot === "A" ? "A" : "B", miniScene ? 1.8 : 1.55));
     trail.material.depthTest = !miniScene; trail.renderOrder = 9; scene.add(trail); trails[item.slot] = trail;
@@ -518,7 +518,7 @@ async function start() {
     if (sharedAge && sharedAge.textContent !== selectedEntry.card.dataset.tleAge) sharedAge.textContent = selectedEntry.card.dataset.tleAge;
   }
   function updateScreenLabels() {
-    placeEpisodeScreenLabels({ camera, sceneHost, participants, markers, labels, earth, selected });
+    placeEpisodeScreenLabels({ camera, sceneHost, participants, markers, labels, earth, selected, miniScene });
   }
   function render() {
     document.body.classList.toggle("e006-eci", mode === "eci");

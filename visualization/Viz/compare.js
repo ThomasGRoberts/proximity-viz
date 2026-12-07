@@ -38,7 +38,7 @@ import { dwellElapsed } from "../../shared/dwell-progress.js";
 import { safeEpisodeName, episodeNameText } from "../../shared/episode-name.js";
 import { relativeCameraFrame, relativeFitDistance } from "./relative-camera.js";
 import { installReferenceOrbitHover } from "./reference-orbit-hover.js";
-import { DOT_SCREEN_SIZE, SATELLITE_STYLES, dotTexture, fadingTrailGeometry, fadingTrailMaterial, miniMarkerScale } from "./relative-rendering.js?v=4";
+import { FULL_MARKER_DIAMETER_PX, SATELLITE_STYLES, dotTexture, fadingTrailGeometry, fadingTrailMaterial, fullMarkerScale, miniMarkerScale } from "./relative-rendering.js?v=5";
 import { applyMarkerCssVariables } from "../../shared/marker-spec.js?v=3";
 applyMarkerCssVariables();
 import { loadCurrentEpisodes, episodeUtcInterval, episodeChapters } from "../../shared/episode-feed.js?v=9";
@@ -577,7 +577,11 @@ for (const slot of ["A", "B"]) {
 document.body.append(satelliteScreenLabels);
 function updateScreenLabels() {
   const rect = renderer.domElement.getBoundingClientRect();
-  const positions = {}, radius = DOT_SCREEN_SIZE * rect.height / 2;
+  const positions = {}, radius = FULL_MARKER_DIAMETER_PX / 2;
+  if (!miniScene) {
+    const scale = fullMarkerScale(camera, rect.height);
+    for (const slot of ["A", "B"]) dots[slot].scale.setScalar(scale);
+  }
   for (const slot of ["A", "B"]) {
     const node = screenLabelNodes[slot], dot = dots[slot];
     if (!dot.visible) { node.hidden = true; labelMotion[slot].x = null; continue; }
@@ -1841,7 +1845,7 @@ function drawRelative() {
 function sizeSceneSprites() {
   const lens = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   for (const slot of ["A", "B"]) {
-    const dotSize = miniScene ? miniMarkerScale(camera, renderer.domElement.clientHeight) : DOT_SCREEN_SIZE;
+    const dotSize = miniScene ? miniMarkerScale(camera, renderer.domElement.clientHeight) : fullMarkerScale(camera, renderer.domElement.clientHeight);
     dots[slot].scale.set(dotSize, dotSize, 1);
     labels[slot].scale.set(LABEL_SCREEN_SIZE * lens * 5.33, LABEL_SCREEN_SIZE * lens, 1);
   }

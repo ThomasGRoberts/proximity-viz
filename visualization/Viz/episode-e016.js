@@ -2,7 +2,7 @@ import { dwellSatelliteName } from "../../shared/dwell-name.js";
 import { EPISODE_EARTH_COLOR } from "../../shared/episode-earth.js";
 import { formatEpisodeTime } from "../../shared/episode-time.js";
 import { dwellElapsed } from "../../shared/dwell-progress.js";
-import { placeEpisodeScreenLabels } from "./screen-label-layout.js?v=4";
+import { placeEpisodeScreenLabels } from "./screen-label-layout.js?v=5";
 import { installReferenceOrbitHover } from "./reference-orbit-hover.js";
 import { orientEarth } from "./earth-frame.js";
 import { eciRateForState } from "./orbital-playback.js";
@@ -16,7 +16,7 @@ import { OrbitControls } from "./vendor/three/addons/controls/OrbitControls.js";
 import { feature } from "./vendor/topojson/topojson-client.js";
 import { loadCurrentEpisodes, episodeChapters, plottedObjects } from "../../shared/episode-feed.js?v=9";
 import { spaceTrackHistoryUrl } from "../../shared/tle-provenance.js";
-import { DOT_SCREEN_SIZE, dotTexture, fadingTrailGeometry, fadingTrailMaterial, miniMarkerScale } from "./relative-rendering.js?v=4";
+import { dotTexture, fadingTrailGeometry, fadingTrailMaterial, fullMarkerScale, miniMarkerScale } from "./relative-rendering.js?v=5";
 import { wireTimelineHover } from "./playback-shared.js?v=3";
 import { analyzeEpisode, exclusiveQualificationIntervals } from "./e001-analysis.js";
 import { drawOrbitalChart } from "../dev/e002-control-panel-preview/orbital-preview.js?v=6";
@@ -188,7 +188,7 @@ async function start() {
     earth.add(new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: 0x696969, depthTest: true, depthWrite: false })));
   }).catch(() => {});
   const markers = {}, trails = {}, cards = {}, labels = {};
-  const miniDotSize = () => miniScene ? miniMarkerScale(camera, sceneHost.clientHeight) : DOT_SCREEN_SIZE;
+  const miniDotSize = () => miniScene ? miniMarkerScale(camera, sceneHost.clientHeight) : fullMarkerScale(camera, sceneHost.clientHeight);
   let miniProjectionScale = 1;
   const miniReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let miniHover = false;
@@ -474,7 +474,7 @@ async function start() {
     }
   }
   function updateScreenLabels() {
-    placeEpisodeScreenLabels({ camera, sceneHost, participants, markers, labels, earth, selected });
+    placeEpisodeScreenLabels({ camera, sceneHost, participants, markers, labels, earth, selected, miniScene });
   }
   function render() {
     document.body.classList.toggle("e016-eci", mode === "eci");

@@ -1,7 +1,7 @@
 import * as THREE from "../../Viz/vendor/three/three.module.js";
 import { OrbitControls } from "../../Viz/vendor/three/addons/controls/OrbitControls.js";
 import { feature } from "../../Viz/vendor/topojson/topojson-client.js";
-import { DOT_SCREEN_SIZE, dotTexture } from "../../Viz/relative-rendering.js?v=3";
+import { DOT_SCREEN_SIZE, FULL_MARKER_DIAMETER_PX, dotTexture, fullMarkerScale, miniMarkerScale } from "../../Viz/relative-rendering.js?v=5";
 import { MARKER } from "../../../shared/marker-spec.js?v=3";
 import { spaceTrackHistoryUrl } from "../../../shared/tle-provenance.js?v=2";
 import { loadCurrentEpisodes, episodeChapters, plottedObjects } from "../../../shared/episode-feed.js?v=9";
@@ -424,7 +424,7 @@ function resize() {
   if (mini) camera.setViewOffset(width, height, width > 900 ? -Math.min(100, width * .09) : 0, Math.min(110, height * .18), width, height);
   else camera.clearViewOffset();
   camera.updateProjectionMatrix(); renderer.setSize(width, height, false);
-  const markerScale = DOT_SCREEN_SIZE * 2.85 * 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 275 / height * MARKER.diameterPx / 12;
+  const markerScale = mini ? miniMarkerScale(camera, height) : fullMarkerScale(camera, height);
   data.markerScale = markerScale;
   for (const marker of Object.values(markers)) marker.scale.set(markerScale, markerScale, 1);
 }
@@ -458,12 +458,14 @@ function animate(now) {
   renderFrame(false, seconds);
   if (!data.auto) controls.update();
   const rect = $('scene').getBoundingClientRect(), screen = {};
+  data.markerScale = mini ? miniMarkerScale(camera, rect.height) : fullMarkerScale(camera, rect.height);
+  for (const marker of Object.values(markers)) marker.scale.set(data.markerScale, data.markerScale, 1);
   for (const item of craft) {
     if (!data.available[item.slot]) continue;
     const projected = data.positions[item.slot].clone().project(camera);
     const x = (projected.x + 1) * rect.width / 2, y = (1 - projected.y) * rect.height / 2;
     const label = labels[item.slot]; screen[item.slot] = { x, y };
-    if (label) { const shared = document.body.classList.contains('e002-shared'); label.style.left = `${x + (shared ? rect.left : 0) + 9}px`; label.style.top = `${y + (shared ? rect.top : 0)}px`; }
+    if (label) { const shared = document.body.classList.contains('e002-shared'); label.style.left = `${x + (shared ? rect.left : 0) + FULL_MARKER_DIAMETER_PX / 2 + 10}px`; label.style.top = `${y + (shared ? rect.top : 0)}px`; }
     const occluded = earthOccludes(data.positions[item.slot], camera.position);
     screen[item.slot].earthOccluded = occluded;
     screen[item.slot].inside = x > 12 && x < rect.width - 12 && y > 12 && y < rect.height - 12;
@@ -474,7 +476,7 @@ function animate(now) {
         const box = card.getBoundingClientRect(); return px >= box.left && px <= box.right && py >= box.top && py <= box.bottom;
       });
     }
-    if (label) label.style.visibility = Math.abs(projected.x) > .92 || Math.abs(projected.y) > .84 || occluded ? 'hidden' : 'visible';
+    if (label) label.style.visibility = item.slot !== 'B' && item.slot !== data.nearer || Math.abs(projected.x) > .92 || Math.abs(projected.y) > .84 || occluded ? 'hidden' : 'visible';
     markers[item.slot].visible = !occluded;
   }
   const overlap = screen.A && screen.C && Math.hypot(screen.A.x - screen.C.x, screen.A.y - screen.C.y) < 22;
@@ -488,9 +490,9 @@ function animate(now) {
   const cScale = data.markerScale * (mini && overlap ? 1.2 : 1);
   if (markers.C) { markers.C.scale.set(cScale, cScale, 1); markers.C.renderOrder = overlap ? 9 : 10; }
   if (!mini) {
-    if (labels.A) labels.A.textContent = overlap ? 'Kosmos 2542 / 2543' : 'Kosmos 2542';
+    if (labels.A) labels.A.textContent = 'Kosmos 2542';
     if (labels.B) labels.B.textContent = 'USA 245';
-    if (labels.C) { labels.C.textContent = 'Kosmos 2543'; labels.C.style.display = overlap ? 'none' : ''; }
+    if (labels.C) labels.C.textContent = 'Kosmos 2543';
     const abCollide = screen.A && screen.B && Math.abs(screen.A.y - screen.B.y) < 22 && Math.abs(screen.B.x - screen.A.x) < 110;
     if (labels.A) labels.A.style.transform = abCollide ? 'translateY(calc(-100% - 7px))' : 'translateY(-50%)';
     if (labels.B) labels.B.style.transform = abCollide ? 'translateY(6px)' : 'translateY(-50%)';

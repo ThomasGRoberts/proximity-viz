@@ -137,10 +137,11 @@ body[class*="-shared"] #ui .episode-pair-dot{display:inline-block;flex:none;widt
 body[class*="-shared"] #ui .episode-pair-dot-2{background:#aaa}
 body[class*="-shared"] #ui .episode-pair-plus{display:inline-block;margin:0 5px;color:#665d4d}
 /* Episode titles are informational; the separate action above them navigates. */
-body[class*="-shared"] #ui .episode-focus{position:relative;box-sizing:border-box;margin-top:10px!important;padding:8px 10px!important;border:1px solid #e2ded5!important;border-radius:9px!important;background:#fff!important;overflow:hidden!important}
+body[class*="-shared"] #ui .episode-focus{position:relative;box-sizing:border-box;margin-top:10px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;transition:none!important}
 body[class*="-shared"] #ui .episode-focus::after{display:none!important}
 body[class*="-shared"] #ui .episode-focus-link{cursor:default!important}
-body[class*="-shared"] #ui .episode-focus .titleEpisode{animation:none!important;transition:none!important;transform:none!important;background:none!important}
+body[class*="-shared"] #ui .episode-focus .titleEpisode,body[class*="-shared"] #ui .episode-focus .titleEpisode *{font-weight:400!important;animation:none!important;transition:none!important;transform:none!important;background:none!important}
+body[class*="-shared"] #ui .satCard .sourceDot{box-sizing:border-box!important;width:var(--marker-diameterPx,12px)!important;height:var(--marker-diameterPx,12px)!important;border:2px solid #191919!important}
 /* The action treatment and playback spacing are shared by all full episodes. */
 body[class*="-shared"] #ui .episode-choose-icon{color:#777!important}
 body[class*="-shared"] #ui .episode-choose-icon svg{width:23px!important;height:23px!important}

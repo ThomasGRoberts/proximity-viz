@@ -1035,7 +1035,7 @@ function stageEpisodeAssets() {
     "../visualization/e001/?v=14", "../visualization/e002/?build=10",
     "../visualization/Viz/compare.html?build=11", "../visualization/Viz/compare.html",
     "../visualization/Viz/compare.html?published=1&embedded=1&episode=E-001&build=14",
-    "../visualization/Viz/episode-entry.js?v=53",
+    "../visualization/Viz/episode-entry.js?v=55",
     "../visualization/Viz/compare.js?v=40",
     "../visualization/Viz/vendor/three/three.module.js",
     "../visualization/Viz/vendor/countries-50m.json",
@@ -1043,7 +1043,7 @@ function stageEpisodeAssets() {
     "../visualization/Viz/data/tles_public/index.json",
     "../visualization/Viz/data/tles_public/40258.json",
     "../visualization/Viz/data/tles_public/39509.json",
-    "../visualization/dev/e002-control-panel-preview/app.js?v=32",
+    "../visualization/dev/e002-control-panel-preview/app.js?v=34",
     "../visualization/dev/e002-control-panel-preview/globe-preview.js?v=15",
     "../visualization/dev/e002-control-panel-preview/orbital-preview.js?v=6",
     "../visualization/dev/e002/episode.json",
@@ -1085,7 +1085,7 @@ function stageEpisodeAssets() {
     }
   };
   void Promise.allSettled(Array.from({ length: 4 }, worker));
-  for (const path of ["../visualization/Viz/episode-entry.js?v=51", "../visualization/e001/public.js?v=21", "../visualization/dev/e002-control-panel-preview/app.js?v=30"]) {
+  for (const path of ["../visualization/Viz/episode-entry.js?v=55", "../visualization/e001/public.js?v=21", "../visualization/dev/e002-control-panel-preview/app.js?v=34"]) {
     const link = document.createElement("link");
     link.rel = "modulepreload";
     link.href = new URL(path, location.href).href;
