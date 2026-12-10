@@ -141,9 +141,9 @@ function update() {
     : playback.getBoundingClientRect().top - top - GAP;
   const next = `${Math.max(120, Math.floor(available))}px`;
   if (ui.style.maxHeight !== next) ui.style.setProperty("max-height", next, "important");
-  if (document.body.classList.contains("episode-single-chapter")) {
-    if (ui.style.minHeight !== next) ui.style.setProperty("min-height", next, "important");
-  } else ui.style.removeProperty("min-height");
+  // The panel grows with its contents until it reaches the space above playback.
+  // A minimum height made single-chapter panels fill that entire space while empty.
+  ui.style.removeProperty("min-height");
 }
 
 function schedule() {
